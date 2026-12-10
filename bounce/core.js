@@ -284,8 +284,9 @@
     w.stars.forEach((s, i) => { if (!s.got && Math.hypot(b.x - s.x, b.y - s.y) < b.r + 16) { s.got = true; ev.push({ type: 'star', i, x: s.x, y: s.y }); } });
     if (w.quiz) w.quiz.forEach((q, i) => { if (!q.got && Math.hypot(b.x - q.x, b.y - q.y) < b.r + 20) { q.got = true; ev.push({ type: 'quiz', i, x: q.x, y: q.y }); } });
     // 골인: 링 안쪽을 정해진 방향으로 지나가면
-    const g = w.goal, inner = g.w / 2 - 5;
-    if (!w.scored && Math.abs(b.x - g.x) < inner && ((g.dir === 1 && py < g.y && b.y >= g.y && b.vy > 0) || (g.dir === -1 && py > g.y && b.y <= g.y && b.vy < 0))) {
+    // 골인: 공 가운데가 링 안쪽에서 링 높이 가까이까지 들어오면 (바로 아래 발판에 닿아도 인정)
+    const g = w.goal, inner = g.w / 2 - 5, line = g.y - 6 * g.dir;
+    if (!w.scored && Math.abs(b.x - g.x) < inner && ((g.dir === 1 && py < line && b.y >= line) || (g.dir === -1 && py > line && b.y <= line))) {
       w.scored = true; ev.push({ type: 'score', x: g.x, y: g.y, bounces: w.bounces });
     }
     // 끝나는 때
