@@ -1,0 +1,21 @@
+[
+  {"id": "kinball", "emoji": "🟣", "name": "킨볼 점수판", "desc": "킨볼 경기 점수 기록", "cats": ["class", "event"], "url": "https://mummummi.github.io/-/", "teacherUrl": ""},
+  {"id": "baseball", "emoji": "⚾", "name": "야구 점수판", "desc": "이닝·점수 기록 기본판", "cats": ["class", "event"], "url": "https://mummummi.github.io/baseball-simple/", "teacherUrl": ""},
+  {"id": "baseball2", "emoji": "🏟️", "name": "야구 점수판 (심화)", "desc": "볼카운트·주자까지 기록하는 심화판", "cats": ["class", "event"], "url": "https://mummummi.github.io/baseball-scoreboard-/", "teacherUrl": ""},
+  {"id": "group", "emoji": "🏆", "name": "모둠 점수판", "desc": "모둠별 점수 올리고 내리기", "cats": ["class"], "url": "https://mummummi.github.io/group-scoreboard/", "teacherUrl": "", "pick": true},
+  {"id": "check", "emoji": "✅", "name": "학생 체크 앱", "desc": "출결·과제 제출 빠른 체크", "cats": ["class"], "url": "https://studentchecker.vercel.app", "teacherUrl": ""},
+  {"id": "health", "emoji": "🩺", "name": "보건실 키오스크", "desc": "보건실 방문 접수 · 교사용 페이지", "cats": ["kiosk"], "url": "https://mummummi.github.io/schoolhospital/", "teacherUrl": ""},
+  {"id": "qr", "emoji": "🔳", "name": "고정 QR코드", "desc": "주소가 바뀌어도 그대로 쓰는 QR", "cats": ["work"], "url": "https://mummummi.github.io/qrqrqr/", "teacherUrl": ""},
+  {"id": "pumui", "emoji": "🧾", "name": "품의 작성기", "desc": "품의서 내용 빠르게 작성", "cats": ["work"], "url": "https://mummummi.github.io/Approval-Request-Form/", "teacherUrl": "", "pick": true},
+  {"id": "hours", "emoji": "🗓️", "name": "전담 시수 배정표", "desc": "전담 교과 시수 배정·확인", "cats": ["work"], "url": "https://mummummi.github.io/teachertimetablemaker/", "teacherUrl": ""},
+  {"id": "appmwd489t1", "emoji": "🎮", "name": "1학년 자료", "desc": "1학년 게이미피케이션 수업자료", "cats": ["class"], "url": "https://mummummi.github.io/game1grade/", "teacherUrl": ""},
+  {"id": "appmwd48qf3", "emoji": "🎮", "name": "2학년 자료", "desc": "2학년 게이미피케이션 수업자료", "cats": ["class"], "url": "https://mummummi.github.io/game2grade/", "teacherUrl": ""},
+  {"id": "appmwd498mc", "emoji": "🎮", "name": "3학년 자료", "desc": "3학년 게이미피케이션 수업자료", "cats": ["class"], "url": "https://mummummi.github.io/game3grade/", "teacherUrl": ""},
+  {"id": "appmwd49pjc", "emoji": "🎮", "name": "4학년 자료", "desc": "4학년 게이미피케이션 수업자료", "cats": ["class"], "url": "https://mummummi.github.io/game4grade/", "teacherUrl": ""},
+  {"id": "appmwd4aoxq", "emoji": "🎮", "name": "5학년 자료", "desc": "5학년 게이미피케이션 수업자료", "cats": ["class"], "url": "https://mummummi.github.io/game5grade/", "teacherUrl": ""},
+  {"id": "appmwd4b44i", "emoji": "🎮", "name": "6학년 자료", "desc": "6학년 게이미피케이션 수업자료", "cats": ["class"], "url": "https://mummummi.github.io/game6grade/", "teacherUrl": ""},
+  {"id": "appmwhacc9u", "emoji": "🎮", "name": "검 강화하기 게임", "desc": "1~6학년 수학 단순계산 실력올리기 게임", "cats": ["class"], "url": "https://mummummi.github.io/swordgame/", "teacherUrl": ""},
+  {"id": "appmwwwr07j", "emoji": "📚", "name": "학급문고 대출·반납", "desc": "학생이 직접 빌리고 반납하는 학급문고", "cats": ["class", "work"], "url": "https://mummummi.github.io/classtools/library/", "teacherUrl": "https://mummummi.github.io/classtools/library/admin.html", "pick": true},
+  {"id": "appmwwwri31", "emoji": "📮", "name": "가정통신문 회신 체크", "desc": "여러 통신문을 항목별로 한꺼번에 체크", "cats": ["work"], "url": "https://mummummi.github.io/classtools/reply/", "teacherUrl": ""},
+  {"id": "appmxb5b0m2", "emoji": "🔗", "name": "주소 줄이기", "desc": "긴 주소를 is.gd 짧은 주소·QR로 (영문 이름 가능)", "cats": ["work"], "url": "https://mummummi.github.io/go/", "teacherUrl": "", "pick": true}
+]
