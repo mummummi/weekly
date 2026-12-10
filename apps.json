@@ -336,6 +336,17 @@
     "teacherUrl": ""
   },
   {
+    "id": "snake",
+    "emoji": "🐛",
+    "name": "꿈틀 지렁이",
+    "desc": "추천 1~6학년 · 먹이 먹고 길어지는 지렁이 대결! 짝수·배수·약수·분수 숫자 미션 (학년별 난이도)",
+    "cats": [
+      "game"
+    ],
+    "url": "https://mummummi.github.io/weekly/snake/",
+    "teacherUrl": ""
+  },
+  {
     "id": "play-defense",
     "emoji": "🏰",
     "name": "계산 디펜스",
