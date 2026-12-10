@@ -499,6 +499,84 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
   .p-dday .dd{ flex-direction:row; gap:10px; padding:10px 8px 12px; }
   .p-dday .pno{ top:42px; }
 }
+
+/* ── 독자 엽서함 (제안하기) ── */
+.tbtn.mail{ background:#FF8FB1; border-color:#FF8FB1; color:var(--ink); }
+.tbtn.mail:hover{ background:#FFB3CB; }
+.binder [data-go=mail]{ --bc:#FFC6D9; }
+.badge{ background:var(--red); color:#fff; border:1.5px solid var(--ink); border-radius:999px; padding:0 7px; font-size:.74rem; margin-left:3px; }
+.mailbox{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:26px; align-items:start; }
+.postcard{ padding:10px; border:var(--bw) solid var(--ink); border-radius:18px; box-shadow:var(--sh); transform:rotate(-1deg);
+  background:repeating-linear-gradient(135deg,#FF4D5E 0 14px,#fff 14px 28px,#2E6BFF 28px 42px,#fff 42px 56px); }
+.pc-in{ display:grid; grid-template-columns:1.25fr 1fr; background:#FFFDF2; border:2px solid var(--ink); border-radius:10px; min-height:250px; }
+.pc-left{ padding:20px 22px; border-right:2.5px dashed rgba(20,33,61,.35); display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.pc-tag{ font-weight:900; font-size:.7rem; letter-spacing:.3em; color:var(--muted); }
+.pc-left h3{ margin:0; font-family:var(--display); font-weight:400; font-size:1.9rem; line-height:1.15; }
+.pc-left h3 em{ font-style:normal; color:#E8457A; }
+.pc-left p{ margin:0; font-weight:700; color:var(--ink2); font-size:.9rem; line-height:1.6; }
+.pc-left .btn{ margin-top:auto; font-size:1rem; padding:10px 16px; }
+.pc-right{ position:relative; padding:18px 18px 16px; display:flex; flex-direction:column; }
+.pc-stamp{ align-self:flex-end; width:78px; height:90px; padding:6px; background:#fff; transform:rotate(4deg);
+  -webkit-mask:radial-gradient(circle 4px at 4px 4px,#0000 98%,#000) -4px -4px/10px 10px; mask:radial-gradient(circle 4px at 4px 4px,#0000 98%,#000) -4px -4px/10px 10px; }
+.pc-stamp img{ width:100%; height:100%; object-fit:cover; background:#FFE27A; border:2px solid var(--ink); }
+.pc-mark{ position:absolute; top:58px; right:74px; width:78px; height:78px; border:3px double #E8457A; border-radius:50%; color:#E8457A; display:grid; place-items:center; text-align:center;
+  font-family:var(--display); font-size:.78rem; line-height:1.1; transform:rotate(-14deg); opacity:.85; }
+.pc-mark small{ font-family:var(--body); font-weight:900; font-size:.58rem; }
+.pc-lines{ margin-top:auto; display:grid; gap:12px; font-family:var(--hand); font-size:1.15rem; color:var(--ink2); }
+.pc-lines span{ border-bottom:2px dashed rgba(20,33,61,.35); padding-bottom:2px; }
+.pc-lines span:last-child{ font-family:var(--body); font-weight:800; font-size:.72rem; color:var(--muted); border:0; }
+.sent{ background:#fff; border:var(--bw) solid var(--ink); border-radius:18px; box-shadow:var(--sh); padding:16px 18px 14px; }
+.sent h3{ margin:0 0 10px; font-family:var(--display); font-weight:400; font-size:1.25rem; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sent h3 .btn{ font-family:var(--body); font-size:.76rem; padding:4px 10px; }
+#sentList{ list-style:none; margin:0; padding:0; display:grid; gap:8px; max-height:330px; overflow:auto; }
+#sentList li{ border:2px solid var(--ink); border-radius:12px; padding:8px 10px; background:#FFFDF6; }
+#sentList li.gone{ opacity:.6; border-style:dashed; }
+#sentList li.none{ text-align:center; color:var(--muted); font-weight:800; font-size:.86rem; border-style:dashed; padding:18px 10px; line-height:1.6; }
+#sentList b{ display:block; margin-top:4px; font-size:.95rem; }
+.s-top{ display:flex; align-items:center; gap:8px; }
+.s-top small{ color:var(--muted); font-weight:700; font-size:.72rem; }
+.s-x{ margin-left:auto; border:0; background:none; color:var(--muted); font-weight:900; padding:0 2px; }
+.st{ background:var(--sc); border:1.5px solid var(--ink); border-radius:999px; padding:1px 9px; font-weight:900; font-size:.74rem; white-space:nowrap; }
+.reply{ margin:6px 0 0; background:#E9F7FF; border:1.5px solid var(--ink); border-radius:10px; padding:6px 9px; font-weight:700; font-size:.85rem; line-height:1.5; word-break:break-all; }
+.reply a{ color:var(--main2); font-weight:900; }
+
+.mailmodal{ max-width:600px; background:#FFFDF2 linear-gradient(transparent 0 calc(100% - 1px), rgba(46,107,255,.12) 0) 0 0/100% 30px; }
+.idea{ border:2.5px solid var(--ink); border-radius:14px; padding:10px 12px 12px; margin-top:12px; background:#fff; box-shadow:2px 3px 0 var(--ink); }
+.idea-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+.idea-head b{ font-family:var(--display); font-weight:400; font-size:1.05rem; }
+.idea-x{ width:28px; height:28px; border:2px solid var(--ink); border-radius:50%; background:#fff; font-weight:900; font-size:.8rem; }
+.idea textarea{ margin-top:7px; resize:vertical; min-height:70px; line-height:1.5; }
+.idea-cat{ display:flex; align-items:center; gap:8px; margin-top:7px; font-weight:800; font-size:.82rem; }
+.idea-cat select{ flex:1; padding:6px 10px; }
+#ideaAdd{ width:100%; justify-content:center; margin-top:10px; border-style:dashed; box-shadow:none; background:transparent; }
+.opt{ font-weight:600; color:var(--muted); }
+.hp{ position:absolute !important; left:-9999px; width:1px; height:1px; opacity:0; }
+.mail-warn{ margin:12px 0 0; font-size:.8rem; font-weight:700; background:#FFF3C4; border:2px solid var(--ink); border-radius:12px; padding:8px 10px; line-height:1.5; }
+
+.inbox{ max-width:880px; }
+.ib-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.ib-tabs{ display:flex; flex-wrap:wrap; gap:5px; }
+.ib-tabs button{ border:2px solid var(--ink); background:#fff; border-radius:999px; padding:4px 11px; font-weight:800; font-size:.8rem; }
+.ib-tabs button.on{ background:var(--ink); color:#fff; }
+.ib-tabs b{ margin-left:2px; }
+.ib-btns{ display:flex; gap:6px; }
+#ibList{ display:grid; gap:12px; }
+.sug{ border:2.5px solid var(--ink); border-left:12px solid var(--sc); border-radius:14px; background:#fff; padding:12px 14px; box-shadow:3px 4px 0 var(--ink); }
+.sug-meta{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:.76rem; font-weight:800; color:var(--muted); }
+.sug h3{ margin:7px 0 4px; font-size:1.1rem; }
+.sug-d{ margin:0; white-space:pre-wrap; word-break:break-word; font-size:.9rem; font-weight:600; color:var(--ink2); line-height:1.55; }
+.sug-act{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+.sug-act select{ width:auto; padding:6px 10px; }
+.sug-act input{ flex:1; min-width:180px; padding:6px 10px; }
+.sug-act .btn{ padding:6px 12px; }
+@media (max-width:860px){ .mailbox{ grid-template-columns:1fr; } }
+@media (max-width:560px){
+  .pc-in{ grid-template-columns:1fr; }
+  .pc-left{ border-right:0; border-bottom:2.5px dashed rgba(20,33,61,.35); }
+  .pc-right{ flex-direction:row; align-items:center; gap:14px; }
+  .pc-stamp{ order:2; width:64px; height:74px; } .pc-mark{ top:auto; bottom:12px; right:90px; width:64px; height:64px; font-size:.66rem; }
+  .pc-lines{ flex:1; gap:8px; font-size:1rem; }
+}
 </style>
 </head>
 <body>
@@ -520,6 +598,7 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
           </div>
         </div>
       </div>
+      <button class="tbtn mail" data-mail title="만들어 줬으면 하는 도구 제안하기">💌 제안하기</button>
       <button class="tbtn" id="tvBtn" title="교실 TV·태블릿용 큰 화면">📺 큰 화면</button>
       <button class="tbtn" id="editBtn" hidden>🔧 관리</button>
     </div>
@@ -546,6 +625,7 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
 <div class="editbar" id="editBanner" style="display:none">
   <span>🔧 <b>관리 중</b> — 타일의 ⚙️로 고치고, 저장하면 구글 시트에 바로 반영돼요.</span>
   <span class="eb-btns">
+    <button class="btn" id="inboxBtn">📬 받은 엽서<b class="badge" id="inboxBadge" hidden></b></button>
     <button class="btn primary" id="addBtn">＋ 새 도구</button>
     <button class="btn" id="exportBtn">📤 내보내기</button>
     <button class="btn" id="importBtn">📥 불러오기</button>
@@ -630,6 +710,34 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
     <div class="tape" style="--tc:#BFD8FF"><h2>🚇 멈뭄미 노선도</h2></div>
     <p class="sec-sub">업무포털·원격업무·출판사 자료실로 바로 갈아타세요.</p>
     <div class="route" id="route"></div>
+  </section>
+
+  <!-- 독자 엽서함 -->
+  <section class="sec only-home" id="mailSec">
+    <div class="tape" style="--tc:#FFC6D9"><h2>📮 독자 엽서함</h2></div>
+    <p class="sec-sub">“이런 도구 있으면 좋겠다!” 싶은 게 있으면 멈뭄미쌤에게 엽서로 보내 주세요.</p>
+    <div class="mailbox">
+      <div class="postcard">
+        <div class="pc-in">
+          <div class="pc-left">
+            <span class="pc-tag">POST CARD</span>
+            <h3>멈뭄미쌤에게<br><em>제안하기</em></h3>
+            <p>수업·행사·업무 중에 “이런 거 있으면 좋겠는데…” 했던 순간을 적어 주세요. 여러 개를 한 번에 보내도 돼요.</p>
+            <button class="btn primary" data-mail>✍️ 엽서 쓰기</button>
+          </div>
+          <div class="pc-right">
+            <span class="pc-stamp"><img src="img/logo.webp" alt=""></span>
+            <span class="pc-mark">주간<br>멈뭄미<br><small>우체국</small></span>
+            <div class="pc-lines"><span>받는 사람 · 멈뭄미쌤</span><span>보내는 사람 · 선생님</span><span>📮 엽서는 멈뭄미쌤만 읽어요</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sent">
+        <h3>✉️ 내가 보낸 엽서 <button class="btn" id="sentRefresh">↻ 답장 확인</button></h3>
+        <ul id="sentList"></ul>
+        <p class="hint">이 기기에서 보낸 엽서만 보여요. 멈뭄미쌤이 상태를 바꾸거나 답장을 달면 여기에서 확인할 수 있어요.</p>
+      </div>
+    </div>
   </section>
 
   <div class="theend">
@@ -737,6 +845,45 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
   </div>
 </div>
 
+<!-- 엽서 쓰기 모달 -->
+<div class="overlay" id="mailOverlay">
+  <div class="modal mailmodal">
+    <button class="x" data-close>✕</button>
+    <h2>💌 멈뭄미쌤에게 엽서 보내기</h2>
+    <p class="hint" style="margin:0">만들어 줬으면 하는 도구를 적어 주세요. ＋를 누르면 한 번에 5개까지 보낼 수 있어요.</p>
+    <form id="mailForm" autocomplete="off">
+      <div id="ideaList"></div>
+      <button type="button" class="btn" id="ideaAdd">＋ 아이디어 하나 더</button>
+      <label class="f" for="mFrom">보내는 사람 <span class="opt">(선택 · 별명도 좋아요)</span></label>
+      <input class="f-in" id="mFrom" maxlength="20" placeholder="예) 3학년 담임, 체육 전담, 익명">
+      <input class="hp" id="mHp" name="website" tabindex="-1" aria-hidden="true" placeholder="website">
+      <p class="mail-warn">🔒 엽서는 멈뭄미쌤만 읽어요. 그래도 <b>학생 이름·학교 이름·연락처</b> 같은 개인정보는 적지 말아 주세요.</p>
+      <p class="err" id="mErr"></p>
+      <div class="modal-foot">
+        <span></span>
+        <span>
+          <button type="button" class="btn" data-close>나중에</button>
+          <button type="submit" class="btn primary" id="mSend">📮 보내기</button>
+        </span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 받은 엽서 모달 (관리) -->
+<div class="overlay" id="inboxOverlay">
+  <div class="modal inbox">
+    <button class="x" data-close>✕</button>
+    <h2>📬 받은 엽서</h2>
+    <div class="ib-top">
+      <div class="ib-tabs" id="ibTabs"></div>
+      <span class="ib-btns"><a class="btn" id="ibSheet" target="_blank" rel="noopener" hidden>📊 시트로 보기 ↗</a><button class="btn" id="ibReload">↻ 새로고침</button></span>
+    </div>
+    <p class="hint" style="margin:0 0 10px">상태와 답장을 저장하면 보낸 사람이 자기 기기의 ‘내가 보낸 엽서’에서 볼 수 있어요. 보낸 사람 정보는 적어 준 별명만 있어요.</p>
+    <div id="ibList"></div>
+  </div>
+</div>
+
 <!-- D-Day 모달 -->
 <div class="overlay" id="ddayOverlay">
   <div class="modal" style="max-width:380px">
@@ -780,7 +927,7 @@ const HINTS = ["점수판", "학년 자료", "QR", "키오스크", "품의", "�
 /* 시도교육청: [이름, 나이스 코드, 업무포털 코드] */
 const REGIONS = [["서울","B10","sen"],["부산","C10","pen"],["대구","D10","dge"],["인천","E10","ice"],["광주","F10","gen"],["대전","G10","dje"],["울산","H10","use"],["세종","I10","sje"],["경기","J10","goe"],["강원","K10","gwe"],["충북","M10","cbe"],["충남","N10","cne"],["전북","P10","jbe"],["전남","Q10","jne"],["경북","R10","gbe"],["경남","S10","gne"],["제주","T10","jje"]];
 const PUBS = [["아이스크림","https://www.i-scream.co.kr"],["T셀파","https://tsherpa.co.kr"],["엠티처","https://www.m-teacher.co.kr"],["비바샘","https://vivasam.com"],["티솔루션","https://tsol.jihak.co.kr"],["두클래스","https://douclass.com"],["창비교육","https://changbiedu.com"],["초등 티칭허브","https://thub.kumsung.co.kr/elementary/main.do"],["YBM클라우드","https://ybmcloud.com"]];
-const KEY = { apps:"weekly.apps.v1", pins:"weekly.pins.v1", ui:"weekly.ui.v1", memo:"weekly.memo.v1" };
+const KEY = { apps:"weekly.apps.v1", pins:"weekly.pins.v1", ui:"weekly.ui.v1", memo:"weekly.memo.v1", sent:"weekly.sent.v1" };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -930,7 +1077,8 @@ function renderBinder(){
   $("#binder").innerHTML =
     `<button data-go="top">🏠 처음<small>표지</small></button>` +
     CATS.filter(c => cnt(c.key)).map(c => `<button data-go="${c.key}">${c.icon} ${c.label}<small>${cnt(c.key)}개</small></button>`).join("") +
-    `<button data-go="desk">✏️ 필통<small>${pins.filter(id=>apps.some(a=>a.id===id)).length}자루</small></button>`;
+    `<button data-go="desk">✏️ 필통<small>${pins.filter(id=>apps.some(a=>a.id===id)).length}자루</small></button>` +
+    `<button data-go="mail">📮 엽서<small>제안하기</small></button>`;
 }
 
 function render(){
@@ -1032,7 +1180,7 @@ function setKeyMode(m){
   $("#kTitle").textContent = m === "init" ? "관리 비밀번호 정하기" : "관리 비밀번호";
   $("#kGo").textContent = m === "init" ? "이 비밀번호로 정하기" : "관리 시작";
 }
-function startEdit(){ editMode = true; render(); if (serverEmpty) persist("저장본 목록을 구글 시트에 올렸어요"); }
+function startEdit(){ editMode = true; render(); if (serverEmpty) persist("저장본 목록을 구글 시트에 올렸어요"); fetchInbox(); }
 $("#editBtn").onclick = () => {
   if (editMode){ editMode = false; render(); loadApps(true); return; }
   if (editKey) return startEdit();
@@ -1071,11 +1219,11 @@ function clearQuery(){ if (query){ query = ""; $("#q").value = ""; render(); } }
 function goSection(k){
   if (k==="top"){ window.scrollTo({top:0, behavior:"smooth"}); return; }
   clearQuery();
-  const el = k==="desk" ? $("#desk") : document.getElementById("sec-" + k);
+  const el = k==="desk" ? $("#desk") : k==="mail" ? $("#mailSec") : document.getElementById("sec-" + k);
   if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-pin],[data-qr],[data-edit],[data-add],[data-go],[data-jump],[data-hint],[data-school]");
+  const t = e.target.closest("[data-pin],[data-qr],[data-edit],[data-add],[data-go],[data-jump],[data-hint],[data-school],[data-mail]");
   if (!t) return;
   if (t.dataset.pin){
     const id = t.dataset.pin;
@@ -1090,6 +1238,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.jump){ clearQuery(); jumpTo(t.dataset.jump); }
   else if (t.dataset.hint){ $("#q").value = t.dataset.hint; query = t.dataset.hint.toLowerCase(); render(); $("#searchbar").scrollIntoView({behavior:"smooth", block:"start"}); }
   else if (t.dataset.school !== undefined) openSchool();
+  else if (t.dataset.mail !== undefined) openMail();
 });
 $("#q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
 $("#q").addEventListener("keydown", e => { if (e.key==="Enter" && query) $("#searchbar").scrollIntoView({behavior:"smooth", block:"start"}); });
@@ -1103,12 +1252,172 @@ function observeSections(){
   io = new IntersectionObserver(entries => {
     entries.forEach(en => {
       if (!en.isIntersecting) return;
-      const k = en.target.id === "desk" ? "desk" : en.target.id === "top" ? "top" : en.target.id.replace("sec-","");
+      const k = en.target.id === "desk" ? "desk" : en.target.id === "top" ? "top" : en.target.id === "mailSec" ? "mail" : en.target.id.replace("sec-","");
       document.querySelectorAll("#binder button").forEach(b => b.classList.toggle("on", b.dataset.go === k));
     });
   }, { rootMargin:"-45% 0px -50% 0px" });
-  ["#top", "#desk", ...CATS.map(c => "#sec-" + c.key)].forEach(s => { const el = $(s); if (el) io.observe(el); });
+  ["#top", "#desk", "#mailSec", ...CATS.map(c => "#sec-" + c.key)].forEach(s => { const el = $(s); if (el) io.observe(el); });
 }
+
+/* ─────────────────────────────────────────────
+   독자 엽서함 — 멈뭄미쌤에게 제안하기
+   · 누구나 보낼 수 있고, 읽기는 관리 비밀번호가 있어야 해요.
+   · 보낸 사람 기기에는 엽서 번호와 확인표(토큰)만 남아서 자기 엽서의 상태·답장만 볼 수 있어요.
+   ───────────────────────────────────────────── */
+const SUG_ST = { "새 엽서":["📮","#FFD3E0"], "살펴보는 중":["👀","#FFF0A8"], "만드는 중":["🛠️","#CFE0FF"], "만들었어요":["✅","#BDF2D5"], "보류":["💤","#E6E8EF"] };
+const SUG_CAT = [...CATS.map(c => [c.key, `${c.icon} ${c.label}`]), ["etc", "🤔 잘 모르겠어요"]];
+const stOf = k => SUG_ST[k] || ["📝", "#fff"];
+const catLabel = k => (SUG_CAT.find(c => c[0] === k) || SUG_CAT[SUG_CAT.length - 1])[1];
+const linkify = t => esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const fmtAt = iso => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+let sent = getLS(KEY.sent, []);
+let mailOpenedAt = 0;
+
+function ideaHtml(){
+  return `<div class="idea">
+    <div class="idea-head"><b></b><button type="button" class="idea-x" data-idea-del title="이 아이디어 빼기">✕</button></div>
+    <input class="f-in" data-f="title" maxlength="60" placeholder="어떤 도구면 좋겠어요? (예: 받아쓰기 채점기)">
+    <textarea class="f-in" data-f="detail" maxlength="1000" rows="3" placeholder="어디에 쓰고 싶은지, 꼭 있었으면 하는 기능을 적어 주세요 (선택)"></textarea>
+    <label class="idea-cat">분류 <select class="f-in" data-f="cat">${SUG_CAT.map(([k, l]) => `<option value="${k}" ${k==="etc"?"selected":""}>${l}</option>`).join("")}</select></label>
+  </div>`;
+}
+function renumberIdeas(){
+  const list = [...document.querySelectorAll("#ideaList .idea")];
+  list.forEach((el, i) => { el.querySelector(".idea-head b").textContent = `💡 아이디어 ${i + 1}`; el.querySelector("[data-idea-del]").hidden = list.length < 2; });
+  $("#ideaAdd").hidden = list.length >= 5;
+}
+function addIdea(){ $("#ideaList").insertAdjacentHTML("beforeend", ideaHtml()); renumberIdeas(); }
+function openMail(){
+  if (!useServer){ toast("지금은 엽서를 보낼 수 없어요"); return; }
+  if (!$("#ideaList").children.length) addIdea();
+  mailOpenedAt = Date.now(); $("#mErr").textContent = "";
+  openOv("#mailOverlay"); setTimeout(() => $("#ideaList [data-f=title]").focus(), 50);
+}
+$("#mailForm").addEventListener("input", () => { if ($("#mErr").textContent !== "보내는 중…") $("#mErr").textContent = ""; });
+$("#ideaAdd").onclick = () => { addIdea(); const t = document.querySelectorAll("#ideaList [data-f=title]"); t[t.length - 1].focus(); };
+$("#ideaList").addEventListener("click", e => { const x = e.target.closest("[data-idea-del]"); if (x){ x.closest(".idea").remove(); renumberIdeas(); } });
+$("#mailForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const rows = [...document.querySelectorAll("#ideaList .idea")].map(el => ({ el,
+    title: el.querySelector("[data-f=title]").value.trim(), detail: el.querySelector("[data-f=detail]").value.trim(), cat: el.querySelector("[data-f=cat]").value }))
+    .filter(r => r.title || r.detail);
+  const blank = rows.find(r => !r.title) || (!rows.length && { el: $("#ideaList .idea") });
+  if (blank){ $("#mErr").textContent = "어떤 도구인지 제목을 적어 주세요"; blank.el?.querySelector("[data-f=title]").focus(); return; }
+  if (Date.now() - mailOpenedAt < 2500){ $("#mErr").textContent = "조금만 천천히 보내 주세요 🐶"; return; }
+  if (Date.now() - (ui.mailAt || 0) < 20000){ $("#mErr").textContent = "방금 엽서를 보냈어요. 20초 뒤에 다시 보내 주세요"; return; }
+  $("#mSend").disabled = true; $("#mErr").textContent = "보내는 중…";
+  try{
+    const r = await api({ action:"suggest", items: rows.map(({ title, detail, cat }) => ({ title, detail, cat })), from: $("#mFrom").value.trim(), hp: $("#mHp").value });
+    if (!r.ok) throw r.error;
+    const at = new Date().toISOString();
+    (r.items || []).slice().reverse().forEach(it => sent.unshift({ id: it.id, token: r.token, title: it.title, at, status: "새 엽서", reply: "" }));
+    sent = sent.slice(0, 50); setLS(KEY.sent, sent);
+    ui.mailAt = Date.now(); saveUi();
+    $("#ideaList").innerHTML = ""; closeAll(); renderSent();
+    toast(`📮 엽서 ${(r.items || []).length}장을 보냈어요. 고마워요!`);
+  }catch(err){
+    $("#mErr").textContent = err === "busy" ? "지금 엽서가 많이 몰렸어요. 잠시 뒤에 다시 보내 주세요"
+      : err === "full" ? "엽서함이 가득 찼어요. 나중에 다시 보내 주세요"
+      : err === "empty" ? "어떤 도구인지 제목을 적어 주세요" : "보내지 못했어요. 인터넷 연결을 확인해 주세요";
+  }finally{ $("#mSend").disabled = false; }
+});
+
+function renderSent(){
+  $("#sentList").innerHTML = sent.length ? sent.map(s => {
+    const [ic, bg] = stOf(s.status);
+    return `<li class="${s.gone ? "gone" : ""}">
+      <div class="s-top"><span class="st" style="--sc:${s.gone ? "#E6E8EF" : bg}">${s.gone ? "🗂️ 정리됐어요" : `${ic} ${esc(s.status)}`}</span><small>${fmtAt(s.at)}</small><button class="s-x" data-sent-del="${esc(s.id)}" title="목록에서 지우기">✕</button></div>
+      <b>${esc(s.title)}</b>${s.reply && !s.gone ? `<p class="reply">💬 ${linkify(s.reply)}</p>` : ""}
+    </li>`;
+  }).join("") : `<li class="none">아직 보낸 엽서가 없어요.<br>첫 엽서의 주인공이 되어 주세요 💌</li>`;
+  $("#sentRefresh").hidden = !sent.length;
+}
+async function refreshSent(quiet){
+  if (!useServer || !sent.length) return;
+  try{
+    const r = await api({ action:"mine", list: sent.map(s => ({ id: s.id, token: s.token })) });
+    if (!r.ok) throw 0;
+    r.items.forEach(x => { const s = sent.find(y => y.id === x.id); if (!s) return; if (x.gone) s.gone = true; else { s.gone = false; s.status = x.status; s.reply = x.reply || ""; } });
+    setLS(KEY.sent, sent); renderSent();
+    if (!quiet) toast("답장과 상태를 확인했어요");
+  }catch(e){ if (!quiet) toast("지금은 확인하지 못했어요"); }
+}
+$("#sentRefresh").onclick = () => refreshSent(false);
+$("#sentList").addEventListener("click", e => {
+  const x = e.target.closest("[data-sent-del]"); if (!x) return;
+  sent = sent.filter(s => s.id !== x.dataset.sentDel); setLS(KEY.sent, sent); renderSent();
+});
+
+/* 받은 엽서 (관리 비밀번호가 있을 때만) */
+let inbox = [], ibFilter = "";
+async function fetchInbox(){
+  if (!editKey) return false;
+  try{
+    const r = await api({ action:"sugList", key: editKey });
+    if (!r.ok) throw r.error;
+    inbox = r.items || [];
+    if (r.sheetUrl && /^https:\/\//.test(r.sheetUrl)){ $("#ibSheet").href = r.sheetUrl; $("#ibSheet").hidden = false; }
+    const n = inbox.filter(s => s.status === "새 엽서").length;
+    $("#inboxBadge").textContent = n; $("#inboxBadge").hidden = !n;
+    return true;
+  }catch(e){ return e || "net"; }
+}
+async function openInbox(){
+  $("#ibList").innerHTML = `<div class="empty">엽서를 꺼내는 중… 📬</div>`; $("#ibTabs").innerHTML = "";
+  openOv("#inboxOverlay");
+  const ok = await fetchInbox();
+  if (ok !== true){ $("#ibList").innerHTML = `<div class="empty">엽서를 불러오지 못했어요${ok === "bad_action" ? "<br>앱스스크립트를 새 버전으로 배포했는지 확인해 주세요" : ""}</div>`; return; }
+  if (!ibFilter) ibFilter = inbox.some(s => s.status === "새 엽서") ? "새 엽서" : "all";
+  renderInbox();
+}
+function renderInbox(){
+  const cnt = k => inbox.filter(s => s.status === k).length;
+  $("#ibTabs").innerHTML = [["all", "전체", inbox.length], ...Object.keys(SUG_ST).map(k => [k, `${SUG_ST[k][0]} ${k}`, cnt(k)])]
+    .map(([k, l, n]) => `<button data-ibf="${esc(k)}" class="${ibFilter === k ? "on" : ""}">${l} <b>${n}</b></button>`).join("");
+  const list = ibFilter === "all" ? inbox : inbox.filter(s => s.status === ibFilter);
+  $("#ibList").innerHTML = list.length ? list.map(s => {
+    const [ic, bg] = stOf(s.status);
+    return `<article class="sug" data-sid="${esc(s.id)}" style="--sc:${bg}">
+      <div class="sug-meta"><span class="st">${ic} ${esc(s.status)}</span><span class="chip">${esc(catLabel(s.cat))}</span><span>🕒 ${fmtAt(s.at)}</span><span>✍️ ${esc(s.from || "이름 없음")}</span></div>
+      <h3>${esc(s.title)}</h3>
+      ${s.detail ? `<p class="sug-d">${esc(s.detail)}</p>` : ""}
+      <div class="sug-act">
+        <select class="f-in" data-st aria-label="상태">${[...new Set([...Object.keys(SUG_ST), s.status])].map(k => `<option ${k === s.status ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
+        <input class="f-in" data-reply maxlength="300" value="${esc(s.reply)}" placeholder="답장 (보낸 사람 기기에 보여요 · 링크도 돼요)">
+        <button class="btn primary" data-save>저장</button><button class="btn danger" data-del title="지우기">🗑</button>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty">${ibFilter === "all" ? "아직 받은 엽서가 없어요 📭" : "이 상태의 엽서가 없어요"}</div>`;
+}
+$("#inboxBtn").onclick = openInbox;
+$("#ibReload").onclick = openInbox;
+$("#ibTabs").addEventListener("click", e => { const b = e.target.closest("[data-ibf]"); if (b){ ibFilter = b.dataset.ibf; renderInbox(); } });
+$("#ibList").addEventListener("click", async e => {
+  const card = e.target.closest("[data-sid]"); if (!card) return;
+  const s = inbox.find(x => x.id === card.dataset.sid); if (!s) return;
+  const save = e.target.closest("[data-save]"), del = e.target.closest("[data-del]");
+  if (save){
+    const status = card.querySelector("[data-st]").value, reply = card.querySelector("[data-reply]").value.trim();
+    save.disabled = true;
+    try{
+      const r = await api({ action:"sugUpdate", key: editKey, id: s.id, status, reply });
+      if (!r.ok) throw r.error;
+      s.status = status; s.reply = reply; renderInbox();
+      const n = inbox.filter(x => x.status === "새 엽서").length; $("#inboxBadge").textContent = n; $("#inboxBadge").hidden = !n;
+      toast("저장했어요");
+    }catch(err){ toast("저장하지 못했어요"); save.disabled = false; }
+  }
+  if (del){
+    if (!del.dataset.armed){ del.dataset.armed = "1"; del.textContent = "한 번 더 누르면 삭제"; setTimeout(() => { delete del.dataset.armed; del.textContent = "🗑"; }, 2500); return; }
+    try{
+      const r = await api({ action:"sugDelete", key: editKey, id: s.id });
+      if (!r.ok) throw r.error;
+      inbox = inbox.filter(x => x !== s); renderInbox();
+      const n = inbox.filter(x => x.status === "새 엽서").length; $("#inboxBadge").textContent = n; $("#inboxBadge").hidden = !n;
+      toast("지웠어요");
+    }catch(err){ toast("지우지 못했어요"); }
+  }
+});
 
 /* ─────────────────────────────────────────────
    표지·컷: 호수 · 시계 · D-Day · 식판(학교 연결) · 메모 · 노선도 · 화면 설정
@@ -1298,11 +1607,13 @@ function renderRoute(){
 /* ── 시작 ── */
 $("#editBtn").hidden = !useServer;
 $("#hints").innerHTML = HINTS.map(h => `<button data-hint="${h}">#${h}</button>`).join("");
-applyUi(); renderIssue(); renderDday(); renderMemos(); renderRoute();
+applyUi(); renderIssue(); renderDday(); renderMemos(); renderRoute(); renderSent();
+if (!useServer){ document.querySelectorAll("[data-mail]").forEach(b => b.hidden = true); $("#mailSec").hidden = true; }
 tickClock(); setInterval(tickClock, 1000);
 loadMeal(0);
 render();
 loadApps();
+refreshSent(true);
 setInterval(() => { if (!editMode) loadApps(true); }, 10 * 60 * 1000);
 }
 </script>
