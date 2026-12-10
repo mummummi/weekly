@@ -59,7 +59,12 @@ textarea.f-in{ min-height:60px; resize:vertical; }
 .box{ border:.4cqw solid var(--ink); border-radius:2.2cqw; padding:1.8cqw 2cqw; background:#fff; position:relative; }
 .box h3{ margin:0 0 1.2cqw; font-family:var(--display); font-weight:400; font-size:2.6cqw; display:flex; align-items:center; gap:1cqw; }
 .box h3 .tag{ font-family:"Pretendard Variable",sans-serif; font-weight:800; font-size:1.5cqw; background:var(--s1); border-radius:99px; padding:.1cqw 1.2cqw; }
-.clock svg{ width:100%; height:auto; display:block; }
+.clock svg{ width:84%; height:auto; display:block; margin:0 auto; }
+.legend{ list-style:none; margin:1cqw 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.5cqw 1.6cqw; font-size:1.45cqw; }
+.legend li{ display:flex; align-items:center; gap:.7cqw; min-width:0; white-space:nowrap; }
+.legend i{ flex:none; width:1.8cqw; height:1.8cqw; border-radius:.4cqw; border:.25cqw solid var(--ink); }
+.legend b{ flex:none; font-weight:800; font-variant-numeric:tabular-nums; }
+.legend span{ overflow:hidden; text-overflow:ellipsis; font-weight:700; }
 .goals{ list-style:none; margin:0; padding:0; display:grid; gap:1.2cqw; }
 .goals li{ display:flex; gap:1.2cqw; align-items:center; font-family:var(--hand); font-size:2.9cqw; line-height:1.15; border-bottom:.25cqw dashed #b9c1d6; padding-bottom:.8cqw; min-height:4.4cqw; }
 .goals li i{ font-style:normal; flex:none; width:4.2cqw; height:4.2cqw; border-radius:50%; display:grid; place-items:center; background:var(--s1); border:.3cqw solid var(--ink); font-family:var(--display); font-size:2.2cqw; }
@@ -216,21 +221,27 @@ function clockSvg(){
   }
   st.blocks.forEach(b => {
     let a = mins(b.s), z = mins(b.e); if (z <= a) z += 1440;
-    const span = z - a; if (span < 30 || !b.t) return;
+    const span = z - a; if (span < 40 || !b.t) return;
     const mid = ((a + z) / 2 / 4) % 360;
-    if (span >= 120){
-      const [x,y] = pt(mid, R * .58), fs = 13;
-      s += `<text x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="${fs + 5}">${emoOf(b.t)}</text>`;
-      s += `<text x="${x.toFixed(1)}" y="${(y + fs + 2).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#14213D" font-family="Pretendard Variable, sans-serif">${esc(b.t)}</text>`;
+    if (span >= 150){
+      const [x,y] = pt(mid, R * .5);
+      s += `<text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="22">${emoOf(b.t)}</text>`;
+      s += `<text x="${x.toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#14213D" font-family="Pretendard Variable, sans-serif">${esc(b.t.length > 5 ? b.t.slice(0, 5) + "…" : b.t)}</text>`;
     } else {
-      const [x,y] = pt(mid, R * .6), rot = mid <= 180 ? mid - 90 : mid + 90, fs = span >= 60 ? 10.5 : 9;
-      s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-weight="800" fill="#14213D" font-family="Pretendard Variable, sans-serif">${esc(b.t)}</text>`;
+      const [x,y] = pt(mid, R * .74);
+      s += `<text x="${x.toFixed(1)}" y="${(y + 6).toFixed(1)}" text-anchor="middle" font-size="${span >= 90 ? 19 : 15}">${emoOf(b.t)}</text>`;
     }
   });
   s += `<circle cx="${C}" cy="${C}" r="5" fill="#14213D"/></svg>`;
   return s;
 }
 
+/* ── 시간표 풀이 (칸 옆 글씨) ── */
+function legend(){
+  const list = st.blocks.filter(b => (b.t || "").trim()).slice().sort((x, y) => mins(x.s) - mins(y.s));
+  if (!list.length) return "";
+  return `<ul class="legend">${list.map(b => `<li><i style="background:${esc(b.c)}"></i><b>${b.s}~${b.e}</b><span>${emoOf(b.t)} ${esc(b.t)}</span></li>`).join("")}</ul>`;
+}
 /* ── A4 한 장 ── */
 function renderSheet(){
   const winter = st.season !== "summer";
@@ -248,7 +259,7 @@ function renderSheet(){
       <div class="meta">${grade ? esc(grade) + "<br>" : ""}<b>${md(st.from)} ~ ${md(st.to)}${days ? " · " + days : ""}</b></div>
     </header>
     <div class="sh-mid">
-      <div class="box clock"><h3>🕐 하루 생활 계획 <span class="tag">24시간</span></h3>${clockSvg()}</div>
+      <div class="box clock"><h3>🕐 하루 생활 계획 <span class="tag">24시간</span></h3>${clockSvg()}${legend()}</div>
       <div class="stack">
         <div class="box"><h3>🎯 방학 목표</h3><ul class="goals">${li(st.goals, 3, "")}</ul></div>
         <div class="box"><h3>📚 읽고 싶은 책</h3><ul class="goals books">${li(st.books, 3, "")}</ul></div>
