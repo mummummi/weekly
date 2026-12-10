@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쉿! 별 담기 챌린지 · 주간 멈뭄미</title>
+<meta name="description" content="교실이 조용하면 유리병에 별이 쌓이는 소리 크기 챌린지예요.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 밤하늘 + 유리병: 조용하면 별이 떨어져 병에 쌓이고, 시끄러우면 병이 흔들려 별이 날아가요 */
+:root{
+  --ink:#14213D; --night:#16204A; --night2:#0B1230; --star:#FFD23F; --mint:#3DDC97; --red:#FF4D5E; --paper:#FFFDF6;
+  --display:"Black Han Sans","Pretendard Variable",sans-serif; --hand:"Gaegu","Pretendard Variable",cursive;
+}
+*{ box-sizing:border-box; }
+body{
+  margin:0; min-height:100vh; color:#fff; font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  background:
+    radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.4px) 0 0/46px 46px,
+    radial-gradient(rgba(255,255,255,.35) 1px, transparent 1.4px) 23px 17px/61px 61px,
+    radial-gradient(120% 80% at 50% 0%, #2B3A86 0%, var(--night) 45%, var(--night2) 100%);
+  overflow-x:hidden;
+}
+button,select,input{ font:inherit; color:inherit; }
+button{ cursor:pointer; }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none!important; transition:none!important; } }
+.top{ display:flex; align-items:center; gap:10px; padding:10px 18px; }
+.back{ display:inline-flex; align-items:center; gap:8px; color:#fff; text-decoration:none; font-weight:800; font-size:.85rem; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.5); border-radius:999px; padding:5px 12px 5px 5px; }
+.back img{ width:26px; height:26px; border-radius:50%; background:#fff; }
+.top h1{ margin:0 auto 0 6px; font-family:var(--display); font-weight:400; font-size:1.4rem; letter-spacing:.01em; }
+.top h1 b{ color:var(--star); font-weight:400; }
+.tbtn{ border:2px solid rgba(255,255,255,.6); background:transparent; border-radius:999px; padding:6px 13px; font-weight:800; font-size:.82rem; }
+.tbtn:hover{ background:rgba(255,255,255,.12); }
+
+.stage{ max-width:1200px; margin:0 auto; padding:6px 18px 30px; display:grid; grid-template-columns:300px 1fr 300px; gap:22px; align-items:start; }
+.card{ background:var(--paper); color:var(--ink); border:3px solid var(--ink); border-radius:20px; box-shadow:5px 6px 0 #05081a; padding:16px; }
+.card h2{ margin:0 0 10px; font-family:var(--display); font-weight:400; font-size:1.15rem; }
+label.f{ display:block; font-size:.8rem; font-weight:800; margin:12px 0 6px; }
+.seg{ display:flex; flex-wrap:wrap; gap:6px; }
+.seg button{ border:2.5px solid var(--ink); background:#fff; border-radius:10px; padding:6px 10px; font-weight:800; font-size:.85rem; }
+.seg button.on{ background:var(--ink); color:#fff; }
+select,input[type=text]{ width:100%; border:2.5px solid var(--ink); border-radius:10px; padding:8px 10px; background:#fff; font-weight:700; }
+input[type=range]{ width:100%; accent-color:#2E6BFF; }
+.hint{ font-size:.76rem; font-weight:600; color:#5b6684; margin:6px 0 0; line-height:1.45; }
+.big{ width:100%; margin-top:14px; border:3px solid var(--ink); border-radius:14px; padding:13px; font-family:var(--display); font-size:1.25rem; box-shadow:3px 4px 0 var(--ink); }
+.big.go{ background:var(--star); }
+.big.stop{ background:#FFE0E4; }
+.big:disabled{ opacity:.5; cursor:not-allowed; }
+.row2{ display:flex; gap:8px; } .row2 > *{ flex:1; }
+
+/* 가운데: 유리병 */
+.center{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+.status{ font-family:var(--display); font-size:clamp(1.6rem,3.2vw,2.5rem); text-align:center; min-height:1.3em; text-shadow:3px 4px 0 #05081a; }
+.status.calm{ color:#BFF5DC; } .status.mid{ color:#FFE58A; } .status.loud{ color:#FF9AA6; }
+.timer{ font-family:var(--display); font-size:1.4rem; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.4); border-radius:999px; padding:4px 18px; font-variant-numeric:tabular-nums; }
+.jarwrap{ position:relative; width:min(380px,80vw); aspect-ratio:380/470; }
+.jarwrap.shake{ animation:shake .45s; }
+@keyframes shake{ 20%{ transform:translateX(-10px) rotate(-3deg); } 40%{ transform:translateX(9px) rotate(3deg); } 60%{ transform:translateX(-6px) rotate(-2deg); } 80%{ transform:translateX(4px); } }
+.jar{ position:absolute; inset:0; width:100%; height:100%; }
+.stars{ position:absolute; left:15%; right:15%; bottom:6%; top:24%; }
+.st{ position:absolute; width:11%; aspect-ratio:1; transform:translate(-50%,50%) rotate(var(--r)); filter:drop-shadow(0 0 6px rgba(255,210,63,.8)); }
+.st svg{ width:100%; height:100%; display:block; }
+.st.new{ animation:drop .7s cubic-bezier(.3,1.4,.6,1); }
+@keyframes drop{ from{ transform:translate(-50%,-900%) rotate(0deg); opacity:.2; } }
+.fly{ position:fixed; z-index:20; width:34px; height:34px; pointer-events:none; animation:fly 1s ease-out forwards; }
+@keyframes fly{ to{ transform:translate(var(--dx),var(--dy)) rotate(260deg); opacity:0; } }
+.count{ position:absolute; left:50%; top:9%; transform:translateX(-50%); font-family:var(--display); font-size:1.5rem; color:var(--ink); background:var(--star); border:3px solid var(--ink); border-radius:14px; padding:2px 14px; white-space:nowrap; box-shadow:3px 4px 0 #05081a; }
+.pup{ position:absolute; right:-8%; bottom:-3%; width:30%; }
+.pup img{ width:100%; border-radius:50%; border:4px solid var(--ink); background:#fff; transition:transform .2s; }
+.pup .bub{ position:absolute; left:-30%; top:-28%; background:#fff; color:var(--ink); border:3px solid var(--ink); border-radius:16px; padding:2px 10px; font-family:var(--hand); font-size:1.3rem; white-space:nowrap; }
+.pup.loud img{ transform:rotate(-12deg) scale(1.08); }
+
+.meter{ width:min(520px,92%); }
+.bar{ position:relative; height:26px; border-radius:999px; border:3px solid var(--ink); background:#0b1230; overflow:hidden; }
+.fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,var(--mint),#FFE58A 60%,var(--red)); transition:width .08s linear; }
+.thr{ position:absolute; top:-6px; bottom:-6px; width:4px; background:#fff; box-shadow:0 0 0 2px var(--ink); }
+.prog{ margin-top:8px; height:10px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden; }
+.prog i{ display:block; height:100%; width:0; background:var(--star); }
+.mlab{ display:flex; justify-content:space-between; font-size:.75rem; font-weight:800; margin-top:5px; opacity:.85; }
+
+/* 오른쪽: 스티커판 */
+.board{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:6px; }
+.slot{ aspect-ratio:1; border:2.5px dashed #b7bfd6; border-radius:50%; display:grid; place-items:center; font-size:1.3rem; }
+.slot.got{ border:2.5px solid var(--ink); background:var(--star); box-shadow:1px 2px 0 var(--ink); }
+.bstat{ display:flex; justify-content:space-between; font-weight:800; font-size:.82rem; margin-top:10px; }
+.log{ list-style:none; margin:10px 0 0; padding:0; max-height:170px; overflow:auto; display:grid; gap:5px; }
+.log li{ font-size:.78rem; font-weight:700; background:#F3F0E2; border-radius:8px; padding:5px 8px; display:flex; justify-content:space-between; gap:6px; }
+.tiny{ border:0; background:none; font-weight:800; font-size:.76rem; color:#5b6684; text-decoration:underline; padding:0; }
+
+/* 결과 */
+.over{ position:fixed; inset:0; z-index:30; display:none; place-items:center; background:rgba(5,8,26,.72); padding:16px; }
+.over.show{ display:grid; }
+.result{ max-width:420px; text-align:center; }
+.result .em{ font-size:4rem; line-height:1; }
+.result h3{ margin:6px 0; font-family:var(--display); font-weight:400; font-size:2rem; }
+.result p{ margin:4px 0; font-weight:700; }
+.err{ background:#FFE0E4; color:#9b1c31; border:2px solid #9b1c31; border-radius:12px; padding:10px; font-weight:800; font-size:.85rem; margin-top:10px; display:none; }
+
+body.full .side{ display:none; }
+body.full .stage{ grid-template-columns:1fr; }
+body.full .jarwrap{ width:min(460px,60vh); }
+@media (max-width:1000px){
+  .stage{ grid-template-columns:1fr 1fr; }
+  .center{ grid-column:1/-1; order:-1; }
+}
+@media (max-width:640px){
+  .stage{ grid-template-columns:1fr; padding:6px 12px 24px; }
+  .top h1{ font-size:1.1rem; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../"><img src="../img/logo.webp" alt="">주간 멈뭄미</a>
+  <h1>쉿! <b>별 담기</b> 챌린지</h1>
+  <button class="tbtn" id="fullBtn">⛶ 크게 보기</button>
+</header>
+
+<main class="stage">
+  <section class="card side">
+    <h2>⚙️ 챌린지 준비</h2>
+    <label class="f">우리 반</label>
+    <div class="row2"><select id="cls"></select><button class="tbtn" style="color:var(--ink);border-color:var(--ink);flex:0 0 auto" id="addCls">＋</button></div>
+    <label class="f">시간</label>
+    <div class="seg" id="mins">
+      <button data-m="3">3분</button><button data-m="5" class="on">5분</button><button data-m="10">10분</button><button data-m="15">15분</button><button data-m="20">20분</button><button data-m="0">무제한</button>
+    </div>
+    <label class="f">조용함 기준 <span id="thrTxt" style="font-weight:600;color:#5b6684"></span></label>
+    <input type="range" id="thr" min="10" max="95" value="55">
+    <p class="hint">오른쪽으로 갈수록 너그러워요. 처음엔 <b>‘지금 소리 맞추기’</b>를 눌러 교실 기본 소리에 맞춰 보세요.</p>
+    <button class="tbtn" style="color:var(--ink);border-color:var(--ink);margin-top:8px" id="calib" disabled>🎚️ 지금 소리 맞추기</button>
+    <button class="big go" id="startBtn">🎤 시작하기</button>
+    <div class="row2"><button class="big stop" id="pauseBtn" disabled>⏸ 잠깐</button><button class="big stop" id="stopBtn" disabled>■ 끝내기</button></div>
+    <p class="err" id="err"></p>
+    <p class="hint">🔒 소리는 녹음하거나 저장하지 않아요. 크기만 재고 바로 버려요.</p>
+  </section>
+
+  <section class="center">
+    <div class="status calm" id="status">시작을 누르면 별이 내려와요</div>
+    <div class="timer" id="timer">05:00</div>
+    <div class="jarwrap" id="jarwrap">
+      <svg class="jar" viewBox="0 0 380 470" aria-hidden="true">
+        <defs><linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#CFE6FF" stop-opacity=".45"/><stop offset=".4" stop-color="#CFE6FF" stop-opacity=".16"/><stop offset="1" stop-color="#CFE6FF" stop-opacity=".38"/></linearGradient></defs>
+        <rect x="118" y="18" width="144" height="46" rx="12" fill="#C98B4E" stroke="#14213D" stroke-width="6"/>
+        <rect x="118" y="34" width="144" height="8" fill="#A86A3A"/>
+        <path d="M128 64 h124 v26 c0 10 70 24 70 70 v250 c0 30 -24 50 -56 50 h-152 c-32 0 -56 -20 -56 -50 v-250 c0 -46 70 -60 70 -70 z" fill="url(#glass)" stroke="#14213D" stroke-width="7"/>
+        <path d="M128 64 h124 v26 c0 10 70 24 70 70 v250 c0 30 -24 50 -56 50 h-152 c-32 0 -56 -20 -56 -50 v-250 c0 -46 70 -60 70 -70 z" fill="none" stroke="#E8F3FF" stroke-opacity=".7" stroke-width="2.5" transform="translate(190 260) scale(.965) translate(-190 -260)"/>
+        <path d="M86 190 c-6 70 -6 150 0 220" stroke="#fff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div class="stars" id="stars"></div>
+      <span class="count" id="count">★ 0</span>
+      <div class="pup" id="pup"><span class="bub" id="bub">쿨쿨 Zzz</span><img src="../img/logo.webp" alt="잠자는 강아지 선생님"></div>
+    </div>
+    <div class="meter">
+      <div class="bar"><div class="fill" id="fill"></div><div class="thr" id="thrMark"></div></div>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="mlab"><span>🤫 조용</span><span id="lvTxt">소리 0</span><span>📢 시끄러움</span></div>
+    </div>
+  </section>
+
+  <section class="card side">
+    <h2>⭐ <span id="bTitle">우리 반</span> 스티커판</h2>
+    <div class="board" id="board"></div>
+    <div class="bstat"><span id="bCount">0 / 20</span><span id="bBest">최고 기록 —</span></div>
+    <p class="hint">챌린지에 성공하면 스티커가 한 칸씩 채워져요. 20칸을 다 채우면 반 보상!</p>
+    <ul class="log" id="log"></ul>
+    <div style="display:flex;justify-content:space-between;margin-top:10px">
+      <button class="tiny" id="renameCls">반 이름 바꾸기</button>
+      <button class="tiny" id="resetBoard">스티커판 비우기</button>
+    </div>
+  </section>
+</main>
+
+<div class="over" id="over">
+  <div class="card result">
+    <div class="em" id="rEm">🌟</div>
+    <h3 id="rTitle">성공!</h3>
+    <p id="rText"></p>
+    <p class="hint" id="rSub"></p>
+    <button class="big go" id="rClose">확인</button>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = "quiet.v1";
+const STAR = `<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7-6.3-3.4-6.3 3.4 1.3-7L1.8 9.2l7.1-.9z" fill="#FFD23F" stroke="#14213D" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const STICKERS = ["🌟","🐶","🌙","🍀","🎈","🦊","🌈","🐰","🍩","🚀"];
+const QUIET_SEC = 10;      // 이만큼 조용하면 별 하나
+const GOAL_RATE = 0.7;     // 시간의 70%를 조용히 보내면 성공
+const SLOTS = 20;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = (() => { try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } })() || { classes:[{ id:"c1", name:"우리 반", stickers:0, best:0, log:[] }], cur:"c1", thr:55, mins:5 };
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} };
+const cls = () => data.classes.find(c => c.id === data.cur) || data.classes[0];
+
+/* ── 반·스티커판 ── */
+function renderClasses(){
+  $("#cls").innerHTML = data.classes.map(c => `<option value="${c.id}" ${c.id===data.cur?"selected":""}>${esc(c.name)}</option>`).join("");
+  const c = cls();
+  $("#bTitle").textContent = c.name;
+  const n = c.stickers % SLOTS, full = Math.floor(c.stickers / SLOTS);
+  $("#board").innerHTML = Array.from({length:SLOTS}, (_, i) => i < n ? `<div class="slot got">${STICKERS[(i + full) % STICKERS.length]}</div>` : `<div class="slot"></div>`).join("");
+  $("#bCount").textContent = `${n} / ${SLOTS}` + (full ? ` · 완성 ${full}판` : "");
+  $("#bBest").textContent = c.best ? `최고 ★${c.best}` : "최고 기록 —";
+  $("#log").innerHTML = c.log.slice(-12).reverse().map(l => `<li><span>${esc(l.d)} · ${esc(l.m)}</span><span>${l.ok ? "🌟 성공" : "💫 아깝다"} ★${l.s}</span></li>`).join("") || `<li style="justify-content:center">아직 기록이 없어요</li>`;
+}
+$("#cls").onchange = e => { data.cur = e.target.value; save(); renderClasses(); };
+$("#addCls").onclick = () => {
+  const name = prompt("새 반 이름 (예: 5·6학년 체육)"); if (!name || !name.trim()) return;
+  const id = "c" + Date.now().toString(36);
+  data.classes.push({ id, name:name.trim().slice(0,20), stickers:0, best:0, log:[] }); data.cur = id; save(); renderClasses();
+};
+$("#renameCls").onclick = () => { const c = cls(); const n = prompt("반 이름", c.name); if (n && n.trim()){ c.name = n.trim().slice(0,20); save(); renderClasses(); } };
+$("#resetBoard").onclick = () => { const c = cls(); if (confirm(`${c.name} 스티커판과 기록을 비울까요?`)){ c.stickers = 0; c.best = 0; c.log = []; save(); renderClasses(); } };
+
+/* ── 설정 ── */
+let mins = data.mins ?? 5;
+document.querySelectorAll("#mins button").forEach(b => { b.classList.toggle("on", +b.dataset.m === mins); b.onclick = () => {
+  if (running) return; mins = +b.dataset.m; data.mins = mins; save();
+  document.querySelectorAll("#mins button").forEach(x => x.classList.toggle("on", x === b)); showTime(mins * 60);
+}; });
+const thrEl = $("#thr"); thrEl.value = data.thr ?? 55;
+function syncThr(){ $("#thrMark").style.left = `calc(${thrEl.value}% - 2px)`; $("#thrTxt").textContent = `(${thrEl.value})`; }
+thrEl.oninput = () => { data.thr = +thrEl.value; save(); syncThr(); };
+
+/* ── 마이크 ── */
+let ctx = null, analyser = null, stream = null, buf = null;
+async function openMic(){
+  stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = ctx.createMediaStreamSource(stream);
+  analyser = ctx.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
+  src.connect(analyser);
+}
+function closeMic(){ try{ stream && stream.getTracks().forEach(t => t.stop()); ctx && ctx.close(); }catch(e){} stream = ctx = analyser = null; }
+let level = 0;
+function readLevel(){
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+  const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-8);      // 대략 -90 ~ 0
+  const v = Math.max(0, Math.min(100, (db + 70) * (100 / 60)));        // -70dB → 0, -10dB → 100
+  level = level * 0.8 + v * 0.2;
+  return level;
+}
+$("#calib").onclick = () => { if (!analyser) return; thrEl.value = Math.min(95, Math.round(level + 14)); data.thr = +thrEl.value; save(); syncThr(); };
+
+/* ── 별 ── */
+let stars = 0, goal = 0;
+function starPos(i){
+  const perRow = 7, row = Math.floor(i / perRow), col = i % perRow;
+  const x = 8 + col * (84 / (perRow - 1)) + (row % 2 ? 6 : 0) + ((i * 37) % 7 - 3);
+  return { x:Math.min(94, Math.max(6, x)), y:4 + row * 8.2, r:(i * 53) % 60 - 30 };
+}
+function renderStars(newOne){
+  const box = $("#stars");
+  while (box.children.length > stars) box.lastChild.remove();
+  while (box.children.length < stars){
+    const i = box.children.length, p = starPos(i), el = document.createElement("span");
+    el.className = "st" + (newOne ? " new" : ""); el.style.left = p.x + "%"; el.style.bottom = Math.min(p.y, 92) + "%"; el.style.setProperty("--r", p.r + "deg");
+    el.innerHTML = STAR; box.appendChild(el);
+  }
+  $("#count").textContent = goal ? `★ ${stars} / ${goal}` : `★ ${stars}`;
+}
+function loseStar(){
+  if (!stars) return;
+  const last = $("#stars").lastChild; const r = last.getBoundingClientRect();
+  const f = document.createElement("span"); f.className = "fly"; f.innerHTML = STAR;
+  f.style.left = r.left + "px"; f.style.top = r.top + "px";
+  f.style.setProperty("--dx", (Math.random() > .5 ? 1 : -1) * (160 + Math.random() * 200) + "px"); f.style.setProperty("--dy", -(220 + Math.random() * 160) + "px");
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1100);
+  stars--; renderStars();
+}
+
+/* ── 진행 ── */
+let running = false, paused = false, left = 0, quietAcc = 0, loudAcc = 0, lastLoss = 0, lastT = 0, tickTimer = null, raf = 0, quietTotal = 0, elapsed = 0;
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function showTime(s){ $("#timer").textContent = mins ? fmt(s) : "⏱ " + fmt(elapsed); }
+function setStatus(kind, text){ const el = $("#status"); el.className = "status " + kind; el.textContent = text; }
+function loop(t){
+  raf = requestAnimationFrame(loop);
+  if (!analyser) return;
+  const v = readLevel();
+  $("#fill").style.width = v + "%"; $("#lvTxt").textContent = "소리 " + Math.round(v);
+  if (!running || paused){ lastT = t; return; }
+  const dt = Math.min(0.2, (t - (lastT || t)) / 1000); lastT = t;
+  const thr = +thrEl.value;
+  elapsed += dt;
+  if (v < thr){
+    quietAcc += dt; quietTotal += dt; loudAcc = 0;
+    if (quietAcc >= QUIET_SEC){ quietAcc = 0; stars++; renderStars(true); }
+    if (v < thr * 0.7){ setStatus("calm", "쉿… 별이 모이고 있어요 ✨"); $("#bub").textContent = "쿨쿨 Zzz"; $("#pup").classList.remove("loud"); }
+    else { setStatus("mid", "조금만 더 조용히!"); $("#bub").textContent = "음냐…"; }
+  } else {
+    loudAcc += dt;
+    if (loudAcc > 0.4){
+      setStatus("loud", "앗! 별이 날아가요!"); $("#bub").textContent = "깜짝! 멍?!"; $("#pup").classList.add("loud");
+      if (t - lastLoss > 3000){ lastLoss = t; loseStar(); quietAcc = 0; const j = $("#jarwrap"); j.classList.remove("shake"); void j.offsetWidth; j.classList.add("shake"); }
+    }
+  }
+  $("#prog").style.width = (quietAcc / QUIET_SEC * 100) + "%";
+  if (!mins) showTime(0);
+}
+function secTick(){
+  if (!running || paused) return;
+  if (mins){ left--; showTime(left); if (left <= 0) finish(); }
+}
+async function start(){
+  $("#err").style.display = "none";
+  try{ if (!analyser) await openMic(); if (ctx.state === "suspended") await ctx.resume(); }
+  catch(e){
+    $("#err").textContent = "마이크를 쓸 수 없어요. 주소창 왼쪽 🔒 아이콘에서 마이크를 ‘허용’으로 바꾸고 새로고침해 주세요.";
+    $("#err").style.display = "block"; return;
+  }
+  running = true; paused = false; stars = 0; quietAcc = 0; loudAcc = 0; quietTotal = 0; elapsed = 0; lastT = 0;
+  goal = mins ? Math.floor(mins * 60 / QUIET_SEC * GOAL_RATE) : 0; left = mins * 60;
+  renderStars(); showTime(left);
+  $("#startBtn").disabled = true; $("#pauseBtn").disabled = false; $("#stopBtn").disabled = false; $("#calib").disabled = false;
+  $("#pauseBtn").textContent = "⏸ 잠깐";
+  document.querySelectorAll("#mins button, #cls, #addCls").forEach(b => b.disabled = true);
+  clearInterval(tickTimer); tickTimer = setInterval(secTick, 1000);
+  if (!raf) raf = requestAnimationFrame(loop);
+}
+function finish(){
+  if (!running) return;
+  running = false; clearInterval(tickTimer);
+  $("#startBtn").disabled = false; $("#pauseBtn").disabled = true; $("#stopBtn").disabled = true;
+  document.querySelectorAll("#mins button, #cls, #addCls").forEach(b => b.disabled = false);
+  const c = cls(), ok = goal ? stars >= goal : stars > 0;
+  const rate = elapsed ? Math.round(quietTotal / elapsed * 100) : 0;
+  const d = new Date();
+  c.best = Math.max(c.best || 0, stars);
+  if (goal || stars) c.log.push({ d:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`, m: mins ? mins + "분" : fmt(elapsed), s:stars, ok });
+  if (c.log.length > 60) c.log = c.log.slice(-60);
+  if (ok){ c.stickers++; }
+  save(); renderClasses();
+  $("#rEm").textContent = ok ? "🌟" : "💫";
+  $("#rTitle").textContent = ok ? "챌린지 성공!" : "아깝다!";
+  $("#rText").textContent = goal ? `별 ${stars}개 모음 (목표 ${goal}개) · 조용했던 시간 ${rate}%` : `별 ${stars}개 모음 · 조용했던 시간 ${rate}%`;
+  $("#rSub").textContent = ok ? `${c.name} 스티커판에 한 칸이 채워졌어요!` + (c.stickers % SLOTS === 0 ? " 🎉 한 판 완성! 반 보상 시간이에요!" : "") : "다음엔 꼭 성공해 봐요. 별은 조용할 때 10초마다 하나씩 내려와요.";
+  $("#over").classList.add("show");
+  setStatus("calm", "수고했어요! 다시 해 볼까요?");
+  $("#bub").textContent = "쿨쿨 Zzz"; $("#pup").classList.remove("loud");
+}
+$("#startBtn").onclick = start;
+$("#stopBtn").onclick = () => { if (confirm("지금 끝낼까요? 지금까지 모은 별로 결과가 나와요.")) finish(); };
+$("#pauseBtn").onclick = () => { if (!running) return; paused = !paused; $("#pauseBtn").textContent = paused ? "▶ 계속" : "⏸ 잠깐"; if (paused) setStatus("mid", "잠깐 쉬는 중이에요"); };
+$("#rClose").onclick = () => $("#over").classList.remove("show");
+$("#fullBtn").onclick = async () => {
+  document.body.classList.toggle("full");
+  try{ if (document.body.classList.contains("full")) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); }catch(e){}
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("full"); });
+window.addEventListener("pagehide", closeMic);
+
+renderClasses(); syncThr(); showTime(mins * 60); renderStars();
+}
+</script>
+</body>
+</html>

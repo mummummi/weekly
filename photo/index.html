@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>찰칵 스티커 사진관 · 주간 멈뭄미</title>
+<meta name="description" content="교실 카메라로 1컷·4컷 스티커 사진을 찍고 꾸며서 저장·인쇄하는 사진관이에요.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 동네 사진관 간판 느낌: 분홍·노랑 줄무늬 차양 아래 카메라 무대, 옆에 고르는 판 */
+:root{ --ink:#14213D; --pink:#FF6FA5; --yellow:#FFD23F; --paper:#FFFDF6; --blue:#2E6BFF; --display:"Black Han Sans","Pretendard Variable",sans-serif; }
+*{ box-sizing:border-box; }
+body{ margin:0; color:var(--ink); font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  background:radial-gradient(rgba(255,111,165,.22) 1.4px, transparent 1.6px) 0 0/16px 16px, #FFF4F8; min-height:100vh; }
+button,select,input{ font:inherit; color:inherit; }
+button{ cursor:pointer; }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none!important; transition:none!important; } }
+.awning{ height:34px; background:repeating-linear-gradient(90deg,var(--pink) 0 44px,#fff 44px 88px); border-bottom:3px solid var(--ink);
+  -webkit-mask:radial-gradient(22px 14px at 22px 100%,transparent 98%,#000) 0 0/44px 100% repeat-x; mask:radial-gradient(22px 14px at 22px 100%,transparent 98%,#000) 0 0/44px 100% repeat-x; }
+.top{ max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:10px 18px; }
+.back{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:800; font-size:.85rem; background:#fff; border:2.5px solid var(--ink); border-radius:999px; padding:4px 12px 4px 4px; box-shadow:2px 3px 0 var(--ink); }
+.back img{ width:26px; height:26px; border-radius:50%; }
+.top h1{ margin:0; font-family:var(--display); font-weight:400; font-size:1.6rem; }
+.top h1 b{ color:var(--pink); font-weight:400; -webkit-text-stroke:1.5px var(--ink); }
+.note{ margin-left:auto; font-size:.78rem; font-weight:700; background:#fff; border:2px solid var(--ink); border-radius:10px; padding:5px 10px; }
+
+.wrap{ max-width:1180px; margin:0 auto; padding:4px 18px 40px; display:grid; grid-template-columns:1fr 330px; gap:22px; align-items:start; }
+.card{ background:var(--paper); border:3px solid var(--ink); border-radius:20px; box-shadow:5px 6px 0 var(--ink); padding:16px; }
+.card h2{ margin:0 0 10px; font-family:var(--display); font-weight:400; font-size:1.15rem; }
+label.f{ display:block; font-size:.8rem; font-weight:800; margin:12px 0 6px; }
+.seg{ display:flex; flex-wrap:wrap; gap:6px; }
+.seg button{ border:2.5px solid var(--ink); background:#fff; border-radius:10px; padding:6px 10px; font-weight:800; font-size:.84rem; }
+.seg button.on{ background:var(--ink); color:#fff; }
+.themes button{ display:inline-flex; align-items:center; gap:6px; }
+.themes i{ width:16px; height:16px; border-radius:50%; border:2px solid var(--ink); display:inline-block; }
+input[type=text]{ width:100%; border:2.5px solid var(--ink); border-radius:10px; padding:8px 10px; background:#fff; font-weight:700; }
+.big{ width:100%; margin-top:14px; border:3px solid var(--ink); border-radius:14px; padding:13px; font-family:var(--display); font-size:1.3rem; box-shadow:3px 4px 0 var(--ink); background:var(--yellow); }
+.big.pink{ background:var(--pink); color:#fff; }
+.big.white{ background:#fff; }
+.big:disabled{ opacity:.5; cursor:not-allowed; }
+.row2{ display:flex; gap:8px; } .row2 > *{ flex:1; }
+.hint{ font-size:.76rem; font-weight:600; color:#5b6684; margin:8px 0 0; line-height:1.45; }
+
+/* 카메라 무대 */
+.booth{ position:relative; background:var(--ink); border:3px solid var(--ink); border-radius:22px; box-shadow:6px 7px 0 var(--ink); overflow:hidden; aspect-ratio:4/3; }
+.booth video{ width:100%; height:100%; object-fit:cover; display:block; background:#000; }
+.booth video.mirror{ transform:scaleX(-1); }
+.booth .guide{ position:absolute; inset:0; display:grid; place-items:center; color:#fff; text-align:center; font-weight:800; padding:20px; }
+.booth .guide b{ display:block; font-family:var(--display); font-weight:400; font-size:2rem; margin-bottom:6px; color:var(--yellow); }
+.cd{ position:absolute; inset:0; display:none; place-items:center; font-family:var(--display); font-size:min(30vw,220px); color:#fff; text-shadow:6px 8px 0 var(--ink); -webkit-text-stroke:5px var(--ink); paint-order:stroke fill; }
+.cd.show{ display:grid; animation:pop .9s ease; }
+@keyframes pop{ from{ transform:scale(1.6); opacity:0; } 30%{ transform:scale(1); opacity:1; } }
+.flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+.flash.go{ animation:fl .45s ease; }
+@keyframes fl{ from{ opacity:1; } to{ opacity:0; } }
+.shotno{ position:absolute; left:14px; top:12px; background:var(--yellow); border:3px solid var(--ink); border-radius:12px; padding:3px 12px; font-family:var(--display); font-size:1.1rem; }
+.thumbs{ display:flex; gap:8px; margin-top:12px; min-height:62px; }
+.thumbs img{ height:62px; border:3px solid var(--ink); border-radius:10px; box-shadow:2px 3px 0 var(--ink); }
+
+/* 꾸미기 */
+.editor{ display:none; }
+.editing .editor{ display:block; }
+.editing .shoot{ display:none; }
+.canvasbox{ position:relative; margin:0 auto; width:fit-content; max-width:100%; border:3px solid var(--ink); box-shadow:6px 7px 0 var(--ink); background:#fff; touch-action:none; user-select:none; }
+.canvasbox img.base{ display:block; max-width:100%; max-height:72vh; }
+.stk{ position:absolute; transform:translate(-50%,-50%) rotate(var(--rot,0deg)); line-height:1; cursor:grab; white-space:nowrap; font-family:var(--display); }
+.stk.sel{ outline:3px dashed var(--blue); outline-offset:4px; border-radius:6px; }
+.stk.word{ color:#fff; -webkit-text-stroke:.09em var(--ink); paint-order:stroke fill; }
+.pal{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+.pal button{ border:2.5px solid var(--ink); background:#fff; border-radius:10px; font-size:1.5rem; padding:4px 0; }
+.pal button.w{ font-family:var(--display); font-size:.85rem; padding:9px 0; }
+.tools{ display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.tools button{ flex:1; border:2.5px solid var(--ink); border-radius:10px; background:#fff; font-weight:800; padding:7px 4px; font-size:.84rem; }
+.tools button:disabled{ opacity:.4; }
+.err{ background:#FFE0E4; color:#9b1c31; border:2px solid #9b1c31; border-radius:12px; padding:10px; font-weight:800; font-size:.85rem; margin-top:10px; display:none; }
+.printbox{ display:none; }
+@media print{
+  body{ background:#fff; } .awning,.top,.wrap{ display:none !important; }
+  .printbox{ display:block; text-align:center; } .printbox img{ max-width:100%; max-height:96vh; }
+}
+@media (max-width:900px){ .wrap{ grid-template-columns:1fr; } .note{ display:none; } }
+</style>
+</head>
+<body>
+<div class="awning"></div>
+<header class="top">
+  <a class="back" href="../"><img src="../img/logo.webp" alt="">주간 멈뭄미</a>
+  <h1>찰칵 <b>스티커</b> 사진관</h1>
+  <span class="note">🔒 사진은 이 기기에서만 만들어지고 어디에도 올라가지 않아요</span>
+</header>
+
+<main class="wrap" id="app">
+  <section>
+    <div class="shoot">
+      <div class="booth">
+        <video id="video" class="mirror" playsinline muted></video>
+        <div class="guide" id="guide"><div><b>📸 사진관 문을 열까요?</b>오른쪽 <u>카메라 켜기</u>를 누르면 화면이 나와요</div></div>
+        <span class="shotno" id="shotno" hidden></span>
+        <div class="cd" id="cd"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="editor">
+      <div class="canvasbox" id="cbox"><img class="base" id="base" alt="찍은 스티커 사진"></div>
+      <p class="hint" style="text-align:center">스티커를 누르면 붙고, 끌어서 옮겨요. 고른 스티커는 오른쪽 버튼으로 키우거나 돌릴 수 있어요.</p>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="shoot">
+      <h2>🎞️ 어떻게 찍을까요?</h2>
+      <label class="f">사진 모양</label>
+      <div class="seg" id="layouts">
+        <button data-l="one">1컷</button><button data-l="two">세로 2컷</button><button data-l="strip" class="on">세로 4컷</button><button data-l="grid">2×2 네 컷</button>
+      </div>
+      <label class="f">프레임</label>
+      <div class="seg themes" id="themes">
+        <button data-t="pop" class="on"><i style="background:#FFD23F"></i>만화</button>
+        <button data-t="winter"><i style="background:#1B2A5E"></i>겨울밤</button>
+        <button data-t="cheer"><i style="background:#FFE7A8"></i>축하</button>
+        <button data-t="sports"><i style="background:linear-gradient(90deg,#FF4D5E 50%,#2E6BFF 50%)"></i>운동회</button>
+      </div>
+      <label class="f">사진 아래 글씨</label>
+      <input type="text" id="caption" maxlength="18" value="우리 반 추억 한 컷!">
+      <label class="f">타이머</label>
+      <div class="seg" id="timers"><button data-s="3" class="on">3초</button><button data-s="5">5초</button><button data-s="10">10초</button></div>
+      <div class="row2" style="margin-top:12px">
+        <button class="big white" style="margin:0;font-size:1rem" id="mirrorBtn">↔ 거울 모드</button>
+        <button class="big white" style="margin:0;font-size:1rem" id="flipBtn">🔄 카메라 바꾸기</button>
+      </div>
+      <button class="big pink" id="camBtn">📷 카메라 켜기</button>
+      <button class="big" id="shootBtn" disabled>📸 찰칵! 찍기</button>
+      <p class="err" id="err"></p>
+      <p class="hint">학생 사진은 찍기 전에 동의를 받고, 다 쓴 사진 파일은 정리해 주세요.</p>
+    </div>
+    <div class="editor">
+      <h2>🌟 스티커 붙이기</h2>
+      <div class="pal" id="pal"></div>
+      <div class="tools">
+        <button id="bigger" disabled>➕ 크게</button><button id="smaller" disabled>➖ 작게</button><button id="rotate" disabled>⟳ 돌리기</button><button id="del" disabled>🗑 떼기</button>
+      </div>
+      <button class="big pink" id="saveBtn">💾 사진 저장하기</button>
+      <button class="big white" id="printBtn">🖨️ 인쇄하기</button>
+      <button class="big white" id="againBtn">↺ 다시 찍기</button>
+      <p class="hint">저장하면 이 기기의 ‘다운로드’ 폴더에 그림 파일로 들어가요.</p>
+    </div>
+  </aside>
+</main>
+<div class="printbox"><img id="printImg" alt=""></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const LAYOUT = {
+  one:   { shots:1, W:1000, cols:1, pw:920, ph:690, pad:40, gap:0,  foot:140 },
+  two:   { shots:2, W:600,  cols:1, pw:540, ph:405, pad:30, gap:18, foot:130 },
+  strip: { shots:4, W:600,  cols:1, pw:540, ph:405, pad:30, gap:18, foot:130 },
+  grid:  { shots:4, W:1000, cols:2, pw:455, ph:341, pad:30, gap:30, foot:130 },
+};
+const THEME = {
+  pop:    { bg:"#FFD23F", dot:"rgba(20,33,61,.14)", frame:"#14213D", text:"#14213D", sub:"#14213D" },
+  winter: { bg:"#1B2A5E", dot:"rgba(255,255,255,.35)", frame:"#FFFFFF", text:"#FFFFFF", sub:"#C9D6FF", snow:true },
+  cheer:  { bg:"#FFF1C9", dot:"rgba(240,160,0,.25)", frame:"#B67B00", text:"#7A4B00", sub:"#9A6A10", confetti:true },
+  sports: { bg:"#FFFFFF", dot:"rgba(0,0,0,0)", frame:"#14213D", text:"#14213D", sub:"#14213D", stripes:true },
+};
+const STICKERS = ["⭐","💖","😎","🎉","👑","🌈","🐶","🐰","⚽","🏆","🎈","❄️","🎄","🍀","💯","✌️","🔥","🌸"];
+const WORDS = ["최고!","찰칵!","우리반","짱!","사랑해","2026"];
+let layout = "strip", theme = "pop", secs = 3, mirror = true, facing = "user";
+let stream = null, shots = [], busy = false;
+
+function pick(groupSel, attr, set){
+  document.querySelectorAll(groupSel + " button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(groupSel + " button").forEach(x => x.classList.toggle("on", x === b)); set(b.dataset[attr]);
+  });
+}
+pick("#layouts", "l", v => layout = v);
+pick("#themes", "t", v => theme = v);
+pick("#timers", "s", v => secs = +v);
+$("#mirrorBtn").onclick = () => { mirror = !mirror; $("#video").classList.toggle("mirror", mirror); };
+$("#flipBtn").onclick = async () => { facing = facing === "user" ? "environment" : "user"; mirror = facing === "user"; $("#video").classList.toggle("mirror", mirror); if (stream) await openCam(); };
+
+async function openCam(){
+  $("#err").style.display = "none";
+  try{
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:facing, width:{ideal:1280}, height:{ideal:960} }, audio:false });
+    const v = $("#video"); v.srcObject = stream; await v.play();
+    $("#guide").style.display = "none"; $("#shootBtn").disabled = false; $("#camBtn").textContent = "✅ 카메라 켜짐";
+  }catch(e){
+    $("#err").textContent = "카메라를 켤 수 없어요. 주소창 왼쪽 🔒 아이콘에서 카메라를 ‘허용’으로 바꾸고 새로고침해 주세요.";
+    $("#err").style.display = "block";
+  }
+}
+$("#camBtn").onclick = openCam;
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function grab(){
+  const v = $("#video"), vw = v.videoWidth, vh = v.videoHeight, want = 4/3;
+  let sw = vw, sh = vw / want; if (sh > vh){ sh = vh; sw = vh * want; }
+  const c = document.createElement("canvas"); c.width = 960; c.height = 720;
+  const g = c.getContext("2d");
+  if (mirror){ g.translate(c.width, 0); g.scale(-1, 1); }
+  g.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+async function shoot(){
+  if (busy || !stream) return; busy = true; shots = [];
+  $("#shootBtn").disabled = true; $("#thumbs").innerHTML = "";
+  const L = LAYOUT[layout];
+  for (let i = 0; i < L.shots; i++){
+    const no = $("#shotno"); no.hidden = L.shots === 1; no.textContent = `${i+1} / ${L.shots}`;
+    for (let s = secs; s > 0; s--){ const cd = $("#cd"); cd.textContent = s; cd.classList.remove("show"); void cd.offsetWidth; cd.classList.add("show"); await wait(1000); }
+    $("#cd").classList.remove("show");
+    const f = $("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+    const c = grab(); shots.push(c);
+    const t = new Image(); t.src = c.toDataURL("image/jpeg", .6); $("#thumbs").appendChild(t);
+    await wait(i < L.shots - 1 ? 700 : 300);
+  }
+  $("#shotno").hidden = true; busy = false; $("#shootBtn").disabled = false;
+  await compose(); openEditor();
+}
+$("#shootBtn").onclick = shoot;
+
+/* ── 프레임에 담기 ── */
+let baseCanvas = null;
+async function compose(){
+  try{ await document.fonts.load('48px "Black Han Sans"'); }catch(e){}
+  const L = LAYOUT[layout], T = THEME[theme];
+  const rows = Math.ceil(L.shots / L.cols);
+  const W = L.W, H = L.pad + rows * L.ph + (rows - 1) * L.gap + L.foot;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = T.bg; g.fillRect(0, 0, W, H);
+  if (T.stripes){ for (let x = -H; x < W; x += 60){ g.fillStyle = (x / 60) % 2 ? "#FF4D5E" : "#2E6BFF"; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 30, 0); g.lineTo(x + 30 + H, H); g.lineTo(x + H, H); g.fill(); } }
+  g.fillStyle = T.dot; for (let y = 8; y < H; y += 18) for (let x = (y / 18) % 2 ? 8 : 17; x < W; x += 18){ g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+  if (T.snow){ g.fillStyle = "rgba(255,255,255,.85)"; g.font = "28px sans-serif"; for (let i = 0; i < W * H / 26000; i++){ const x = (i * 197) % W, y = (i * 389) % H; g.fillText("❄", x, y); } }
+  if (T.confetti){ const cols = ["#FF6FA5","#2E6BFF","#3DDC97","#FFB020","#8C6BFF"]; for (let i = 0; i < W * H / 9000; i++){ g.save(); g.translate((i * 151) % W, (i * 263) % H); g.rotate(i); g.fillStyle = cols[i % 5]; g.fillRect(-7, -3, 14, 6); g.restore(); } }
+  const xs = L.cols === 1 ? [(W - L.pw) / 2] : [L.pad, W - L.pad - L.pw];
+  shots.forEach((s, i) => {
+    const x = xs[i % L.cols], y = L.pad + Math.floor(i / L.cols) * (L.ph + L.gap);
+    g.fillStyle = T.frame; g.fillRect(x - 8, y - 8, L.pw + 16, L.ph + 16);
+    g.drawImage(s, x, y, L.pw, L.ph);
+  });
+  const fy = H - L.foot;
+  if (T.stripes){ g.fillStyle = "#fff"; g.fillRect(0, fy + 6, W, L.foot - 6); }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const cap = ($("#caption").value || "").trim();
+  g.font = `${Math.round(L.foot * .36)}px "Black Han Sans", sans-serif`; g.fillStyle = T.text;
+  if (cap) g.fillText(cap, W / 2, fy + L.foot * .42);
+  const d = new Date();
+  g.font = `700 ${Math.round(L.foot * .16)}px "Pretendard Variable", sans-serif`; g.fillStyle = T.sub;
+  g.fillText(`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. 📸 찰칵 스티커 사진관`, W / 2, fy + L.foot * .78);
+  baseCanvas = c;
+  $("#base").src = c.toDataURL("image/png");
+  await new Promise(r => { $("#base").onload = r; });
+}
+
+/* ── 스티커 꾸미기 ── */
+let stickers = [], sel = null;
+function openEditor(){
+  stickers = []; sel = null; renderStickers();
+  document.body.classList.add("editing");
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+$("#pal").innerHTML = STICKERS.map(s => `<button data-s="${s}">${s}</button>`).join("") + WORDS.map(w => `<button class="w" data-w="${w}">${w}</button>`).join("");
+$("#pal").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const word = b.dataset.w;
+  stickers.push({ id:Date.now(), t:word || b.dataset.s, word:!!word, x:.5 + (Math.random() - .5) * .3, y:.4 + (Math.random() - .5) * .3, s:word ? .07 : .09, r:(Math.random() - .5) * 24 });
+  sel = stickers[stickers.length - 1].id; renderStickers();
+};
+function renderStickers(){
+  const box = $("#cbox"), img = $("#base");
+  box.querySelectorAll(".stk").forEach(n => n.remove());
+  const w = img.clientWidth;
+  stickers.forEach(st => {
+    const el = document.createElement("span");
+    el.className = "stk" + (st.word ? " word" : "") + (st.id === sel ? " sel" : "");
+    el.textContent = st.t; el.dataset.id = st.id;
+    el.style.left = st.x * 100 + "%"; el.style.top = st.y * 100 + "%"; el.style.fontSize = st.s * w + "px"; el.style.setProperty("--rot", st.r + "deg");
+    box.appendChild(el);
+  });
+  ["#bigger","#smaller","#rotate","#del"].forEach(s => $(s).disabled = !sel);
+}
+window.addEventListener("resize", () => { if (document.body.classList.contains("editing")) renderStickers(); });
+let drag = null;
+$("#cbox").addEventListener("pointerdown", e => {
+  const el = e.target.closest(".stk");
+  if (!el){ sel = null; renderStickers(); return; }
+  sel = +el.dataset.id; const st = stickers.find(s => s.id === sel);
+  const r = $("#base").getBoundingClientRect();
+  drag = { st, r, dx:e.clientX - (r.left + st.x * r.width), dy:e.clientY - (r.top + st.y * r.height) };
+  renderStickers(); e.preventDefault();
+});
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const { st, r } = drag;
+  st.x = Math.min(1, Math.max(0, (e.clientX - drag.dx - r.left) / r.width));
+  st.y = Math.min(1, Math.max(0, (e.clientY - drag.dy - r.top) / r.height));
+  const el = $(`.stk[data-id="${st.id}"]`); if (el){ el.style.left = st.x * 100 + "%"; el.style.top = st.y * 100 + "%"; }
+});
+window.addEventListener("pointerup", () => drag = null);
+const cur = () => stickers.find(s => s.id === sel);
+$("#bigger").onclick = () => { const s = cur(); if (s){ s.s = Math.min(.5, s.s * 1.2); renderStickers(); } };
+$("#smaller").onclick = () => { const s = cur(); if (s){ s.s = Math.max(.025, s.s / 1.2); renderStickers(); } };
+$("#rotate").onclick = () => { const s = cur(); if (s){ s.r = (s.r + 15) % 360; renderStickers(); } };
+$("#del").onclick = () => { stickers = stickers.filter(s => s.id !== sel); sel = null; renderStickers(); };
+
+function finalCanvas(){
+  const c = document.createElement("canvas"); c.width = baseCanvas.width; c.height = baseCanvas.height;
+  const g = c.getContext("2d"); g.drawImage(baseCanvas, 0, 0);
+  stickers.forEach(st => {
+    g.save(); g.translate(st.x * c.width, st.y * c.height); g.rotate(st.r * Math.PI / 180);
+    const px = st.s * c.width; g.textAlign = "center"; g.textBaseline = "middle";
+    if (st.word){
+      g.font = `${px}px "Black Han Sans", sans-serif`; g.lineJoin = "round"; g.lineWidth = px * .18; g.strokeStyle = "#14213D"; g.strokeText(st.t, 0, 0); g.fillStyle = "#fff"; g.fillText(st.t, 0, 0);
+    } else { g.font = `${px}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(st.t, 0, px * .05); }
+    g.restore();
+  });
+  return c;
+}
+$("#saveBtn").onclick = () => {
+  const c = finalCanvas(), d = new Date(), p = n => String(n).padStart(2, "0");
+  c.toBlob(b => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b);
+    a.download = `스티커사진_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, "image/png");
+};
+$("#printBtn").onclick = () => { $("#printImg").src = finalCanvas().toDataURL("image/png"); $("#printImg").onload = () => window.print(); };
+$("#againBtn").onclick = () => { document.body.classList.remove("editing"); $("#thumbs").innerHTML = ""; shots = []; };
+window.addEventListener("pagehide", () => { if (stream) stream.getTracks().forEach(t => t.stop()); });
+}
+</script>
+</body>
+</html>

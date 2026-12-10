@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방학 계획표 만들기 · 주간 멈뭄미</title>
+<meta name="description" content="동그라미 생활계획표와 방학 목표, 매일 체크표를 채워 A4 한 장으로 인쇄하는 방학 계획표 만들기예요.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 스케치북: 왼쪽은 채우는 칸, 오른쪽은 그대로 인쇄되는 A4 한 장 */
+:root{ --ink:#14213D; --paper:#FFFDF6; --blue:#2E6BFF; --display:"Black Han Sans","Pretendard Variable",sans-serif; --hand:"Gaegu","Pretendard Variable",cursive;
+  --s1:#BFE3FF; --s2:#2E6BFF; --s3:#E9F5FF; --acc:#FF6FA5; }
+.summer{ --s1:#FFE59A; --s2:#FF8A3D; --s3:#FFF8E3; --acc:#13A57A; }
+*{ box-sizing:border-box; }
+body{ margin:0; color:var(--ink); font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  background-color:#F4F1E6; background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px); background-size:24px 24px; }
+button,select,input,textarea{ font:inherit; color:inherit; }
+button{ cursor:pointer; }
+.top{ max-width:1320px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:12px 18px; flex-wrap:wrap; }
+.back{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:800; font-size:.85rem; background:#fff; border:2.5px solid var(--ink); border-radius:999px; padding:4px 12px 4px 4px; box-shadow:2px 3px 0 var(--ink); }
+.back img{ width:26px; height:26px; border-radius:50%; }
+.top h1{ margin:0 auto 0 0; font-family:var(--display); font-weight:400; font-size:1.6rem; }
+.btn{ border:2.5px solid var(--ink); background:#fff; border-radius:12px; padding:8px 14px; font-weight:800; box-shadow:2px 3px 0 var(--ink); }
+.btn.go{ background:#FFD23F; }
+.wrap{ max-width:1320px; margin:0 auto; padding:0 18px 40px; display:grid; grid-template-columns:minmax(0,430px) minmax(0,1fr); gap:24px; align-items:start; }
+.form{ background:var(--paper); border:3px solid var(--ink); border-radius:20px; box-shadow:5px 6px 0 var(--ink); padding:16px; }
+.form h2{ margin:18px 0 8px; font-family:var(--display); font-weight:400; font-size:1.12rem; }
+.form h2:first-child{ margin-top:0; }
+.f-in{ width:100%; border:2.5px solid var(--ink); border-radius:10px; padding:8px 10px; background:#fff; font-weight:600; font-size:16px; }
+textarea.f-in{ min-height:60px; resize:vertical; }
+.g2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.seg{ display:flex; gap:6px; }
+.seg button{ flex:1; border:2.5px solid var(--ink); background:#fff; border-radius:10px; padding:7px; font-weight:800; }
+.seg button.on{ background:var(--ink); color:#fff; }
+.blocks{ display:grid; gap:6px; }
+.blk{ display:grid; grid-template-columns:22px 84px 84px minmax(0,1fr) 30px; gap:5px; align-items:center; }
+.blk select,.blk input{ border:2px solid var(--ink); border-radius:8px; padding:6px 4px; background:#fff; font-weight:700; font-size:14px; min-width:0; }
+.blk .sw{ width:22px; height:22px; border-radius:6px; border:2px solid var(--ink); padding:0; }
+.blk .x{ border:0; background:none; font-weight:900; font-size:1rem; color:#8a93ab; }
+.lst{ display:grid; gap:6px; }
+.small{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.small button{ border:2px solid var(--ink); background:#fff; border-radius:999px; padding:4px 11px; font-weight:800; font-size:.8rem; }
+.hint{ font-size:.76rem; font-weight:600; color:#5b6684; margin:6px 0 0; line-height:1.45; }
+.warn{ color:#C2255C; }
+
+/* ── A4 한 장 ── */
+.sheetbox{ position:sticky; top:12px; }
+.sheet{ container-type:inline-size; width:100%; max-width:820px; margin:0 auto; aspect-ratio:210/297; background:#fff; border:3px solid var(--ink); box-shadow:6px 7px 0 var(--ink);
+  padding:4cqw 4.4cqw; display:flex; flex-direction:column; gap:2.2cqw; overflow:hidden;
+  background-image:radial-gradient(var(--s3) 0 100%); }
+.sh-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:2cqw; border-bottom:.5cqw solid var(--ink); padding-bottom:1.6cqw; }
+.sh-head h2{ margin:0; font-family:var(--display); font-weight:400; font-size:5.6cqw; line-height:1.05; }
+.sh-head h2 em{ font-style:normal; color:var(--s2); }
+.sh-head .meta{ text-align:right; font-weight:800; font-size:1.9cqw; line-height:1.5; }
+.sh-head .meta b{ display:inline-block; background:var(--s1); border:.3cqw solid var(--ink); border-radius:99px; padding:.2cqw 1.6cqw; font-size:2.2cqw; }
+.sh-mid{ display:grid; grid-template-columns:1.05fr 1fr; gap:2.6cqw; }
+.box{ border:.4cqw solid var(--ink); border-radius:2.2cqw; padding:1.8cqw 2cqw; background:#fff; position:relative; }
+.box h3{ margin:0 0 1.2cqw; font-family:var(--display); font-weight:400; font-size:2.6cqw; display:flex; align-items:center; gap:1cqw; }
+.box h3 .tag{ font-family:"Pretendard Variable",sans-serif; font-weight:800; font-size:1.5cqw; background:var(--s1); border-radius:99px; padding:.1cqw 1.2cqw; }
+.clock svg{ width:100%; height:auto; display:block; }
+.goals{ list-style:none; margin:0; padding:0; display:grid; gap:1.2cqw; }
+.goals li{ display:flex; gap:1.2cqw; align-items:center; font-family:var(--hand); font-size:2.9cqw; line-height:1.15; border-bottom:.25cqw dashed #b9c1d6; padding-bottom:.8cqw; min-height:4.4cqw; }
+.goals li i{ font-style:normal; flex:none; width:4.2cqw; height:4.2cqw; border-radius:50%; display:grid; place-items:center; background:var(--s1); border:.3cqw solid var(--ink); font-family:var(--display); font-size:2.2cqw; }
+.books li i{ background:#FFE0EC; }
+.stack{ display:flex; flex-direction:column; gap:2cqw; }
+table.chk{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:1.8cqw; }
+.chk th,.chk td{ border:.3cqw solid var(--ink); text-align:center; padding:.9cqw .4cqw; }
+.chk th{ background:var(--s1); font-weight:900; }
+.chk th:first-child,.chk td:first-child{ width:34%; text-align:left; padding-left:1.2cqw; font-family:var(--hand); font-size:2.5cqw; }
+.chk td:not(:first-child)::after{ content:""; display:inline-block; width:2.4cqw; height:2.4cqw; border:.25cqw solid #8a93ab; border-radius:.5cqw; vertical-align:middle; }
+.chk .sat{ color:#2E6BFF; } .chk .sun{ color:#E03131; }
+.sh-low{ display:grid; grid-template-columns:1fr 1fr; gap:2.6cqw; flex:1; }
+.sh-low .box{ display:flex; flex-direction:column; } .sh-low .wish{ flex:1; }
+.chk td{ height:4.6cqw; }
+.wish{ font-family:var(--hand); font-size:2.6cqw; line-height:1.35; white-space:pre-wrap; min-height:9cqw;
+  background-image:repeating-linear-gradient(transparent 0 calc(3.5cqw - .2cqw), #d5dbea calc(3.5cqw - .2cqw) 3.5cqw); }
+.promise{ font-family:var(--hand); font-size:3.2cqw; text-align:center; padding:1cqw 0; }
+.sign{ display:flex; justify-content:flex-end; gap:5cqw; font-weight:800; font-size:1.8cqw; margin-top:auto; }
+.sign span{ border-bottom:.25cqw solid var(--ink); padding:0 8cqw .4cqw 0; }
+.empty{ color:#b0b7c9; }
+
+@page{ size:A4; margin:8mm; }
+@media print{
+  body{ background:#fff; }
+  .top,.form{ display:none !important; }
+  .wrap{ display:block; padding:0; }
+  .sheetbox{ position:static; }
+  .sheet{ max-width:none; width:194mm; height:281mm; aspect-ratio:auto; border:none; box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media (max-width:1000px){ .wrap{ grid-template-columns:1fr; } .sheetbox{ position:static; } }
+@media (max-width:520px){ .blk{ grid-template-columns:20px 72px 72px minmax(0,1fr) 26px; } .top h1{ font-size:1.2rem; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../"><img src="../img/logo.webp" alt="">주간 멈뭄미</a>
+  <h1>🗓️ 방학 계획표 만들기</h1>
+  <button class="btn" id="resetBtn">처음부터</button>
+  <button class="btn go" id="printBtn">🖨️ 인쇄하기</button>
+</header>
+
+<main class="wrap">
+  <section class="form" id="form">
+    <h2>1. 어떤 방학인가요?</h2>
+    <div class="seg" id="season"><button data-v="winter" class="on">❄️ 겨울방학</button><button data-v="summer">☀️ 여름방학</button></div>
+    <div class="g2" style="margin-top:8px">
+      <input class="f-in" id="name" maxlength="10" placeholder="이름 (예: 한별)">
+      <input class="f-in" id="grade" maxlength="12" placeholder="학년 반 (예: 3학년 1반)">
+      <input class="f-in" type="date" id="from" aria-label="방학 시작">
+      <input class="f-in" type="date" id="to" aria-label="방학 끝">
+    </div>
+
+    <h2>2. 하루 생활 계획 (동그라미 시간표)</h2>
+    <div class="blocks" id="blocks"></div>
+    <div class="small">
+      <button id="addBlk">＋ 칸 추가</button><button id="preset">기본 시간표 불러오기</button><button id="clearBlk">모두 지우기</button>
+    </div>
+    <p class="hint" id="blkHint">시작과 끝 시간을 고르고 할 일을 적어요. 밤을 넘기는 잠(22:00→07:00)도 그대로 적으면 돼요.</p>
+
+    <h2>3. 방학 목표 3가지</h2>
+    <div class="lst" id="goals"></div>
+
+    <h2>4. 매일 체크할 일 (최대 5개)</h2>
+    <div class="lst" id="tasks"></div>
+
+    <h2>5. 읽고 싶은 책</h2>
+    <div class="lst" id="books"></div>
+
+    <h2>6. 하고 싶은 일·가고 싶은 곳</h2>
+    <textarea class="f-in" id="wish" maxlength="160" placeholder="예) 눈썰매장 가기, 할머니 댁에서 김장 돕기"></textarea>
+
+    <h2>7. 나의 다짐 한마디</h2>
+    <input class="f-in" id="promise" maxlength="30" placeholder="예) 일찍 자고 일찍 일어나기!">
+    <p class="hint">적은 내용은 이 기기 브라우저에만 저장돼요. 인쇄 창에서 ‘PDF로 저장’을 고르면 파일로도 받을 수 있어요.</p>
+  </section>
+
+  <section class="sheetbox">
+    <article class="sheet" id="sheet"></article>
+  </section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = "plan.v1";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ["#C7D2FE","#FDE68A","#BBF7D0","#FBCFE8","#BAE6FD","#FED7AA","#DDD6FE","#FECACA","#D9F99D","#E5E7EB"];
+const PRESET = [["22:00","07:00","잠"],["07:00","08:00","아침밥·씻기"],["08:00","09:00","방 정리"],["09:00","11:00","공부"],["11:00","12:00","운동"],["12:00","13:00","점심밥"],["13:00","15:00","놀이"],["15:00","16:00","독서"],["16:00","18:00","자유 시간"],["18:00","19:00","저녁밥"],["19:00","21:00","가족 시간"],["21:00","22:00","일기·씻기"]];
+const EMO = [[/잠|취침|수면/,"😴"],[/아침|점심|저녁|밥|식사|간식/,"🍚"],[/공부|숙제|학습|문제집/,"📚"],[/운동|줄넘기|체육|산책|축구|자전거/,"⚽"],[/독서|책/,"📖"],[/놀이|게임|놀기/,"🎮"],[/씻|샤워|목욕/,"🛁"],[/가족/,"👨‍👩‍👧"],[/학원/,"🏫"],[/정리|청소/,"🧹"],[/일기|쓰기/,"✏️"],[/TV|영상|유튜브/i,"📺"],[/자유/,"🎈"],[/악기|피아노|음악/,"🎹"],[/그림|미술/,"🎨"]];
+const emoOf = t => (EMO.find(([r]) => r.test(t)) || [,"⭐"])[1];
+
+const blank = () => ({ season:"winter", name:"", grade:"", from:"", to:"", blocks:PRESET.map((p,i) => ({ s:p[0], e:p[1], t:p[2], c:COLORS[i % COLORS.length] })),
+  goals:["","",""], tasks:["줄넘기 100번","일기 쓰기","책 30분 읽기","",""], books:["","",""], wish:"", promise:"" });
+let st = (() => { try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } })() || blank();
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+
+/* ── 시간 ── */
+const TIMES = Array.from({length:48}, (_, i) => `${String(Math.floor(i/2)).padStart(2,"0")}:${i % 2 ? "30" : "00"}`);
+const mins = t => { const [h,m] = t.split(":").map(Number); return h * 60 + m; };
+const opts = v => TIMES.map(t => `<option ${t===v?"selected":""}>${t}</option>`).join("");
+
+/* ── 입력 칸 ── */
+function renderForm(){
+  document.body.classList.toggle("summer", st.season === "summer");
+  document.querySelectorAll("#season button").forEach(b => b.classList.toggle("on", b.dataset.v === st.season));
+  ["name","grade","from","to","wish","promise"].forEach(k => { if (document.activeElement !== $("#" + k)) $("#" + k).value = st[k] || ""; });
+  $("#blocks").innerHTML = st.blocks.map((b, i) => `<div class="blk" data-i="${i}">
+      <input type="color" class="sw" value="${b.c}" data-k="c" aria-label="색">
+      <select data-k="s" aria-label="시작">${opts(b.s)}</select>
+      <select data-k="e" aria-label="끝">${opts(b.e)}</select>
+      <input data-k="t" maxlength="10" value="${esc(b.t)}" placeholder="할 일">
+      <button class="x" data-del="${i}" title="지우기">✕</button></div>`).join("");
+  const list = (id, arr, ph, max) => $(id).innerHTML = arr.slice(0, max).map((v, i) => `<input class="f-in" data-i="${i}" maxlength="22" value="${esc(v)}" placeholder="${ph[i] || ""}">`).join("");
+  list("#goals", st.goals, ["예) 매일 줄넘기 100번 하기","예) 수학 문제집 한 권 끝내기","예) 동생이랑 사이좋게 지내기"], 3);
+  list("#tasks", st.tasks, ["","","","예) 영어 단어 5개","예) 엄마 설거지 돕기"], 5);
+  list("#books", st.books, ["예) 책 제목","",""], 3);
+  checkOverlap();
+}
+function checkOverlap(){
+  const used = new Array(1440).fill(0);
+  st.blocks.forEach(b => { let s = mins(b.s), e = mins(b.e); if (e <= s) e += 1440; for (let m = s; m < e; m++) used[m % 1440]++; });
+  const over = used.some(v => v > 1);
+  $("#blkHint").className = "hint" + (over ? " warn" : "");
+  $("#blkHint").textContent = over ? "⚠️ 시간이 겹치는 칸이 있어요. 시작·끝 시간을 다시 확인해 주세요." : "시작과 끝 시간을 고르고 할 일을 적어요. 밤을 넘기는 잠(22:00→07:00)도 그대로 적으면 돼요.";
+}
+$("#season").onclick = e => { const b = e.target.closest("button"); if (!b) return; st.season = b.dataset.v; save(); renderForm(); renderSheet(); };
+["name","grade","from","to","wish","promise"].forEach(k => $("#" + k).addEventListener("input", e => { st[k] = e.target.value; save(); renderSheet(); }));
+$("#blocks").addEventListener("input", e => {
+  const row = e.target.closest(".blk"); if (!row) return;
+  st.blocks[+row.dataset.i][e.target.dataset.k] = e.target.value; save(); checkOverlap(); renderSheet();
+});
+$("#blocks").addEventListener("change", e => { if (e.target.tagName === "SELECT"){ checkOverlap(); renderSheet(); } });
+$("#blocks").addEventListener("click", e => { const d = e.target.closest("[data-del]"); if (!d) return; st.blocks.splice(+d.dataset.del, 1); save(); renderForm(); renderSheet(); });
+$("#addBlk").onclick = () => { if (st.blocks.length >= 16) return; const last = st.blocks[st.blocks.length - 1]; st.blocks.push({ s:last ? last.e : "09:00", e:"10:00", t:"", c:COLORS[st.blocks.length % COLORS.length] }); save(); renderForm(); renderSheet(); };
+$("#preset").onclick = () => { if (st.blocks.length && !confirm("지금 시간표를 기본 시간표로 바꿀까요?")) return; st.blocks = blank().blocks; save(); renderForm(); renderSheet(); };
+$("#clearBlk").onclick = () => { if (!confirm("시간표 칸을 모두 지울까요?")) return; st.blocks = []; save(); renderForm(); renderSheet(); };
+[["#goals","goals"],["#tasks","tasks"],["#books","books"]].forEach(([id, k]) => $(id).addEventListener("input", e => { st[k][+e.target.dataset.i] = e.target.value; save(); renderSheet(); }));
+$("#resetBtn").onclick = () => { if (confirm("모두 지우고 처음부터 만들까요?")){ st = blank(); save(); renderForm(); renderSheet(); } };
+$("#printBtn").onclick = () => window.print();
+
+/* ── 동그라미 시간표 (SVG) ── */
+function clockSvg(){
+  const C = 170, R = 128, pt = (deg, r) => [C + r * Math.cos((deg - 90) * Math.PI / 180), C + r * Math.sin((deg - 90) * Math.PI / 180)];
+  let s = `<svg viewBox="0 0 340 340" role="img" aria-label="하루 생활 계획 동그라미 시간표"><circle cx="${C}" cy="${C}" r="${R}" fill="#fff" stroke="#14213D" stroke-width="3"/>`;
+  st.blocks.forEach(b => {
+    let a = mins(b.s), z = mins(b.e); if (z <= a) z += 1440; if (z - a >= 1440) z = a + 1439.9;
+    const d0 = a / 4, d1 = z / 4, [x0,y0] = pt(d0, R), [x1,y1] = pt(d1, R), large = d1 - d0 > 180 ? 1 : 0;
+    s += `<path d="M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${esc(b.c)}" stroke="#14213D" stroke-width="2"/>`;
+  });
+  for (let h = 0; h < 24; h++){
+    const [a1,b1] = pt(h * 15, R), [a2,b2] = pt(h * 15, R - (h % 6 ? 5 : 10)), [tx,ty] = pt(h * 15, R + 15);
+    s += `<line x1="${a1.toFixed(1)}" y1="${b1.toFixed(1)}" x2="${a2.toFixed(1)}" y2="${b2.toFixed(1)}" stroke="#14213D" stroke-width="${h % 6 ? 1.5 : 2.5}"/>`;
+    s += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-size="${h % 6 ? 10 : 13}" font-weight="${h % 6 ? 600 : 900}" fill="#14213D" font-family="Pretendard Variable, sans-serif">${h}</text>`;
+  }
+  st.blocks.forEach(b => {
+    let a = mins(b.s), z = mins(b.e); if (z <= a) z += 1440;
+    const span = z - a; if (span < 30 || !b.t) return;
+    const mid = ((a + z) / 2 / 4) % 360;
+    if (span >= 120){
+      const [x,y] = pt(mid, R * .58), fs = 13;
+      s += `<text x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="${fs + 5}">${emoOf(b.t)}</text>`;
+      s += `<text x="${x.toFixed(1)}" y="${(y + fs + 2).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#14213D" font-family="Pretendard Variable, sans-serif">${esc(b.t)}</text>`;
+    } else {
+      const [x,y] = pt(mid, R * .6), rot = mid <= 180 ? mid - 90 : mid + 90, fs = span >= 60 ? 10.5 : 9;
+      s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-weight="800" fill="#14213D" font-family="Pretendard Variable, sans-serif">${esc(b.t)}</text>`;
+    }
+  });
+  s += `<circle cx="${C}" cy="${C}" r="5" fill="#14213D"/></svg>`;
+  return s;
+}
+
+/* ── A4 한 장 ── */
+function renderSheet(){
+  const winter = st.season !== "summer";
+  const name = (st.name || "").trim(), grade = (st.grade || "").trim();
+  let days = "";
+  if (st.from && st.to){ const d = Math.round((new Date(st.to) - new Date(st.from)) / 86400000) + 1; if (d > 0) days = `${d}일`; }
+  const md = v => { if (!v) return "__/__"; const [, m, d] = v.split("-").map(Number); return `${m}/${d}`; };
+  const li = (arr, n, empty) => Array.from({length:n}, (_, i) => { const v = (arr[i] || "").trim(); return `<li><i>${i+1}</i><span class="${v?"":"empty"}">${v ? esc(v) : empty}</span></li>`; }).join("");
+  const tasks = st.tasks.map(t => (t || "").trim()).filter(Boolean);
+  while (tasks.length < 5) tasks.push("");
+  const rows = tasks.map(t => `<tr><td>${t ? esc(t) : "&nbsp;"}</td>${"<td></td>".repeat(7)}</tr>`).join("");
+  $("#sheet").innerHTML = `
+    <header class="sh-head">
+      <h2>${winter ? "❄️" : "☀️"} ${name ? `<em>${esc(name)}</em>의 ` : "나의 "}${winter ? "겨울" : "여름"}방학 계획표</h2>
+      <div class="meta">${grade ? esc(grade) + "<br>" : ""}<b>${md(st.from)} ~ ${md(st.to)}${days ? " · " + days : ""}</b></div>
+    </header>
+    <div class="sh-mid">
+      <div class="box clock"><h3>🕐 하루 생활 계획 <span class="tag">24시간</span></h3>${clockSvg()}</div>
+      <div class="stack">
+        <div class="box"><h3>🎯 방학 목표</h3><ul class="goals">${li(st.goals, 3, "")}</ul></div>
+        <div class="box"><h3>📚 읽고 싶은 책</h3><ul class="goals books">${li(st.books, 3, "")}</ul></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>✅ 매일 체크해요 <span class="tag">한 날은 □에 ✓</span></h3>
+      <table class="chk"><thead><tr><th>할 일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th><th class="sun">일</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>
+    <div class="sh-low">
+      <div class="box"><h3>${winter ? "⛄" : "🏖️"} 하고 싶은 일·가고 싶은 곳</h3><div class="wish">${esc(st.wish || "")}</div></div>
+      <div class="box"><h3>💪 나의 다짐</h3><div class="promise">${st.promise ? "“" + esc(st.promise) + "”" : "&nbsp;"}</div>
+        <div class="sign"><span>나</span><span>부모님</span></div></div>
+    </div>`;
+}
+
+renderForm(); renderSheet();
+}
+</script>
+</body>
+</html>
