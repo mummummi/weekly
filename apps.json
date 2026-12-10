@@ -1,7 +1,7 @@
 [
-  {"id": "kinball", "emoji": "🟣", "name": "킨볼 점수판", "desc": "킨볼 경기 점수 기록", "cats": ["class", "event"], "url": "https://mummummi.github.io/-/", "teacherUrl": ""},
-  {"id": "baseball", "emoji": "⚾", "name": "야구 점수판", "desc": "이닝·점수 기록 기본판", "cats": ["class", "event"], "url": "https://mummummi.github.io/baseball-simple/", "teacherUrl": ""},
-  {"id": "baseball2", "emoji": "🏟️", "name": "야구 점수판 (심화)", "desc": "볼카운트·주자까지 기록하는 심화판", "cats": ["class", "event"], "url": "https://mummummi.github.io/baseball-scoreboard-/", "teacherUrl": ""},
+  {"id": "kinball", "emoji": "🟣", "name": "킨볼 점수판", "desc": "킨볼 경기 점수 기록", "cats": ["class"], "url": "https://mummummi.github.io/-/", "teacherUrl": ""},
+  {"id": "baseball", "emoji": "⚾", "name": "야구 점수판", "desc": "이닝·점수 기록 기본판", "cats": ["class"], "url": "https://mummummi.github.io/baseball-simple/", "teacherUrl": ""},
+  {"id": "baseball2", "emoji": "🏟️", "name": "야구 점수판 (심화)", "desc": "볼카운트·주자까지 기록하는 심화판", "cats": ["class"], "url": "https://mummummi.github.io/baseball-scoreboard-/", "teacherUrl": ""},
   {"id": "group", "emoji": "🏆", "name": "모둠 점수판", "desc": "모둠별 점수 올리고 내리기", "cats": ["class"], "url": "https://mummummi.github.io/group-scoreboard/", "teacherUrl": "", "pick": true},
   {"id": "check", "emoji": "✅", "name": "학생 체크 앱", "desc": "출결·과제 제출 빠른 체크", "cats": ["class"], "url": "https://studentchecker.vercel.app", "teacherUrl": ""},
   {"id": "health", "emoji": "🩺", "name": "보건실 키오스크", "desc": "보건실 방문 접수 · 교사용 페이지", "cats": ["kiosk"], "url": "https://mummummi.github.io/schoolhospital/", "teacherUrl": ""},
