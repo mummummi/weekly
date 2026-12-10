@@ -23,5 +23,8 @@
   {"id": "vacaplan", "emoji": "🗓️", "name": "방학 계획표 만들기", "desc": "동그라미 생활계획표와 목표·체크표를 A4 한 장으로", "cats": ["class"], "url": "https://mummummi.github.io/weekly/plan/", "teacherUrl": ""},
   {"id": "marblepick", "emoji": "🎱", "name": "구슬 레이스 뽑기", "desc": "이름 구슬이 장애물 코스를 내려가 발표자 뽑기·공평한 팀 나누기", "cats": ["class"], "url": "https://mummummi.github.io/weekly/pick/", "teacherUrl": ""},
   {"id": "grade", "emoji": "📝", "name": "학기말 성적 도우미", "desc": "일람표 이름 지우기 · 성취기준별 평어 초안(Claude·ChatGPT·Gemini) · 나이스 옮기기 · 일람표 점검", "cats": ["work"], "url": "https://mummummi.github.io/weekly/grade/", "teacherUrl": ""},
-  {"id": "classtimer", "emoji": "⏰", "name": "학급 타이머", "desc": "원형·모래시계·달리기 타이머, 스톱워치, 활동·쉬기 반복, 수업 흐름 · 작은 창으로 띄우기", "cats": ["class"], "url": "https://mummummi.github.io/weekly/timer/", "teacherUrl": ""}
+  {"id": "classtimer", "emoji": "⏰", "name": "학급 타이머", "desc": "원형·모래시계·달리기 타이머, 스톱워치, 활동·쉬기 반복, 수업 흐름 · 작은 창으로 띄우기", "cats": ["class"], "url": "https://mummummi.github.io/weekly/timer/", "teacherUrl": ""},
+  {"id": "bouncegoal", "emoji": "🏀", "name": "통통 골인!", "desc": "대포로 공을 쏴서 골대에 쏙! 24스테이지 물리 퍼즐 · 과학 한 스푼과 퀴즈 풍선", "cats": ["game"], "url": "https://mummummi.github.io/weekly/bounce/", "teacherUrl": ""},
+  {"id": "animalshop", "emoji": "🏪", "name": "동물 마을 가게", "desc": "동물 손님 주문을 받고 거스름돈을 척척! 가게를 키우고 손님 도감 모으기", "cats": ["game"], "url": "https://mummummi.github.io/weekly/shop/", "teacherUrl": ""},
+  {"id": "cookiedefense", "emoji": "🍪", "name": "쿠키 성을 지켜라!", "desc": "개미 군단에게서 쿠키 단지를 지키는 디펜스 · 곤충 한살이와 곤충 도감", "cats": ["game"], "url": "https://mummummi.github.io/weekly/defense/", "teacherUrl": ""}
 ]
