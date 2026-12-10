@@ -184,13 +184,22 @@
   const reSchool = () => /[가-힣A-Za-z0-9]+(?:초등학교|중학교|고등학교|분교장?|유치원)/g;
   const reClass = () => [/\d{1,2}\s*학년\s*\d{1,2}\s*반/g, /\d{1,2}\s*-\s*\d{1,2}\s*반/g];
   const reTeacher = () => /((?:담임교사|담임|담당교사|담당|작성자|확인자|교사)\s*[:：]\s*)([가-힣]{2,4})/g;
+  const rePrivHead = /생년월일|생일|주민|연락처|전화|휴대|핸드폰|보호자|학부모|주소|이메일|메일/;
+  const rePhone = () => /(?:01[016789]|0(?:2|[3-6][1-5]|70))[-\s.]?\d{3,4}[-\s.]?\d{4}/g;
+  const reRrn = () => /\d{6}\s*-?\s*[1-4]\d{6}/g;
+  const reMail = () => /[\w.+-]+@[\w-]+\.[\w.]+/g;
 
-  function detectSensitive(aoa) {
+  function detectSensitive(aoa, extraNames) {
     const hits = [];
     const h = findHeader(aoa);
     let rows = [], nameCol = -1;
     if (h) { rows = studentRows(aoa, h).rows; nameCol = findNameCol(aoa, h, rows); }
     const nameCells = new Set(nameCol >= 0 ? rows.filter(r => cell(aoa, r, nameCol)).map(r => r + ',' + nameCol) : []);
+    // 성명 칸에서 찾은 이름은 다른 칸(비고 등)에 있어도 지워요
+    const names = [...new Set(rows.map(r => nameCol >= 0 ? norm(cell(aoa, r, nameCol)) : '').concat(extraNames || []).filter(v => /^[가-힣A-Za-z]{2,}$/.test(v)))].sort((a, b) => b.length - a.length);
+    // 머리글이 생년월일·연락처·주소 같은 칸은 통째로 지워요
+    const privCols = new Set(), rowSet = new Set(rows);
+    if (h) (aoa[h.r] || []).forEach((v, c) => { if (c !== nameCol && c !== h.c && rePrivHead.test(norm(v))) privCols.add(c); });
     for (let r = 0; r < aoa.length; r++) {
       const row = aoa[r] || [];
       for (let c = 0; c < row.length; c++) {
@@ -201,6 +210,11 @@
         if (reSchool().test(t)) { t = t.replace(reSchool(), ''); kinds.push('school'); }
         reClass().forEach(re => { if (new RegExp(re.source).test(t)) { t = t.replace(re, ''); if (!kinds.includes('class')) kinds.push('class'); } });
         if (reTeacher().test(t)) { t = t.replace(reTeacher(), '$1○○○'); kinds.push('teacher'); }
+        if (rowSet.has(r) && privCols.has(c)) { t = ''; kinds.push('private'); }
+        else {
+          [rePhone, reRrn, reMail].forEach(re => { if (re().test(t)) { t = t.replace(re(), '○○○'); if (!kinds.includes('private')) kinds.push('private'); } });
+          if (names.some(n => t.includes(n))) { names.forEach(n => { t = t.split(n).join('○○○'); }); if (!kinds.includes('name')) kinds.push('name'); }
+        }
         const above = !h || r < h.r;
         const left = c > 0 ? norm(row[c - 1]) : '';
         if (above && !kinds.length) {
@@ -213,19 +227,31 @@
       }
     }
     const count = k => hits.filter(x => (x.kinds || [x.kind]).includes(k)).length;
-    return { hits, summary: { school: count('school'), class: count('class'), name: count('name'), teacher: count('teacher') }, total: hits.length };
+    return { hits, names, summary: { school: count('school'), class: count('class'), name: count('name'), teacher: count('teacher'), private: count('private') }, total: hits.length };
   }
 
-  function maskAoA(aoa) {
-    const det = detectSensitive(aoa);
+  function maskAoA(aoa, extraNames) {
+    const det = detectSensitive(aoa, extraNames);
     const out = aoa.map(r => (r || []).slice());
     det.hits.forEach(x => { out[x.r][x.c] = x.after; });
-    return { aoa: out, hits: det.hits, summary: det.summary, subject: findSubject(aoa) };
+    return { aoa: out, hits: det.hits, names: det.names, summary: det.summary, subject: findSubject(aoa) };
   }
 
   /* ---------- 자유 글 속 개인정보 찾기 (AI로 보내기 전) ---------- */
-  const STOP3 = new Set('이야기 고양이 강아지 주인공 도서관 운동장 교과서 선생님 동아리 공동체 마무리 우리말 자신감 책임감 협동심 배려심 표현력 감상문 발표회 체육관 과학실 음악실 미술실 문제점 장단점 구성원 우리반 연주회 전시회 운동회 부회장 전교생 주제문 소감문 기록장 정보통 안전교 진로활 자율활 봉사활 기본기 주도성 한국어 장애물 공기놀 노래방 유치원 계주를 민주적 정리정 조사표 성취도'.split(' '));
+  const STOP3 = new Set('이야기 고양이 강아지 주인공 도서관 운동장 교과서 선생님 동아리 공동체 마무리 우리말 자신감 책임감 협동심 배려심 표현력 감상문 발표회 체육관 과학실 음악실 미술실 문제점 장단점 구성원 우리반 연주회 전시회 운동회 부회장 전교생 주제문 소감문 기록장 정보통 안전교 진로활 자율활 봉사활 기본기 주도성 한국어 장애물 공기놀 노래방 유치원 계주를 민주적 정리정 조사표 성취도 진단평'.split(' '));
   const STOP2 = new Set('어린 고양 원숭 호랑 갈매 오뚝 멍멍 야옹 다람 줄넘 딱따'.split(' '));
+
+  // 요즘 이름에 자주 쓰는 글자 (성 없이 이름만 쓴 경우를 찾을 때)
+  const GIVEN = new Set('민준서연지호하윤우은현수예도주진원영재성유시아채다율린나빈건혁훈경정희혜소태규리승한석찬결온겸담로람별솔슬인선안가루용환형범상철웅완효미설'.split(''));
+  // 이름 글자로만 이뤄졌지만 흔히 쓰는 낱말 (오탐 줄이기)
+  const STOP_GIVEN = new Set('우정 정성 인정 진정 지원 소원 경연 연민 수준 정리 성장 수업 진도 준비 성실 은혜 원리 시작 우리 아이 지도 시도 영역 연주 지시 지혜 정도 주의 주장 성적 정답 재미 도움 한글 영상 안전 선수 주민 인원 현재 미술 수학 국어 과학 체육 음악 영어 도덕 사회 실과 민주 주도 수준 성취 진로 원인 결정 선정 영향 성향 성원 지원 도전 경청 존중 소통 인성 재능 효과 의견 해결 학생 학년 학급 학교 정확 정직 성심 진심 안정 경험 운동 활동 발표 토론 토의 협력 협동 관찰 상상 표현 감상 창의 상황 상태 상장 태도 선생 영리 순서 연습 연결 지식 인지 인상 성격 소질 소감 소개 소중 진지 진행 수행 수상 수집 수정 정성 정보 정한 결과 원래 리듬 도구 용기 용어'.split(' '));
+  const STOP_STUDENT = new Set('모든 다른 우리 여러 같은 전교 많은 일부 해당 전체 남 여 남자 여자 신입 전학 친한 어린 이 그 저 각 반 일반 다문화 특수 저학년 고학년 대표 우수 모범 한 두 세 몇 어떤 이런 그런 학급 담당 상담 도움반 대상 참여 수상 졸업 재학 중학 초등 신규 해당하는'.split(' '));
+  const STOP_EN = new Set('Sheet Scratch Python Google Excel Word Canva Padlet Zoom YouTube Youtube Entry Kahoot Quizizz Hello English Korea Korean Microsoft Apple Samsung Chrome Teams Class Good Great Nice Very The And Mentimeter Wordwall Blooket Gemini Claude ChatGPT Notion Jamboard Classroom Minecraft Roblox Lego Ozobot Hamster Arduino Microbit Tinkercad Book Story Song Dance Sports Science Math Art Music Team Project Thank Thanks You Yes Okay Happy Best Super Star Level Unit Lesson Chapter Today Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December'.split(' '));
+  const isGiven2 = v => v.length === 2 && GIVEN.has(v[0]) && GIVEN.has(v[1]) && !STOP_GIVEN.has(v);
+  const hasFinal = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+  const isNameLike = v => (v.length === 3 && SURNAMES.includes(v[0]) && isGiven2(v.slice(1)) && !STOP3.has(v)) || isGiven2(v);
+  // 건강·가정 형편·학교폭력·상담처럼 민감한 내용
+  const SENSITIVE = /ADHD|자폐|아스퍼거|틱\s*장애|장애(?!물)|진단(?!\s*평가|\s*활동)|약\s*복용|약을\s*(?:먹|복용)|복약|투약|우울|불안\s*장애|공황|정신과|심리\s*(?:검사|치료)|놀이\s*치료|언어\s*치료|발달\s*지연|경계선\s*지능|이혼|별거|한부모|조손|재혼|수급(?:자|가구)?|기초\s*생활|차상위|가정\s*형편|학교\s*폭력|학폭|가해\s*학생|피해\s*학생|따돌림|왕따|상담|위클래스|Wee\s*클래스|자해|자살|학대|방임|가정\s*폭력|성\s*폭력|다문화|탈북|입양|투병|입원|수술/;
 
   function detectPII(text) {
     const out = [];
@@ -240,14 +266,31 @@
       }
     };
     add(/\d{6}\s*-\s*[1-4]\d{6}/, 'rrn', '주민등록번호');
+    add(/(?:^|[^\d])(\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[1-4]\d{6})(?!\d)/, 'rrn', '주민등록번호', 1);
     add(/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/, 'phone', '전화번호');
+    add(/(?:^|[^\d])(0(?:2|[3-6][1-5]|70)[-\s.)]\s?\d{3,4}[-\s.]?\d{4})(?!\d)/, 'phone', '전화번호', 1);
     add(/[\w.+-]+@[\w-]+\.[\w.]+/, 'email', '이메일');
     add(/[가-힣A-Za-z0-9]+(?:초등학교|중학교|고등학교|유치원)/, 'school', '학교 이름');
+    add(/(?:^|[^가-힣])([가-힣]{2,}초)(?=[^가-힣]|$|에서|에|의|을|를|은|는|가|이|와|과|로|도)/, 'school', '학교 이름', 1, v => !/^(학기|올해|금년|내년|작년|연도|월|주)초$/.test(v));
     add(/\d{1,2}\s*학년\s*\d{1,2}\s*반/, 'class', '학년·반');
     add(new RegExp(`(?:^|[^가-힣])([${SURNAMES}][가-힣]{2})(?=(?:이가|이는|이를|이랑|이와|이도|이의|이에게|이한테|은|는|이|가|을|를|과|와|의|도|랑|에게|한테|께서|학생)(?:[^가-힣]|$))`), 'name', '이름처럼 보이는 말', 1, v => !STOP3.has(v) && !/[하되했됐]$/.test(v));
     add(/(?:^|[^가-힣])([가-힣]{2})(?=이(?:가|는|를|랑|와|도|의|에게|한테|하고)(?:[^가-힣]|$))/, 'name', '이름처럼 보이는 말', 1, v => !STOP2.has(v));
-    const seen = new Set();
-    return out.sort((a, b) => a.start - b.start).filter(x => { const k = x.start + ':' + x.match; if (seen.has(k)) return false; seen.add(k); return true; });
+    // ‘민준이 발표함’ (이름 + 이 + 띄어쓰기) — 둘째 글자에 받침이 있는 이름 글자일 때만
+    add(/(?:^|[^가-힣])([가-힣]{2})(?=이(?:[\s,.!?]|$))/, 'name', '이름처럼 보이는 말', 1, v => isGiven2(v) && hasFinal(v[1]));
+    // ‘민준은’, ‘지호는’
+    add(/(?:^|[^가-힣])([가-힣]{2})(?=(?:은|는)(?:[\s,.!?]|$))/, 'name', '이름처럼 보이는 말', 1, v => isGiven2(v) && (hasFinal(v[1]) ? true : true));
+    // ‘민준, 서연’처럼 쉼표로 늘어놓은 이름
+    add(/(?:^|[^가-힣])([가-힣]{2,3}?)(?=\s*,\s*[가-힣]{2,3}(?:[^가-힣]|$|이|가|와|과|랑|은|는|도|의))/, 'name', '이름처럼 보이는 말', 1, isNameLike);
+    add(/,\s*([가-힣]{2,3}?)(?=[^가-힣]|$|이|가|와|과|랑|은|는|도|의)/, 'name', '이름처럼 보이는 말', 1, isNameLike);
+    // ‘김민준 학생’, ‘에밀리 학생’
+    add(/(?:^|[^가-힣])([가-힣]{2,5})\s+(?=(?:학생|군|양)(?:[^가-힣]|$|이|은|는|을|를|과|와|의|에게|도))/, 'name', '이름처럼 보이는 말', 1, v => !STOP_STUDENT.has(v) && !/[한은는던운든된될을의적]$/.test(v) && !STOP3.has(v));
+    // 영어 이름 (Emily, Jason)
+    add(/(?:^|[^A-Za-z])([A-Z][a-z]{2,12})(?![A-Za-z])/, 'name', '이름처럼 보이는 말', 1, v => !STOP_EN.has(v));
+    // 건강·가정 형편·학교폭력·상담 같은 민감한 내용 (바꾸지 않고 알려만 줘요)
+    add(SENSITIVE, 'sensitive', '민감한 내용');
+    // 겹치는 것은 더 긴 쪽만 남겨요 (예: 주민번호 안의 전화번호)
+    let end = -1;
+    return out.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start)).filter(x => { if (x.start < end) return false; end = x.end; return true; });
   }
 
   function scrubPII(text, items) {
@@ -323,6 +366,7 @@
     scan(AITONE, 'aitone', v => `‘${v}’ — AI가 자주 쓰는 말이에요. 선생님 말로 바꿔 보세요`);
     detectPII(text).forEach(x => {
       if (x.type === 'name') push('name', x.start, x.end, `‘${x.match}’ 사람 이름이 아닌지 확인해 주세요`);
+      else if (x.type === 'sensitive') push('pii', x.start, x.end, `‘${x.match}’ — 건강·가정·학교폭력·상담 같은 민감한 내용이 아닌지 확인해 주세요`);
       else push('pii', x.start, x.end, `${x.label} ‘${x.match}’`);
     });
     if (on.repeat) {

@@ -328,6 +328,8 @@ async function start(){
 function finish(){
   if (!running) return;
   running = false; clearInterval(tickTimer);
+  closeMic(); cancelAnimationFrame(raf); raf = 0; level = 0;     // 끝나면 마이크를 바로 꺼요
+  $("#fill").style.width = "0%"; $("#lvTxt").textContent = "마이크 꺼짐"; $("#calib").disabled = true;
   $("#startBtn").disabled = false; $("#pauseBtn").disabled = true; $("#stopBtn").disabled = true;
   document.querySelectorAll("#mins button, #cls, #addCls").forEach(b => b.disabled = false);
   const c = cls(), ok = goal ? stars >= goal : stars > 0;

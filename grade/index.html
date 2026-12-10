@@ -235,6 +235,7 @@ details.raw p{font-size:14px;margin:4px 0}
       <label style="margin-top:14px">특성 <span class="muted">한 번 누르면 잘하는 점(+), 두 번 누르면 성장할 점(↗), 세 번 누르면 해제</span></label>
       <div class="traits" id="traits"></div>
       <label style="margin-top:10px">관찰한 일 한 줄 (선택) <input class="in" id="beh-note" placeholder="예: 체육 시간에 넘어진 친구를 먼저 일으켜 줌"></label>
+      <div class="note warn" style="margin-top:6px;padding:8px 12px;font-size:14px">⚠️ 학생 이름, 건강·가정 형편·학교폭력·상담 내용은 적지 마세요. 적은 글은 그대로 AI로 가요.</div>
       <div class="row" style="margin-top:14px"><button class="btn pri big" id="gen-beh">AI 문장 만들기</button></div>
       <div class="status" id="beh-status" aria-live="polite"></div>
       <div class="list" id="beh-sent"></div>
@@ -286,6 +287,7 @@ details.raw p{font-size:14px;margin:4px 0}
   <div class="lp" id="lp-para">
     <div class="card">
       <label>바꿀 문장 <textarea class="in" id="para-in" rows="3" placeholder="여러 학생에게 비슷하게 들어간 문장을 붙여 넣으세요"></textarea></label>
+      <div class="note warn" style="margin-top:6px;padding:8px 12px;font-size:14px">⚠️ 학생 이름, 건강·가정 형편·학교폭력·상담 내용은 적지 마세요. 적은 글은 그대로 AI로 가요.</div>
       <div class="row" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center">몇 개 <select class="in" id="para-n" style="width:90px"><option>3</option><option selected>5</option><option>8</option></select></label><button class="btn pri big" id="gen-para">다른 표현으로 바꾸기</button></div>
       <div class="status" id="para-status" aria-live="polite"></div>
       <div class="list" id="para-out"></div>
@@ -295,6 +297,7 @@ details.raw p{font-size:14px;margin:4px 0}
   <div class="lp" id="lp-rec">
     <div class="card">
       <label>길게 적은 관찰 기록 <textarea class="in" id="rec-in" rows="6" placeholder="예: 11월 3일 체육 시간에 줄넘기 연습을 하다가 넘어진 친구를 일으켜 주고 보건실에 함께 감. 11월 10일 모둠 발표에서 자료를 정리하는 역할을 맡아..."></textarea></label>
+      <div class="note warn" style="margin-top:6px;padding:8px 12px;font-size:14px">⚠️ 학생 이름, 건강·가정 형편·학교폭력·상담 내용은 적지 마세요. 적은 글은 그대로 AI로 가요.</div>
       <div class="row" style="margin-top:10px"><button class="btn pri big" id="gen-rec">짧은 기록 문장으로 나누기</button></div>
       <div class="status" id="rec-status" aria-live="polite"></div>
       <div class="list" id="rec-out"></div>
@@ -413,7 +416,8 @@ u.w{text-decoration:underline wavy var(--info);text-underline-offset:4px}
   <details open><summary>개인정보·윤리 안내</summary>
     <ul>
       <li>엑셀 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽고 고쳐요. 1단계에서 지운 파일은 문서 정보(작성자·회사명)도 함께 지워요.</li>
-      <li>AI 기능을 쓸 때만 학년·교과·평가요소·성취기준·번호·수준, 또는 선생님이 쓴 특성·메모가 선생님이 고른 AI(Claude, ChatGPT, Gemini 등)로 가요. 학생 이름·학교 이름은 들어가지 않도록 막고, 보내기 전에 이름처럼 보이는 말을 알려 드려요.</li>
+      <li>AI 기능을 쓸 때만 학년·교과·평가요소·성취기준·번호·수준, 또는 선생님이 쓴 특성·메모가 선생님이 고른 AI(Claude, ChatGPT, Gemini 등)로 가요. 엑셀 파일 자체는 보내지 않아요.</li>
+      <li>선생님이 직접 쓴 글(관찰한 일, 누가기록, 문장 바꾸기)은 쓴 그대로 가요. 보내기 전에 이름·학교·전화번호처럼 보이는 말과 건강·가정 형편·상담 같은 민감한 낱말을 찾아 알려 드려요. <b>다 찾지 못할 수 있으니 보내기 전에 꼭 확인해 주세요.</b></li>
       <li>학생 결과는 저장하지 않아서 새로고침하면 사라져요. 필요한 것은 엑셀로 저장하거나 복사해 두세요. 이 브라우저에는 학년·수준 같은 설정만 남아요.</li>
       <li><b>AI가 작성한 문장은 참고용으로만 사용해 주세요.</b> 학생의 실제 모습에 맞게 선생님이 직접 고쳐 쓰고, 최종 책임은 기재하는 선생님께 있어요.</li>
     </ul>
@@ -424,7 +428,7 @@ u.w{text-decoration:underline wavy var(--info);text-underline-offset:4px}
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="core.js"></script>
 <script>
 {
@@ -601,11 +605,17 @@ function aiErr(e) {
 async function guard(texts) {
   if (!consent[aiGroup()]) {
     const copy = aiGroup() === 'copy';
-    const v = await modal('AI로 보내는 내용 확인', `<p>${copy ? '선생님이 복사해 붙여 넣을 요청문에는 <b>이 내용만</b> 들어가요.' : 'AI 문장 만들기를 누르면 <b>이 내용만</b> Claude로 보내요.'}</p><ul><li>학년, 교과, 평가요소, 성취기준, 학생 번호와 수준</li><li>선생님이 고른 특성, 직접 쓴 메모·문장</li></ul><p><b>들어가지 않는 것</b>: 학생 이름, 학교 이름, 엑셀 파일</p><p class="muted">${copy ? '요청문은 붙여 넣기 전에 미리 보기로 확인할 수 있어요. 쓰는 AI의 학습 사용 설정도 한 번 확인해 주세요.' : '처음 한 번은 Claude 허용 창이 뜰 수 있어요.'} AI 문장은 초안이니 꼭 읽고 고쳐 주세요.</p>`, [{ label: '취소', value: null }, { label: '알겠어요', value: 'ok', primary: true }]);
+    const v = await modal('AI로 보내는 내용 확인', `<p>${copy ? '선생님이 복사해 붙여 넣을 요청문에는 <b>이 내용만</b> 들어가요.' : 'AI 문장 만들기를 누르면 <b>이 내용만</b> Claude로 보내요.'}</p><ul><li>학년, 교과, 평가요소, 성취기준, 학생 번호와 수준</li><li>선생님이 고른 특성, 직접 쓴 메모·문장</li></ul><p><b>보내지 않는 것</b>: 엑셀 파일, 1단계에서 지운 이름·학교</p><p><b>선생님이 직접 쓴 글은 쓴 그대로 가요.</b> 학생 이름, 건강·가정 형편·학교폭력·상담 내용은 적지 마세요.</p><p class="muted">${copy ? '요청문은 붙여 넣기 전에 미리 보기로 확인할 수 있어요. 쓰는 AI의 학습 사용 설정도 한 번 확인해 주세요.' : '처음 한 번은 Claude 허용 창이 뜰 수 있어요.'} AI 문장은 초안이니 꼭 읽고 고쳐 주세요.</p>`, [{ label: '취소', value: null }, { label: '알겠어요', value: 'ok', primary: true }]);
     if (v !== 'ok') return null;
     consent[aiGroup()] = true; try { sessionStorage.setItem('gh.consent2', JSON.stringify(consent)); } catch (e) {}
   }
-  const found = texts.flatMap(t => Core.detectPII(String(t || '')));
+  const all = texts.flatMap(t => Core.detectPII(String(t || '')));
+  const sens = [...new Set(all.filter(x => x.type === 'sensitive').map(x => x.match))];
+  if (sens.length) {
+    const v = await modal('민감한 내용이 보여요', `<p>아래 낱말이 들어 있어요. <b>건강·가정 형편·학교폭력·상담</b> 내용은 AI로 보내지 않는 게 좋아요.</p><ul>${sens.map(m => `<li>${esc(m)}</li>`).join('')}</ul><p class="muted">고쳐 쓰고 다시 누르거나, 꼭 필요한 내용일 때만 그대로 보내 주세요.</p>`, [{ label: '그대로 보내기', value: 'keep' }, { label: '취소하고 고치기', value: null, primary: true }]);
+    if (v !== 'keep') return null;
+  }
+  const found = all.filter(x => x.type !== 'sensitive');
   if (!found.length) return { names: false };
   const hard = found.filter(x => x.type !== 'name'), soft = found.filter(x => x.type === 'name');
   const uniq = arr => [...new Set(arr.map(x => x.match))];
@@ -619,7 +629,7 @@ async function guard(texts) {
   if (!v) return null;
   return { names: v === 'scrub' };
 }
-const scrub = (t, g) => { const f = Core.detectPII(String(t || '')).filter(x => x.type !== 'name' || (g && g.names)); return f.length ? Core.scrubPII(String(t), f) : String(t || ''); };
+const scrub = (t, g) => { const f = Core.detectPII(String(t || '')).filter(x => x.type !== 'sensitive' && (x.type !== 'name' || (g && g.names))); return f.length ? Core.scrubPII(String(t), f) : String(t || ''); };
 
 /* ---------- 탭 ---------- */
 const VIEWS = ['mask', 'subject', 'life', 'neis', 'check'];
@@ -642,32 +652,68 @@ function dropzone(label, input, onFiles) {
 }
 
 /* ================= 1단계 마스킹 ================= */
-const KIND = { school: '학교 이름', class: '학년·반', name: '학생 이름', teacher: '교사 이름' };
+const KIND = { school: '학교 이름', class: '학년·반', name: '학생 이름', teacher: '교사 이름', private: '연락처·생년월일 등' };
+const PV_ROWS = 300, PV_COLS = 50;
 function maskBook(wb) {
-  const sum = { school: 0, class: 0, name: 0, teacher: 0 }; let preview = null, subject = '';
+  const sum = { school: 0, class: 0, name: 0, teacher: 0, private: 0 }; let preview = null, subject = '';
+  const sheets = [], names = new Set();
+  // 먼저 모든 시트의 성명 칸에서 이름을 모아, 다른 시트에 적힌 이름도 지워요
+  wb.SheetNames.forEach(n => { const ws = wb.Sheets[n]; if (ws && ws['!ref']) (Core.detectSensitive(sheetAoA(ws)).names || []).forEach(x => names.add(x)); });
   wb.SheetNames.forEach((n, si) => {
     const ws = wb.Sheets[n]; if (!ws || !ws['!ref']) return;
     const rg = XLSX.utils.decode_range(ws['!ref']);
     const aoa = sheetAoA(ws);
-    const m = Core.maskAoA(aoa);
+    const m = Core.maskAoA(aoa, [...names]);
     m.hits.forEach(h => { const a = XLSX.utils.encode_cell({ r: h.r + rg.s.r, c: h.c + rg.s.c }); if (h.after) ws[a] = { t: 's', v: h.after }; else delete ws[a]; });
-    Object.keys(sum).forEach(k => sum[k] += m.summary[k]);
+    Object.keys(sum).forEach(k => sum[k] += m.summary[k] || 0);
+    (m.names || []).forEach(x => names.add(x));
+    sheets.push({ si, name: n, after: m.aoa, hits: m.hits });
     if (!preview) { preview = { after: m.aoa, hits: m.hits }; subject = m.subject; }
   });
+  // 시트 이름에 학생 이름·학교·학년반이 들어 있으면 ‘시트1’처럼 바꿔요
+  let renamed = 0;
+  wb.SheetNames.slice().forEach((n, i) => {
+    if (!riskyText(n, names)) return;
+    let nn = '시트' + (i + 1); while (wb.SheetNames.includes(nn)) nn += '_';
+    wb.Sheets[nn] = wb.Sheets[n]; delete wb.Sheets[n]; wb.SheetNames[i] = nn;
+    if (wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[i]) wb.Workbook.Sheets[i].name = nn;
+    const sh = sheets.find(x => x.name === n); if (sh) sh.name = nn;
+    renamed++;
+  });
   wb.Props = {}; wb.Custprops = {};
-  return { sum, preview, subject };
+  return { sum, preview, subject, sheets, names: [...names], renamed };
+}
+function riskyText(t, names) {
+  return [...names].some(x => t.includes(x)) || /\d{1,2}\s*학년\s*\d{1,2}\s*반|\d{1,2}\s*-\s*\d{1,2}\s*반/.test(t) || Core.detectPII(t).some(x => x.type !== 'sensitive');
+}
+/* 교과를 못 찾았을 때 쓸 파일 이름: 원래 이름에서 학생 이름·학교·학년반 같은 말을 빼요 */
+function safeBase(file, names) {
+  let b = String(file || '').replace(/\.[^.]+$/, '');
+  [...names].forEach(n => { b = b.split(n).join(''); });
+  b = b.replace(/\d{1,2}\s*학년\s*\d{1,2}\s*반|\d{1,2}\s*-\s*\d{1,2}\s*반?/g, '');
+  Core.detectPII(b).filter(x => x.type !== 'sensitive').sort((x, y) => y.start - x.start).forEach(x => { b = b.slice(0, x.start) + b.slice(x.end); });
+  b = b.replace(/[\s_\-()]+/g, ' ').trim();
+  return (b.match(/[가-힣A-Za-z]/g) || []).length >= 2 ? b + ' (지움)' : '일람표 (지움)';
 }
 function renderMask() {
   const out = $('#mask-out');
   if (!S.masked.length) { out.innerHTML = ''; return; }
   out.innerHTML = S.masked.map((m, i) => {
     const total = Object.values(m.sum).reduce((a, b) => a + b, 0);
-    const gone = new Set(m.preview.hits.map(h => h.r + ',' + h.c));
-    const rows = m.preview.after.slice(0, 40).map((r, ri) => `<tr>${Array.from({ length: Math.min(8, Math.max(1, r.length)) }, (_, ci) => gone.has(ri + ',' + ci) ? `<td class="gone">${esc(r[ci] || '지움')}</td>` : `<td>${esc(r[ci])}</td>`).join('')}</tr>`).join('');
+    const sheets = m.sheets && m.sheets.length ? m.sheets : [{ name: '일람표', after: m.preview.after, hits: m.preview.hits }];
+    const cur = sheets[Math.min(m.view || 0, sheets.length - 1)];
+    const gone = new Set(cur.hits.map(h => h.r + ',' + h.c));
+    const nCols = cur.after.reduce((a, r) => Math.max(a, (r || []).length), 0);
+    const cut = cur.after.length > PV_ROWS || nCols > PV_COLS;
+    const rows = cur.after.slice(0, PV_ROWS).map((r, ri) => `<tr>${Array.from({ length: Math.min(PV_COLS, Math.max(1, nCols)) }, (_, ci) => gone.has(ri + ',' + ci) ? `<td class="gone">${esc((r || [])[ci] || '지움')}</td>` : `<td>${esc((r || [])[ci])}</td>`).join('')}</tr>`).join('');
+    const tabs = sheets.length > 1 ? `<div class="chips">${sheets.map((sh, j) => `<button class="mini" data-mask-sheet="${i}:${j}" aria-pressed="${sh === cur}">${esc(sh.name)}${sh.hits.length ? ' · ' + sh.hits.length + '칸 지움' : ''}</button>`).join('')}</div>` : '';
     return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(m.file)} → <span style="color:var(--green)">${esc(m.outName)}</span></h3>${m.demo ? '<span class="chip">가상 자료</span>' : ''}</div>
       ${total ? `<div class="chips">${Object.entries(m.sum).filter(([, v]) => v).map(([k, v]) => `<span class="chip">${KIND[k]} ${v}칸 지움</span>`).join('')}</div>` : '<div class="note info">지울 개인정보를 찾지 못했어요. 이미 지운 파일이거나 형식이 다를 수 있어요. 아래 미리보기를 꼭 확인해 주세요.</div>'}
-      <div class="scroll"><table class="pv"><tbody>${rows}</tbody></table></div>
-      <p class="muted">빨간 칸이 지운 곳이에요. 번호와 성취수준은 그대로 남아요.</p>
+      ${m.renamed ? `<div class="chips"><span class="chip">시트 이름 ${m.renamed}개 바꿈</span></div>` : ''}
+      ${tabs}
+      <div class="scroll" style="max-height:520px;overflow:auto"><table class="pv"><tbody>${rows}</tbody></table></div>
+      <p class="muted">빨간 칸이 지운 곳이에요. 번호와 성취수준은 그대로 남아요. 성명 칸의 이름은 비고 같은 다른 칸에 있어도 지우고, 생년월일·연락처·주소 칸과 전화번호·이메일도 지워요.${cut ? ` <b>미리보기는 시트마다 앞 ${PV_ROWS}줄·${PV_COLS}칸까지만 보여요.</b>` : ''}${sheets.length > 1 ? ` 시트가 ${sheets.length}개예요. 위 단추로 바꿔 보세요.` : ''}</p>
+      <div class="note warn" style="padding:8px 12px;font-size:14px">자동으로 다 찾지 못할 수 있어요. 저장한 파일을 엑셀에서 한 번 훑어보고, 건강·상담 같은 내용이 적힌 칸이 있으면 직접 지워 주세요.</div>
       <div class="row"><button class="btn pri" data-mask-use="${i}">이 파일로 2단계 평어 만들기</button><button class="btn" data-mask-save="${i}">지운 파일 저장 (${esc(m.outName)})</button></div></div>`;
   }).join('');
   $('#sub-from-mask').hidden = false;
@@ -678,7 +724,7 @@ async function maskFiles(files) {
       const wb = await readBook(f);
       const r = maskBook(wb);
       if (!r.preview) { toast(f.name + ': 빈 파일이에요'); continue; }
-      S.masked.unshift({ file: f.name, outName: (r.subject || f.name.replace(/\.[^.]+$/, '')) + '.xlsx', wb, sum: r.sum, preview: r.preview, aoa: r.preview.after });
+      S.masked.unshift({ file: f.name, outName: (r.subject || safeBase(f.name, r.names)) + '.xlsx', wb, sum: r.sum, preview: r.preview, aoa: r.preview.after, sheets: r.sheets, renamed: r.renamed, view: 0 });
     } catch (e) { toast(f.name + ': ' + (e.message || '읽지 못했어요')); }
   }
   renderMask();
@@ -693,7 +739,8 @@ $('#mask-demo').addEventListener('click', () => {
   renderMask();
 });
 $('#mask-out').addEventListener('click', e => {
-  const u = e.target.closest('[data-mask-use]'), s = e.target.closest('[data-mask-save]');
+  const u = e.target.closest('[data-mask-use]'), s = e.target.closest('[data-mask-save]'), sv = e.target.closest('[data-mask-sheet]');
+  if (sv) { const [a, b] = sv.dataset.maskSheet.split(':').map(Number); S.masked[a].view = b; renderMask(); return; }
   if (u) { const m = S.masked[+u.dataset.maskUse]; parseAoA(m.aoa, m.demo); go('subject'); }
   if (s) { const m = S.masked[+s.dataset.maskSave]; if (!m.wb || !hasX()) { toast('엑셀 도구를 불러오지 못해 저장할 수 없어요'); return; } saveFile(m.outName, new Blob([XLSX.write(m.wb, { bookType: 'xlsx', type: 'array' })])); }
 });
@@ -1074,7 +1121,7 @@ dropzone($('#chk-drop'), $('#chk-file'), async files => {
 });
 
 /* ---------- 마무리 ---------- */
-$('#wipe').addEventListener('click', () => { try { localStorage.removeItem(KEY); sessionStorage.removeItem('gh.consent'); } catch (e) {} consent = false; toast('설정을 지웠어요. 새로고침하면 처음 상태가 돼요.'); });
+$('#wipe').addEventListener('click', () => { try { localStorage.removeItem(KEY); sessionStorage.removeItem('gh.consent2'); sessionStorage.removeItem('gh.consent'); } catch (e) {} consent = {}; toast('설정을 지웠어요. 새로고침하면 처음 상태가 돼요.'); });
 renderMode(); renderActs(); renderNeis(); renderAI();
 window.addEventListener('load', renderAI);
 if (/\.github\.io$/.test(location.hostname)) $('#home').hidden = false;

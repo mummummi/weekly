@@ -195,6 +195,11 @@ async function openCam(){
   }
 }
 $("#camBtn").onclick = openCam;
+function closeCam(){
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; $("#video").srcObject = null;
+  $("#shootBtn").disabled = true; $("#camBtn").textContent = "📷 카메라 켜기";
+}
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function grab(){
@@ -219,7 +224,8 @@ async function shoot(){
     const t = new Image(); t.src = c.toDataURL("image/jpeg", .6); $("#thumbs").appendChild(t);
     await wait(i < L.shots - 1 ? 700 : 300);
   }
-  $("#shotno").hidden = true; busy = false; $("#shootBtn").disabled = false;
+  $("#shotno").hidden = true; busy = false;
+  closeCam();                                   // 꾸미는 동안은 카메라를 꺼 둬요
   await compose(); openEditor();
 }
 $("#shootBtn").onclick = shoot;
@@ -331,7 +337,7 @@ $("#saveBtn").onclick = () => {
   }, "image/png");
 };
 $("#printBtn").onclick = () => { $("#printImg").src = finalCanvas().toDataURL("image/png"); $("#printImg").onload = () => window.print(); };
-$("#againBtn").onclick = () => { document.body.classList.remove("editing"); $("#thumbs").innerHTML = ""; shots = []; };
+$("#againBtn").onclick = () => { document.body.classList.remove("editing"); $("#thumbs").innerHTML = ""; shots = []; openCam(); };
 window.addEventListener("pagehide", () => { if (stream) stream.getTracks().forEach(t => t.stop()); });
 }
 </script>
