@@ -20,5 +20,6 @@
   {"id": "appmxb5b0m2", "emoji": "🔗", "name": "주소 줄이기", "desc": "긴 주소를 is.gd 짧은 주소·QR로 (영문 이름 가능)", "cats": ["work"], "url": "https://mummummi.github.io/go/", "teacherUrl": "", "pick": true},
   {"id": "quietjar", "emoji": "🤫", "name": "쉿! 별 담기 챌린지", "desc": "조용하면 유리병에 별이 쌓이는 소리 크기 챌린지 · 반별 스티커판", "cats": ["class"], "url": "https://mummummi.github.io/weekly/quiet/", "teacherUrl": ""},
   {"id": "photobooth", "emoji": "📸", "name": "찰칵 스티커 사진관", "desc": "1컷·4컷 사진을 찍고 스티커로 꾸며 저장·인쇄", "cats": ["event", "class"], "url": "https://mummummi.github.io/weekly/photo/", "teacherUrl": ""},
-  {"id": "vacaplan", "emoji": "🗓️", "name": "방학 계획표 만들기", "desc": "동그라미 생활계획표와 목표·체크표를 A4 한 장으로", "cats": ["class"], "url": "https://mummummi.github.io/weekly/plan/", "teacherUrl": ""}
+  {"id": "vacaplan", "emoji": "🗓️", "name": "방학 계획표 만들기", "desc": "동그라미 생활계획표와 목표·체크표를 A4 한 장으로", "cats": ["class"], "url": "https://mummummi.github.io/weekly/plan/", "teacherUrl": ""},
+  {"id": "marblepick", "emoji": "🎱", "name": "구슬 레이스 뽑기", "desc": "이름 구슬이 장애물 코스를 내려가 발표자 뽑기·공평한 팀 나누기", "cats": ["class"], "url": "https://mummummi.github.io/weekly/pick/", "teacherUrl": ""}
 ]
