@@ -27,6 +27,7 @@
   {"id": "bouncegoal", "emoji": "🏀", "name": "통통 골인!", "desc": "대포로 공을 쏴서 골대에 쏙! 24스테이지 물리 퍼즐 · 과학 한 스푼과 퀴즈 풍선", "cats": ["game"], "url": "https://mummummi.github.io/weekly/bounce/", "teacherUrl": ""},
   {"id": "animalshop", "emoji": "🏪", "name": "동물 마을 가게", "desc": "동물 손님 주문을 받고 거스름돈을 척척! 가게를 키우고 손님 도감 모으기", "cats": ["game"], "url": "https://mummummi.github.io/weekly/shop/", "teacherUrl": ""},
   {"id": "cookiedefense", "emoji": "🍪", "name": "쿠키 성을 지켜라!", "desc": "개미 군단에게서 쿠키 단지를 지키는 디펜스 · 곤충 한살이와 곤충 도감", "cats": ["game"], "url": "https://mummummi.github.io/weekly/defense/", "teacherUrl": ""},
+  {"id": "planetmerge", "emoji": "🪐", "name": "행성 합치기", "desc": "추천 3~6학년 · 같은 행성끼리 합쳐 태양까지! 행성 크기 순서와 태양계 이야기", "cats": ["game"], "url": "https://mummummi.github.io/weekly/planets/", "teacherUrl": ""},
   {"id": "play-defense", "emoji": "🏰", "name": "계산 디펜스", "desc": "추천 1~6학년 · 학년별 계산 문제로 몬스터를 막는 디펜스 (1학년 덧셈·뺄셈 ~ 6학년 비율·백분율)", "cats": ["game"], "url": "https://mummummi.github.io/weekly/play/?g=defense", "teacherUrl": ""},
   {"id": "play-race", "emoji": "🏎️", "name": "계산 레이싱 그랑프리", "desc": "추천 1~6학년 · 정답을 맞힐수록 빨라지는 학년별 계산 레이싱 3경주", "cats": ["game"], "url": "https://mummummi.github.io/weekly/play/?g=race", "teacherUrl": ""},
   {"id": "play-idle", "emoji": "👑", "name": "꼬마 왕국 키우기", "desc": "추천 1~6학년 · 학년별 계산으로 금화를 모아 성을 짓는 10~20분 키우기 게임", "cats": ["game"], "url": "https://mummummi.github.io/weekly/play/?g=idle", "teacherUrl": ""},
