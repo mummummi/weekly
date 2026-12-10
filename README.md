@@ -10,9 +10,9 @@
 
 ## apps.json 한 줄의 뜻
 ```json
-{"id":"run","emoji":"🏃","name":"학생 달리기 측정","desc":"육상대회 기록 측정용","cats":["event"],"url":"https://...","teacherUrl":"","pick":true}
+{"id":"group","emoji":"🏆","name":"모둠 점수판","desc":"모둠별 점수 올리고 내리기","cats":["class"],"url":"https://...","teacherUrl":"","pick":true}
 ```
-- `cats`: `class`(수업용) · `event`(행사용) · `kiosk`(키오스크) · `work`(업무용) — 여러 개 가능
+- `cats`: `class`(수업용) · `game`(게임 수업) · `event`(행사용) · `kiosk`(키오스크) · `work`(업무용) — 여러 개 가능
 - `teacherUrl`: 교사용 페이지가 따로 있을 때만
 - `pick`: `true`면 ‘멈뭄미 PICK! 4컷’에 올라가요 (앞에서부터 4개)
 - 맨 아래에 있는 도구 3개에 NEW 도장이 찍혀요
