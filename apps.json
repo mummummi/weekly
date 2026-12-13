@@ -101,6 +101,17 @@
     "teacherUrl": ""
   },
   {
+    "id": "app3descape",
+    "emoji": "🧊",
+    "name": "3D 방탈출",
+    "desc": "1~6학년 3D 방탈출 18개 · 직접 걸어 다니며 탈출 · 내 캐릭터로 플레이",
+    "cats": [
+      "game"
+    ],
+    "url": "https://mummummi.github.io/weekly/escape3d/",
+    "teacherUrl": ""
+  },
+  {
     "id": "appmwd489t1",
     "emoji": "🔐",
     "name": "1학년 방탈출 모음집",

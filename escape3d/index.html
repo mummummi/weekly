@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 방탈출 교실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 놀이공원 입구처럼 들뜨지만 고르기 쉬운 화면
+   IDEA: 복도에 늘어선 방문 — 문마다 그 방의 색과 소품
+   PICTURE: 방 카드(문) 자체가 첫 화면의 주인공
+   COLOUR and TYPE: 밤 남색 바탕, 방마다 제 색 / Jua + Gowun Dodum
+   LAYOUT: 제목 → 방 카드 → 안내 */
+:root{--bg:#141833;--ink:#f4f1ff;--sub:#c6c3dd;--card:#1f2450;--line:#343a70}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 'Gowun Dodum',system-ui,sans-serif;background:radial-gradient(circle at 80% -10%,#ffd54f22,#0000 40%),radial-gradient(circle at 50% 0%,#2c2a6a,#141833 65%);overflow-x:clip}
+h1,h2,b.j{font-family:Jua,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+a{color:inherit}:focus-visible{outline:3px solid #ffd54f;outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,48px) 16px 56px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{text-align:center;display:grid;gap:10px;justify-items:center}
+.top h1{font-size:clamp(34px,6vw,58px)}.top h1 span{color:#ffd54f}
+.top p{margin:0;color:var(--sub);max-width:48ch;text-wrap:balance}
+.back{justify-self:start;color:var(--sub);text-decoration:none;font-size:15px}
+</style>
+<header class="top">
+  <a class="back" href="../">← 주간 멈뭄미</a>
+  <h1>🗝️ 3D <span>방탈출</span> 교실</h1>
+  <p>방 안을 직접 걸어 다니며 단서를 찾고, 교과 문제를 풀어 문을 열어요. 태블릿·폰·크롬북 모두 돼요.</p>
+</header>
+<style>
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:clamp(24px,4vw,40px)}
+.room{position:relative;display:flex;flex-direction:column;gap:12px;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:26px 26px 18px 18px;overflow:hidden;transition:transform .15s,border-color .15s}
+.room:hover{transform:translateY(-4px);border-color:var(--c)}
+.pic{height:150px;display:grid;place-items:center;font-size:72px;background:var(--g)}
+.body{padding:0 18px 18px;display:flex;flex-direction:column;gap:8px}
+.tag{align-self:flex-start;font-family:Jua;font-size:15px;background:var(--c);color:#1b1530;border-radius:99px;padding:3px 12px}
+.room h2{font-size:28px}
+.room p{margin:0;color:var(--sub);font-size:15px}
+.room ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.room li{font-size:14px;background:#ffffff12;border-radius:99px;padding:3px 10px}
+.go{font-family:Jua;color:var(--c);font-size:18px}
+.soon{opacity:.55;pointer-events:none}
+.foot{margin-top:36px;text-align:center;color:var(--sub);font-size:15px}
+</style>
+<main class="rooms" id="rooms"></main>
+<p class="foot">방은 계속 늘어나요. 멈뭄미쌤이 블렌더로 만든 3D 소품으로 꾸몄어요.</p>
+</div>
+<script>
+{
+const ROOMS=[
+ {href:'v2/g1-toy/',e:'🧸',g:'1학년 · 방 2개 ✨새 버전',t:'장난감 나라 대모험',d:'장난감 방 → 놀이 정원. 블록을 세어 태엽 열쇠를 얻고, 기차를 달리게 하고, 곰 인형에게 풍선을 선물해요.',k:['수 세기','여러 가지 모양','몇 시','덧셈'],c:'#ffb703',bg:'linear-gradient(135deg,#9bd7f5,#fde68a)'},
+ {href:'v2/g1-circus/',e:"🎪",g:"1학년 · 방 2개 ✨새 버전",t:"별똥별 서커스와 사라진 마술사",d:"무대 뒤 마당 ↔ 큰 서커스 천막. 불을 켜고 갇힌 마술사를 구해 사람 대포를 타고 날아가요.",k:["규칙 찾기", "덧셈", "모양", "넓이 비교", "안전"],c:'#e63946',bg:'linear-gradient(135deg,#ffd6e0,#fff1a8)'},
+ {href:'v2/g2-vet/',e:'🐶',g:'2학년 · 방 2개 ✨새 버전',t:'꼬마 수의사의 하루',d:'대기실 → 진료실. 강아지에게 간식을 주고 열쇠를 받고, 청진기로 아기 고양이를 진찰해요.',k:['계절','길이(m, cm)','시각','곱셈구구·덧셈'],c:'#2dd4bf',bg:'linear-gradient(135deg,#d1fae5,#7dd3fc)'},
+ {href:'v2/g3-bakery/',e:'🧁',g:'3학년 · 방 3개 ✨새 버전',t:'마법 과자 공방 대소동',d:'반죽 주방 → 과자 창고 → 진열 가게. 밀가루와 달걀로 반죽을 만들어 굽고, 동전으로 사탕을 뽑고, 사탕 3개를 모아 계산대를 열어요.',k:['자석의 이용·곱셈','시각과 시간·들이와 무게','그림그래프·분수','동물의 한살이'],c:'#ff8fb1',bg:'linear-gradient(135deg,#ffd6e3,#9fe0cf)'},
+ {href:'v2/g3-moon/',e:"🌕",g:"3학년 · 방 3개 ✨새 버전",t:"달 기지에서 지구로",d:"우주선 조종실 → 달 표면 → 귀환 캡슐. 우주복을 맞춰 입고, 탐사차로 크리스털을 찾아 지구로 발사해요.",k:["지구와 달", "시각", "고체", "길이", "나눗셈"],c:'#6c63ff',bg:'linear-gradient(135deg,#1b1f3b,#5c6bc0)'},
+ {href:'v2/g3-lighthouse/',e:"🗼",g:"3학년 · 방 3개 ✨새 버전",t:"등대섬의 안개 괴물",d:"등대지기 관사 ↔ 안개 언덕 ↔ 등대 꼭대기. 안개 괴물의 정체를 밝히고 등대 불을 켜요.",k:["그림그래프", "국어사전", "물질", "지형", "반직선", "소리"],c:'#118ab2',bg:'linear-gradient(135deg,#b8e0f6,#e0f2f1)'},
+ {href:'v2/g4-volcano/',e:'🌋',g:'4학년 · 방 3개 ✨새 버전',t:'화산섬 구조 작전',d:'탐험 기지 → 화석 동굴 → 화산 전망대. 자석 막대를 만들고, 헤드랜턴으로 어두운 동굴을 비추고, 거울 글자를 읽어 구조 헬기를 불러요.',k:['지층과 화석','혼합물의 분리','삼각형의 각','그림자와 거울·화산과 지진'],c:'#ffb74d',bg:'linear-gradient(135deg,#ff8a65,#2e7d32)'},
+ {href:'v2/g4-shadow/',e:"🎭",g:"4학년 · 방 3개 ✨새 버전",t:"그림자 인형 극장",d:"분장실 → 그림자 무대 → 관객석. 인형을 고쳐 그림자극을 성공시켜요.",k:["규칙 찾기", "도형 돌리기", "막대그래프", "그림자", "소수의 덧셈"],c:'#7b2cbf',bg:'linear-gradient(135deg,#e0c3fc,#ffd6ff)'},
+ {href:'v2/g4-waterpark/',e:"🌊",g:"4학년 · 방 3개 ✨새 버전",t:"한밤의 워터파크와 꾸르륵 괴물",d:"탈의실 ↔ 파도풀 돔 → 슬라이드 꼭대기. 꾸르륵 괴물의 정체를 찾고 슬라이드로 탈출해요.",k:["나눗셈", "막대그래프", "삼각형 각", "수직과 평행", "혼합물", "생존 수영"],c:'#00b4d8',bg:'linear-gradient(135deg,#90e0ef,#caf0f8)'},
+ {href:'v2/g5-pirate/',e:'🏴‍☠️',g:'5학년 · 방 3개 ✨새 버전',t:'해적선 보물 대탈출',d:'선장실 → 화물 창고 → 갑판. 돋보기·갈고리·밧줄을 찾아 쓰고 합치고, 흩어진 금화 4개를 모아 보물섬으로 배를 몰아요.',k:['속력·용액의 진하기','약수와 배수·평균','전개도·크기가 같은 분수','가능성'],c:'#f2c14e',bg:'linear-gradient(135deg,#0b3c6b,#7fd3f7)'},
+ {href:'v2/g5-weather/',e:'🌦️',g:'5학년 · 방 3개 ✨새 버전',t:'날씨 연구소의 비밀',d:'관측실 → 구름 실험실 → 옥상 기상대. 습도를 재고, 얼음 접시로 병 속에 구름을 만들고, 기상 풍선을 띄워 박사님께 신호를 보내요.',k:['습도·이슬과 구름','직육면체 부피','소수의 곱셈·속력','바람'],c:'#4fc3f7',bg:'linear-gradient(135deg,#0b3c6b,#9ed5ff)'},
+ {href:'v2/g5-magic/',e:"🧙",g:"5학년 · 방 3개 ✨새 버전",t:"달빛 마법 학교의 시험",d:"물약 교실 → 마법 온실 → 달빛 종탑. 투명 물약을 만들고, 현미경으로 생물을 관찰하고, 종을 울려 입학 시험을 통과해요.",k:["용해와 용액", "분수의 곱셈", "생물 분류", "대칭", "열의 이동"],c:'#9d4edd',bg:'linear-gradient(135deg,#cdb4db,#ffc8dd)'},
+ {href:'v2/g5-observatory/',e:"🔭",g:"5학년 · 방 3개 ✨새 버전",t:"구름봉 천문대의 외눈 거인",d:"우주 전시관 ↔ 옥상 관측대 ↔ 관측 돔. 외눈 거인의 정체를 밝히고 곤돌라로 내려가요.",k:["어림하기", "행성", "습도", "속력", "별자리"],c:'#3a0ca3',bg:'linear-gradient(135deg,#4361ee,#bde0fe)'},
+ {href:'v2/g6-star/',e:'🔭',g:'6학년 · 방 3개 ✨새 버전',t:'천문대의 비밀',d:'서재 → 빛의 실험실 → 천문대 돔을 차례로 탈출해요. 물건을 골라 쓰고, 합치고, 앞 방에서 얻은 단서를 뒤 방에서 써야 해요.',k:['달의 위상·계절','산과 염기·전기','빛의 굴절·태양계','원의 넓이'],c:'#ffc85a',bg:'linear-gradient(135deg,#0b1026,#2c3a8a)'},
+ {href:'v2/g6-robot/',e:'🤖',g:'6학년 · 방 3개 ✨새 버전',t:'멈춘 로봇 공장',d:'설계실 → 연소 실험실 → 로봇 창고. 설계도를 맞추고, 볼록 렌즈로 빛을 모아 소화기를 꺼내 불을 끄고, 칩 3개로 거대 로봇을 깨워요.',k:['쌓기나무·축척','각기둥과 각뿔·비례식','렌즈·연소와 소화','원기둥·먹이 사슬'],c:'#7dd3fc',bg:'linear-gradient(135deg,#1e3a4f,#3f7be0)'},
+ {href:'v2/g6-pyramid/',e:"🏺",g:"6학년 · 방 3개 ✨새 버전",t:"피라미드 탐험대",d:"입구 회랑 → 보물방 → 파라오의 방. 횃불을 밝히고 지도를 맞춰 황금 관의 비밀을 풀어요.",k:["식물의 구조", "비례배분", "기체", "분수와 소수의 나눗셈", "원기둥", "원그래프"],c:'#b08968',bg:'linear-gradient(135deg,#ede0d4,#ffd166)'},
+ {href:'v2/g6-airport/',e:"🛫",g:"6학년 · 방 3개 ✨새 버전",t:"0번 탑승구의 유령 방송",d:"옛 대합실 ↔ 구름새호 객실 → 수하물 처리장. 유령 방송의 정체를 찾고 수하물 벨트로 탈출해요.",k:["위도와 경도", "띠그래프", "분수의 나눗셈", "달", "기체", "전기 회로"],c:'#0096c7',bg:'linear-gradient(135deg,#caf0f8,#ffffff)'},
+ {href:'v2/g6-clocktower/',e:"🕰️",g:"6학년 · 방 3개 ✨새 버전",t:"솔빛초 백 년 시계탑",d:"방송실·과학실 ↔ 교무실·역사관 → 시계탑 기계실·종탑. 하얀 유령의 정체를 밝히고 졸업식을 구해요.",k:["원그래프", "원주율", "축척", "비례식", "해시계", "증산 작용", "우리 역사"],c:'#6f4e37',bg:'linear-gradient(135deg,#f1e3d3,#ffe082)'},
+ {href:'toyland/',e:'🧸',g:'1학년 · 이전 버전(방 1개)',t:'장난감 나라',d:'장난감 나라의 문이 잠겼어요! 블록을 세고, 공 모양을 찾고, 기차 칸을 모으고, 글자 블록으로 낱말을 만들어요.',k:['수 세기','여러 가지 모양','모으기','낱말 만들기'],c:'#ffb703',bg:'linear-gradient(135deg,#9bd7f5,#fde68a)'},
+ {href:'vet/',e:'🐶',g:'2학년 · 이전 버전(방 1개)',t:'동물 병원',d:'일일 수의사가 되었는데 병원 문이 잠겼어요! 강아지 진찰, 약장, 키 재기 자, 접수대 시계의 비밀을 풀어요.',k:['곱셈구구','분류하기','길이 재기','시각 읽기'],c:'#2dd4bf',bg:'linear-gradient(135deg,#d1fae5,#7dd3fc)'},
+ {href:'bakery/',e:'🧁',g:'3학년 · 이전 버전(방 1개)',t:'마법 과자 공방',d:'파티시에 할머니의 공방에 갇혔어요! 냉장고, 쿠키 통, 나비 진열장, 오븐의 비밀을 풀어요.',k:['자석의 이용','곱셈','동물의 한살이','시각과 시간'],c:'#ff8fb1',bg:'linear-gradient(135deg,#ffd6e3,#9fe0cf)'},
+ {href:'volcano/',e:'🌋',g:'4학년 · 이전 버전(방 1개)',t:'화산섬 탐험 기지',d:'쿠르릉! 화산섬 연구 기지에 갇혔어요. 지층 표본, 화산 모형, 제도대, 실험대의 비밀을 풀어요.',k:['지층과 화석','화산과 지진','삼각형의 각','분수의 덧셈'],c:'#ffb74d',bg:'linear-gradient(135deg,#ff8a65,#2e7d32)'},
+ {href:'pirate/',e:'🏴‍☠️',g:'5학년 · 이전 버전(방 1개)',t:'해적선 선장실',d:'바다로 나가는 해적선 선장실에 갇혔어요! 보물 지도, 약병 찬장, 태양계 모형, 조타륜의 비밀을 풀어요.',k:['약수와 배수','산과 염기','태양계','평균'],c:'#f2c14e',bg:'linear-gradient(135deg,#0b3c6b,#7fd3f7)'},
+ {href:'observatory/',e:'🔭',g:'6학년 · 이전 버전(방 1개)',t:'한밤의 천문대',d:'별지기 할머니의 둥근 천문대. 달 카드, 잠긴 서랍, 숨은 별자리 지도, 큰 망원경의 비밀을 풀어요.',k:['달의 위상','비례배분','원의 넓이','계절의 변화'],c:'#ffc85a',bg:'linear-gradient(135deg,#0b1026,#2c3a8a)'},
+ {href:'inventor/',e:'💡',g:'6학년 · 이전 버전(방 1개)',t:'비밀 발명가 연구실',d:'정전된 발명가의 연구실에 갇혔어요! 회로판을 고쳐 불을 켜고, 연소 실험대, 각기둥 진열대, 발명 금고의 비밀을 풀어요.',k:['전기의 이용','연소와 소화','각기둥','비와 비율'],c:'#facc15',bg:'linear-gradient(135deg,#1e3a4f,#f97316)'}
+];
+document.getElementById('rooms').innerHTML=ROOMS.map(r=>`<a class="room" href="${r.href}" style="--c:${r.c};--g:${r.bg}"><div class="pic" aria-hidden="true">${r.e}</div><div class="body"><span class="tag">${r.g}</span><h2>${r.t}</h2><p>${r.d}</p><ul>${r.k.map(k=>`<li>${k}</li>`).join('')}</ul><span class="go">탈출하러 가기 →</span></div></a>`).join('');
+}
+</script>
+</body>
+</html>
