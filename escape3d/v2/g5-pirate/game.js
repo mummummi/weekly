@@ -36,7 +36,7 @@ function bigShip(c, s) { const { THREE, M, box, cyl, at } = c; const g = new THR
 
 /* ===================== 방 1: 선장실 ===================== */
 const room1 = {
-  id: 'cabin', name: '선장실',
+  id: 'cabin', far: 600, name: '선장실',
   bounds: { type: 'rect', hw: 7.6, hd: 4.6 },
   start: { x: 0, z: 3.4, yaw: 0 }, backStart: { x: -5.4, z: -3.2, yaw: Math.PI },
   bg: 0x1a1208, exposure: 1.15, models: [], decoys: ['portrait', 'feather', 'window', 'globe'],
@@ -113,7 +113,7 @@ const room1 = {
 
 /* ===================== 방 2: 화물 창고 ===================== */
 const room2 = {
-  id: 'hold', name: '화물 창고',
+  id: 'hold', far: 600, name: '화물 창고',
   bounds: { type: 'rect', hw: 8.6, hd: 5.6 },
   start: { x: -6.2, z: 4.2, yaw: -.7 }, backStart: { x: -6.2, z: 4.2, yaw: -.7 },
   bg: 0x120c06, exposure: 1.2, models: [], decoys: ['sacks', 'leak'],
@@ -198,7 +198,7 @@ const room2 = {
 /* ===================== 방 3: 갑판 ===================== */
 const MZ = 1.0;
 const room3 = {
-  id: 'deck', name: '갑판',
+  id: 'deck', far: 600, name: '갑판',
   bounds: { type: 'rect', hw: 4.0, hd: 12.2 },
   start: { x: 2.6, z: 10.6, yaw: .2 },
   bg: 0x8fd0f5, exposure: 1.0, models: [], decoys: ['cannon', 'flag', 'anchor'],

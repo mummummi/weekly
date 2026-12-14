@@ -29,7 +29,7 @@ function anemometer(c) { const { THREE, M, box, cyl, sph, at } = c; const g = ne
 
 /* ===================== 방 1: 관측실 ===================== */
 const room1 = {
-  id: 'obs', name: '관측실',
+  id: 'obs', far: 600, name: '관측실',
   bounds: { type: 'rect', hw: 7.6, hd: 5.6 },
   start: { x: 0, z: 4.2, yaw: 0 }, backStart: { x: 5.6, z: -4.2, yaw: Math.PI },
   bg: 0x1a222c, exposure: 1.15, models: [], decoys: ['chair', 'boots', 'tv', 'window'],
@@ -102,7 +102,7 @@ const room1 = {
 /* ===================== 방 2: 구름 실험실 ===================== */
 const TX = 0, TZ = -2.2;
 const room2 = {
-  id: 'lab', name: '구름 실험실',
+  id: 'lab', far: 600, name: '구름 실험실',
   bounds: { type: 'rect', hw: 8.6, hd: 5.6 },
   start: { x: -7.0, z: 3.6, yaw: -.7 }, backStart: { x: -7.0, z: 3.6, yaw: -.7 },
   bg: 0x16202a, exposure: 1.15, models: [], decoys: ['sensor', 'papers', 'sink'],
@@ -185,7 +185,7 @@ const room2 = {
 /* ===================== 방 3: 옥상 기상대 ===================== */
 const BX = 0, BZ = -4.0, OX = 8.6, OZ = -6.6;
 const room3 = {
-  id: 'roof', name: '옥상 기상대',
+  id: 'roof', far: 600, name: '옥상 기상대',
   bounds: { type: 'rect', hw: 11.4, hd: 9.4 },
   start: { x: -8.6, z: 7.6, yaw: -.7 },
   bg: 0x8fa3b3, exposure: 1.05, models: [], decoys: ['tower', 'solar', 'bench'],

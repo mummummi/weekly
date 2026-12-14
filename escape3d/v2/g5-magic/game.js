@@ -105,7 +105,7 @@ const room1 = {
 
 /* ===================== 방 2: 마법 온실 ===================== */
 const room2 = {
-  id: 'green', name: '마법 온실',
+  id: 'green', far: 600, name: '마법 온실',
   bounds: { type: 'rect', hw: 9.6, hd: 6.6 },
   start: { x: -7.6, z: 5.0, yaw: -.7 }, backStart: { x: -7.6, z: 5.0, yaw: -.7 },
   bg: 0x0c1428, exposure: 1.2, models: [], decoys: ['flower', 'fountain'],
@@ -188,7 +188,7 @@ const room2 = {
 /* ===================== 방 3: 달빛 종탑 ===================== */
 const TR = 8;
 const room3 = {
-  id: 'tower', name: '달빛 종탑',
+  id: 'tower', far: 600, name: '달빛 종탑',
   bounds: { type: 'circle', r: 7.2 },
   start: { x: 0, z: 6.0, yaw: 0 },
   bg: 0x0e0a18, exposure: 1.2, models: [], decoys: ['window', 'stairs', 'portraits'],
