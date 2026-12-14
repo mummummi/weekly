@@ -13,7 +13,7 @@
      반전 ② 구조 헬리콥터 조종사는 바로 마루 대장님! 화산은 큰 폭발이 아니라 수증기 분출이었어요
      헬리콥터를 타고 노을 진 화산섬 위를 한 바퀴 — 바다엔 돌고래, 하늘엔 무지개
    교과: 과학(지층과 화석, 혼합물의 분리, 화산과 지진, 거울) · 수학(삼각형의 세 각) */
-import { TXT, label, screen, plane, sm, sprite, glowTex, plankTex, noiseTex, person, skySphere, railing, fader, fadeTo, flatten, hitBox, modalOn, camApply, rr, setSeed } from '../engine/kit2.js';
+import { TXT, label, screen, plane, sm, sprite, glowTex, plankTex, noiseTex, person, skySphere, railing, fader, fadeTo, flatten, hitBox, modalOn, camApply, rr, setSeed } from '../engine/kit2.js?v=22';
 const put = (p, o) => (p.add(o), o);
 
 const LAYERS = [['a', '㉮ 모래층 (맨 위)', '#e8c98a'], ['b', '㉯ 자갈층', '#a1887f'], ['c', '㉰ 진흙층 (조개 화석)', '#8d6e63'], ['d', '㉱ 사암층 (맨 아래)', '#c2a476']];

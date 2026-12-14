@@ -10,7 +10,7 @@
      시계탑(quiz 3시) → “비밀번호는 꽃밭 꽃을 모두 더한 수” → 꽃밭 빨강 3 + 노랑 4 = 7
      오르골 무대 문(정원 열쇠 + number 7) → 무대에 올라서면 오르골이 돌고 쑥쑥 커져요 → 아침 가게
    교과: 수학(9까지의 수 세기, 여러 가지 모양 ○, 몇 시, 덧셈 3 + 4) · 통합(장난감을 소중히) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, SV, railing, fader, fadeTo, flatten, hitBox, modalOn, starSkyTex, moonSprite, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js';
+import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, SV, railing, fader, fadeTo, flatten, hitBox, modalOn, starSkyTex, moonSprite, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=22';
 
 const put = (p, o) => (p.add(o), o);
 /* ---------- 단서 그림 ---------- */
@@ -73,7 +73,7 @@ const room1 = {
   id: 'shop', name: '장난감 가게 바닥',
   bounds: { type: 'rect', hw: 12.6, hd: 8.6 },
   start: { x: -1.0, z: 8.0, yaw: .3 }, backStart: { x: 1.6, z: 7.9, yaw: 0 },
-  bg: 0x1a1430, exposure: 1.15, models: [], decoys: ['horse', 'dino', 'register', 'window'],
+  bg: 0x1a1430, exposure: 1.15, models: ['dino'], decoys: ['horse', 'dino', 'register', 'window'],
   sparkY: { memo: 1.2, blocks: 4.2, robot: 4.2, shapes: 3.4, train: 3.0 },
   intro: '🧸 <b>장난감 가게 바닥</b><br>앗! 오르골 태엽을 감았더니 내가 장난감만큼 작아졌어요! 블록이 집채만 하고… 저쪽에서 <b>쿵… 쿵…</b> 무언가 걸어와요!',
   hints: [
@@ -145,9 +145,9 @@ const room1 = {
     r.horse.add(at(box(2.4, .9, .9, hm), 0, 1.3, 0)); put(r.horse, at(box(.6, 1.3, .6, hm), 1.1, 2.0, 0)).rotation.z = -.4; r.horse.add(at(box(.9, .5, .55, hm), 1.55, 2.55, 0)); put(r.horse, at(box(.15, 1.0, .3, hr), .85, 2.3, 0)).rotation.z = -.4; r.horse.add(at(box(.6, .1, 1.0, hr), -.1, 1.8, 0)); for (const x of [-.9, .9]) for (const z of [-.3, .3]) r.horse.add(at(box(.22, .7, .22, hm), x, .7, z));
     col(-9.2, 5.2, 1.8); obj('horse', hs, [-7.0, 5.6], '흔들 목마', 2.6);
     /* 공룡 인형 (남동쪽) */
-    const dino = new THREE.Group(); dino.position.set(9.4, 0, 5.6); dino.rotation.y = -2.4; P.add(dino); const gm = M(0x66bb6a, { r: .8 });
+    const dinoM = c.MD ? c.MD('dino') : null; const dino = new THREE.Group(); dino.position.set(9.4, 0, 5.6); dino.rotation.y = -2.4; P.add(dino); if (dinoM) { dinoM.scale.setScalar(1.15); r.dHead = dinoM; dino.add(dinoM); } else { const gm = M(0x66bb6a, { r: .8 });
     put(dino, at(sph(1.1, gm, 16), 0, 1.4, 0)).scale.set(1.3, 1, 1); r.dHead = new THREE.Group(); r.dHead.position.set(0, 2.9, .9); dino.add(r.dHead); r.dHead.add(at(box(.9, .8, 1.2, gm), 0, 0, .3)); r.dHead.add(at(box(.85, .2, 1.0, M(0xffffff)), 0, -.3, .4)); for (const k of [-1, 1]) r.dHead.add(at(sph(.1, M(0x212121), 8), k * .3, .25, .7)); put(dino, at(box(.6, 1.4, .6, gm), 0, 2.2, .6)).rotation.x = .3;
-    for (let i = 0; i < 5; i++) dino.add(at(new THREE.Mesh(new THREE.ConeGeometry(.22, .5, 4), M(0xffb74d)), 0, 2.4 - i * .25, -.2 - i * .4)); { const tl = at(new THREE.Mesh(new THREE.ConeGeometry(.5, 2.2, 8), gm), 0, 1.0, -1.9); tl.rotation.x = -1.3; dino.add(tl); } for (const k of [-1, 1]) dino.add(at(box(.5, .8, .6, gm), k * .6, .4, .1));
+    for (let i = 0; i < 5; i++) dino.add(at(new THREE.Mesh(new THREE.ConeGeometry(.22, .5, 4), M(0xffb74d)), 0, 2.4 - i * .25, -.2 - i * .4)); { const tl = at(new THREE.Mesh(new THREE.ConeGeometry(.5, 2.2, 8), gm), 0, 1.0, -1.9); tl.rotation.x = -1.3; dino.add(tl); } for (const k of [-1, 1]) dino.add(at(box(.5, .8, .6, gm), k * .6, .4, .1)); }
     col(9.4, 5.6, 1.6); obj('dino', dino, [7.4, 4.6], '공룡 인형', 2.6);
     /* 큰 쪽지(발밑) */
     const memo = new THREE.Group(); memo.position.set(-3.4, 0, 7.2); memo.rotation.y = .3; P.add(memo); const pm = screen(c, 1.9, 1.3, 256, 176, (g, w, h) => { g.fillStyle = '#fffde7'; g.fillRect(0, 0, w, h); g.strokeStyle = '#bcaaa4'; g.lineWidth = 2; for (let y = 40; y < h; y += 26) { g.beginPath(); g.moveTo(10, y); g.lineTo(w - 10, y); g.stroke(); } TXT(g, '오르골 사용법', w / 2, 24, 22, '#c2185b'); TXT(g, '태엽을 감으면… 쏙!', w / 2, 70, 20, '#5d4037'); TXT(g, '🐾', w - 30, h - 24, 26); });
@@ -200,7 +200,7 @@ const room1 = {
     const r = a.refsOf(0); if (!r || !r.P) return; const S = a.S || {}; const live = !!(S.started && !S.won && S.room === 0);
     /* 팽이·비행기·목마·공룡 */
     r.top.rotation.y += dt * 9; r.top.rotation.z = Math.sin(tt * 2) * .06; const pa = tt * .35; r.plane.position.set(Math.cos(pa) * 3.2, 8.6 + Math.sin(tt) * .2, Math.sin(pa) * 3.2 + 1); r.plane.rotation.y = -pa; r.prop.rotation.x += dt * 30; r.planeStr.position.set(r.plane.position.x, 11, r.plane.position.z);
-    r.horse.rotation.z = Math.sin(tt * 1.4) * .12; r.dHead.rotation.x = Math.sin(tt * .8) * .12;
+    r.horse.rotation.z = Math.sin(tt * 1.4) * .12; if (r.dHead) r.dHead.rotation.x = Math.sin(tt * .8) * (r.dHead.isGroup && r.dHead.children.length > 4 ? .03 : .12);
     /* 깡통이 */
     const R = r.rob, wound = a.flag('wound');
     if (!wound) { const ph = tt * .22; const x = Math.sin(ph) * 2.8; const dir = Math.cos(ph) > 0 ? 1 : -1; R.g.position.set(x, 0, -5.8); R.g.rotation.y = dir * Math.PI / 2 * .8; const st = Math.sin(tt * 2.6); R.legs[0].rotation.x = st * .35; R.legs[1].rotation.x = -st * .35; R.arms[0].rotation.x = -st * .4; R.arms[1].rotation.x = st * .4; R.body.rotation.z = Math.sin(tt * 1.3) * .06; R.head.rotation.z = Math.sin(tt * .7) * .2; R.eyeM.emissiveIntensity = .1 + .3 * Math.max(0, Math.sin(tt * 3)); R.bulb.emissiveIntensity = .1;

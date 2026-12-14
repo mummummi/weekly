@@ -12,7 +12,7 @@
      반전 ② 나비는 아픈 게 아니라 겁이 나서 숨었던 것, 콩이는 장난이 아니라 나비를 찾아 달라고 열쇠를 물고 다녔어요
      뒷문(number 25 + 38 = 63) → 문이 열리면 마당으로 이모의 왕진 차가 들어와요
    교과: 수학(길이 m와 cm, 시각, 여러 가지 모양, 곱셈구구 4단, 두 자리 수 덧셈) · 통합(사계절, 동물 돌보기) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js';
+import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=22';
 const put = (p, o) => (p.add(o), o);
 
 /* ---------- 단서 그림 ---------- */

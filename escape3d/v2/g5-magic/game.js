@@ -13,14 +13,14 @@
      반전 ② 졸졸 따라다니던 까만 고양이 ‘까망이’가 바로 시험관 — 달빛 학교 교장 선생님!
      문 너머 발코니, 반짝이는 빛과 함께 교장 선생님으로 변신 → 빗자루를 타고 성 위를 한 바퀴, 등불과 불꽃놀이
    교과: 과학(용해와 용액, 다양한 생물, 열의 이동) · 수학(분수의 곱셈, 선대칭) */
-import { TXT, label, screen, plane, sm, sprite, glowTex, noiseTex, person, skySphere, starSkyTex, moonSprite, fader, fadeTo, flatten, hitBox, modalOn, camApply, fireworks, fwStep, rr, setSeed } from '../engine/kit2.js';
+import { flameAt, flameStep, TXT, label, screen, plane, sm, sprite, glowTex, noiseTex, person, skySphere, starSkyTex, moonSprite, fader, fadeTo, flatten, hitBox, modalOn, camApply, fireworks, fwStep, rr, setSeed } from '../engine/kit2.js?v=22';
 const put = (p, o) => (p.add(o), o);
 
 const SYM = [['m', 'ㅁ'], ['g', 'ㄱ'], ['s', 'ㅅ'], ['r', 'ㄹ'], ['o', 'ㅇ'], ['n', 'ㄴ'], ['p', 'ㅍ'], ['k', 'ㅋ']];
 const stoneWall = (c, rep, a = '#4a4066', b = '#2e2846') => c.ctex(512, 512, (g, w, h) => { g.fillStyle = b; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { g.fillStyle = a; g.fillRect(x * 128 + (y % 2) * 64 + 4, y * 64 + 4, 120, 56); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(x * 128 + (y % 2) * 64 + 4, y * 64 + 4, 120, 6); } }, rep);
 const floorTex = (c, rep) => c.ctex(256, 256, (g, w) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#3a3050' : '#4c4268'; g.fillRect(x * 64, y * 64, 64, 64); } g.strokeStyle = '#ffd54f33'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); }, rep);
-function floatCandles(c, P, n, cx, cz, w, d, y0, y1) { const { THREE, M, cyl, at } = c; const arr = []; const fT = glowTex(c, '255,190,90'); for (let i = 0; i < n; i++) { const g = new THREE.Group(); g.add(at(cyl(.05, .05, .3, M(0xfff8e1, { r: .8 }), 8), 0, 0, 0)); const f = sprite(c, fT, .28, 1); f.position.y = .22; g.add(f); const x = cx + (rr() - .5) * w, z = cz + (rr() - .5) * d, y = y0 + rr() * (y1 - y0); g.position.set(x, y, z); P.add(g); arr.push({ g, f, x, y, z, o: rr() * 9 }); } for (let i = 0; i < 3; i++) { const L = new THREE.PointLight(0xffb35c, 5, 12, 1.4); L.position.set(cx + (i - 1) * w * .3, y1, cz); P.add(L); } return arr; }
-function candleStep(arr, tt) { arr.forEach(o => { o.g.position.y = o.y + Math.sin(tt * .8 + o.o) * .15; o.f.scale.setScalar(.28 * (1 + Math.sin(tt * 12 + o.o) * .12)); }); }
+function floatCandles(c, P, n, cx, cz, w, d, y0, y1) { const { THREE, M, cyl, at } = c; const arr = []; const fT = glowTex(c, '255,190,90'); for (let i = 0; i < n; i++) { const g = new THREE.Group(); g.add(at(cyl(.05, .05, .3, M(0xfff8e1, { r: .8 }), 8), 0, 0, 0)); const f = sprite(c, fT, .18, .7); f.position.y = .24; g.add(f); const fl = flameAt(c, g, 0, .14, 0, .07); const x = cx + (rr() - .5) * w, z = cz + (rr() - .5) * d, y = y0 + rr() * (y1 - y0); g.position.set(x, y, z); P.add(g); arr.push({ g, f, fl, x, y, z, o: rr() * 9 }); } for (let i = 0; i < 3; i++) { const L = new THREE.PointLight(0xffb35c, 5, 12, 1.4); L.position.set(cx + (i - 1) * w * .3, y1, cz); P.add(L); } return arr; }
+function candleStep(arr, tt, cam) { arr.forEach(o => { o.g.position.y = o.y + Math.sin(tt * .8 + o.o) * .15; o.f.scale.setScalar(.18 * (1 + Math.sin(tt * 12 + o.o) * .12)); flameStep(o.fl, tt, cam); }); }
 function blackCat(c) { const { THREE, M, cyl, sph, at } = c; const g = new THREE.Group(); const fur = M(0x1c1a22, { r: .8 }); const body = at(sph(.2, fur, 12), 0, .25, 0); body.scale.set(1, .9, 1.5); g.add(body); const head = new THREE.Group(); head.position.set(0, .48, .25); g.add(head); head.add(at(sph(.14, fur, 12), 0, 0, 0)); for (const k of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(.06, .14, 6), fur); e.position.set(k * .08, .13, 0); e.rotation.z = -k * .25; head.add(e); const eye = sprite(c, glowTex(c, '200,255,120'), .07, 1); eye.position.set(k * .055, .02, .13); head.add(eye); } const tail = new THREE.Group(); tail.position.set(0, .3, -.28); g.add(tail); const tl = at(cyl(.03, .025, .5, fur, 6), 0, .25, 0); tail.add(tl); tail.rotation.x = -.4; for (const [x, z] of [[-.08, .15], [.08, .15], [-.08, -.15], [.08, -.15]]) g.add(at(cyl(.03, .03, .2, fur, 6), x, .1, z)); const bell = at(sph(.035, M(0xffd54f, { e: 0x5a4000, ei: .6 }), 8), 0, .36, .34); g.add(bell); return { g, head, tail }; }
 function catStep(C, tt) { C.tail.rotation.z = Math.sin(tt * 2) * .5; C.head.rotation.y = Math.sin(tt * .7) * .5; }
 function moonWindow(c, P, x, y, z, ry, s) { const { THREE, M } = c; const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; P.add(g); g.add(new THREE.Mesh(new THREE.CircleGeometry(s, 32), new THREE.MeshBasicMaterial({ color: 0x1a2a5a }))); const mn = moonSprite(c, s * 1.2); mn.position.set(s * .3, s * .25, .05); g.add(mn); const ring = new THREE.Mesh(new THREE.TorusGeometry(s, .12, 8, 32), M(0x8d6e63)); g.add(ring); for (let i = 0; i < 2; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(.08, s * 2, .08), M(0x8d6e63)); bar.rotation.z = i * Math.PI / 2; g.add(bar); } return g; }
@@ -32,7 +32,7 @@ const room1 = {
   id: 'potion', name: '물약 교실',
   bounds: { type: 'rect', hw: 7.6, hd: 5.6 },
   start: { x: 0, z: 4.4, yaw: 0 }, backStart: { x: 5.6, z: -4.2, yaw: Math.PI },
-  bg: 0x120e1c, exposure: 1.2, models: [], decoys: ['books', 'cat', 'board'],
+  bg: 0x120e1c, exposure: 1.2, models: ['flame'], decoys: ['books', 'cat', 'board'],
   sparkY: { rack: 2.4, cauldron: 1.6, desk: 1.4, door: 3.0, books: 2.6, cat: 1.6, board: 2.8 },
   intro: '🧪 <b>물약 교실</b><br>보름달이 뜬 밤, 달빛 마법 학교 입학시험! 둥실둥실 촛불 사이로 <b>까만 고양이</b>가 나를 빤히 쳐다봐요. 교실 문은 <b>투명 물약</b>을 부어야 녹아 열린대요.',
   hints: ['<b>물약 선반</b>에서 유리 막대를 얻고, 유리 막대를 골라 <b>가마솥</b>에 써요. <b>선생님 책상</b>의 분수 문제도 풀어요.', '용질은 녹는 물질, 용매는 녹이는 물질, 용액은 녹아서 골고루 섞인 물이에요. 분수의 곱셈은 분자끼리, 분모끼리 곱해요.', '소금 = 용질, 물 = 용매, 소금물 = 용액. 백반은 물의 온도를 높이면 더 녹아요. 3/4 × 2/3 = <b>1/2</b>. 투명 물약을 골라 문에 부어요.'],
@@ -48,7 +48,7 @@ const room1 = {
     r.cand = floatCandles(c, P, 22, 0, 0, 13, 9, 3.6, 5.2);
     /* 가마솥(가운데) */
     const cg = new THREE.Group(); cg.position.set(CX, 0, CZ); P.add(cg); const pot = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 16, 0, Math.PI * 2, Math.PI * .35, Math.PI * .65), M(0x222228, { r: .5, side: THREE.DoubleSide })); pot.position.y = 1.0; cg.add(pot); put(cg, at(new THREE.Mesh(new THREE.TorusGeometry(.92, .08, 8, 28), M(0x333340)), 0, 1.45, 0)).rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) { const lg = at(cyl(.06, .08, .6, M(0x222228), 6), Math.cos(i * 2.1) * .7, .3, Math.sin(i * 2.1) * .7); cg.add(lg); }
-    r.liquid = new THREE.Mesh(new THREE.CircleGeometry(.88, 28), M(0x8d6e63, { e: 0x2a1a10, ei: .5, r: .3 })); r.liquid.rotation.x = -Math.PI / 2; r.liquid.position.y = 1.35; cg.add(r.liquid); r.fireL = new THREE.PointLight(0xff8a30, 4, 6, 1.5); r.fireL.position.set(CX, .2, CZ); P.add(r.fireL); r.flames = []; const flT = glowTex(c, '255,140,40'); for (let i = 0; i < 8; i++) { const s = sprite(c, flT, .4, .9); P.add(s); r.flames.push({ s, a: i / 8 * Math.PI * 2 }); }
+    r.liquid = new THREE.Mesh(new THREE.CircleGeometry(.88, 28), M(0x8d6e63, { e: 0x2a1a10, ei: .5, r: .3 })); r.liquid.rotation.x = -Math.PI / 2; r.liquid.position.y = 1.35; cg.add(r.liquid); r.fireL = new THREE.PointLight(0xff8a30, 4, 6, 1.5); r.fireL.position.set(CX, .2, CZ); P.add(r.fireL); r.cfl = []; for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; r.cfl.push(flameAt(c, P, CX + Math.cos(an) * .45, 0, CZ + Math.sin(an) * .45, .26 + (i % 2) * .08)); } r.flames = []; const flT = glowTex(c, '255,140,40'); for (let i = 0; i < 8; i++) { const s = sprite(c, flT, .4, .9); P.add(s); r.flames.push({ s, a: i / 8 * Math.PI * 2 }); }
     r.bub = []; const bT = glowTex(c, '220,220,255'); for (let i = 0; i < 16; i++) { const s = sprite(c, bT, .15, 0, false); P.add(s); r.bub.push({ s, o: rr(), x: (rr() - .5) * 1.2, z: (rr() - .5) * 1.2 }); }
     col(CX, CZ, 1.3); obj('cauldron', cg, [CX, CZ + 2.0], '커다란 가마솥', 2.2);
     /* 물약 선반(서쪽) */
@@ -94,9 +94,9 @@ const room1 = {
     },
   },
   onFrame(dt, tt, a) {
-    const r = a.refsOf(0); if (!r || !r.P) return; candleStep(r.cand, tt); catStep(r.cat, tt);
+    const r = a.refsOf(0); if (!r || !r.P) return; candleStep(r.cand, tt, r.camR); catStep(r.cat, tt);
     const clear = a.flag('cauldron'); r.liquid.material.color.setHex(clear ? 0xb3e5fc : 0x8d6e63); r.liquid.material.emissive.setHex(clear ? 0x4fc3f7 : 0x2a1a10);
-    r.flames.forEach(o => { o.s.position.set(CX + Math.cos(o.a + tt * .5) * .5, .15 + Math.abs(Math.sin(tt * 9 + o.a * 3)) * .15, CZ + Math.sin(o.a + tt * .5) * .5); o.s.scale.setScalar(.4 * (1 + Math.sin(tt * 11 + o.a) * .2)); }); r.fireL.intensity = 4 + Math.sin(tt * 13) * 1;
+    r.flames.forEach(o => { o.s.position.set(CX + Math.cos(o.a + tt * .5) * .5, .15 + Math.abs(Math.sin(tt * 9 + o.a * 3)) * .15, CZ + Math.sin(o.a + tt * .5) * .5); o.s.scale.setScalar(.4 * (1 + Math.sin(tt * 11 + o.a) * .2)); }); r.fireL.intensity = 4 + Math.sin(tt * 13) * 1; r.cfl.forEach(f => flameStep(f, tt, r.camR));
     r.bub.forEach(o => { const q = (tt * .6 + o.o) % 1; o.s.position.set(CX + o.x * (1 - q * .3), 1.4 + q * 1.4, CZ + o.z * (1 - q * .3)); o.s.material.opacity = .6 * (1 - q); o.s.scale.setScalar(.12 + q * .3); });
     if (a.flag('desk')) r.drw.position.z = Math.min(.95, r.drw.position.z + dt);
     if (a.flag('door1')) { if (r.dT === undefined) r.dT = 0; r.dT += dt; r.lk.scale.y = Math.max(.01, 1 - r.dT); r.lockM.emissiveIntensity = 1.5; r.dl.rotation.y = -1.4 * sm(r.dT, .8, 2); r.dl.position.x = -sm(r.dT, .8, 2) * .4; }
@@ -108,7 +108,7 @@ const room2 = {
   id: 'green', far: 600, name: '마법 온실',
   bounds: { type: 'rect', hw: 9.6, hd: 6.6 },
   start: { x: -7.6, z: 5.0, yaw: -.7 }, backStart: { x: -7.6, z: 5.0, yaw: -.7 },
-  bg: 0x0c1428, exposure: 1.2, models: [], decoys: ['flower', 'fountain'],
+  bg: 0x0c1428, exposure: 1.2, models: ['flame'], decoys: ['flower', 'fountain'],
   sparkY: { shadow: 3.4, pots: 2.6, bed: 1.0, micro: 1.8, door: 3.0, back: 2.6, flower: 1.6, fountain: 1.4 },
   intro: '🌿 <b>마법 온실</b><br>달빛이 쏟아지는 유리 온실! 버섯이 빛나고 반딧불이가 날아요. 그런데 동쪽 유리벽에 <b>커다란 그림자</b>가 꿈틀꿈틀… 설마 <b>그림자 마녀</b>?',
   hints: ['<b>버섯 화단</b>에서 표본 슬라이드를 챙겨 <b>현미경</b>에 써요. 유리벽의 <b>그림자</b>도 용기 내어 살펴봐요.', '곰팡이·버섯은 균류, 짚신벌레·해캄은 원생생물, 대장균은 세균이에요. 대칭 문은 한 직선으로 접어 완전히 겹치는 글자를 모두 골라요.', '현미경: 균류·원생생물·세균. 대칭 문: <b>ㅁ · ㅅ · ㅇ · ㅍ</b>.'],
@@ -191,7 +191,7 @@ const room3 = {
   id: 'tower', far: 600, name: '달빛 종탑',
   bounds: { type: 'circle', r: 7.2 },
   start: { x: 0, z: 6.0, yaw: 0 },
-  bg: 0x0e0a18, exposure: 1.2, models: [], decoys: ['window', 'stairs', 'portraits'],
+  bg: 0x0e0a18, exposure: 1.2, models: ['flame'], decoys: ['window', 'stairs', 'portraits'],
   sparkY: { fire: 1.6, bell: 2.6, door: 3.0, window: 4.2, stairs: 2.0, portraits: 3.0, back: 2.6 },
   intro: '🔔 <b>달빛 종탑</b><br>높이가 아득한 둥근 탑! 꼭대기에 <b>커다란 종</b>이 매달려 있어요. 까망이가 종탑 문 앞에 앉아 꼬리를 살랑. 마지막 시험이에요!',
   hints: ['<b>벽난로</b>의 열 이동 시험을 풀면 줄이 나와요. 종을 울리기에 줄이 짧다면 온실에서 얻은 것과 <b>이어 봐요</b>.', '전도는 고체를 따라, 대류는 액체·기체가 직접 움직이며 열을 옮겨요. 짧은 줄과 덩굴을 소지품에서 차례로 눌러 합친 뒤 종에 써요.', '프라이팬 손잡이 = 전도, 데워진 공기·냄비 물 = 대류. 종탑 문: 🟠 9 · 🟣 6 · ⚪ 1 → <b>961</b>.'],
@@ -211,7 +211,7 @@ const room3 = {
     r.bRope = at(cyl(.04, .04, 3.6, M(0xc8a46a), 6), 0, -4.4, 0); r.bRope.visible = false; r.bell.add(r.bRope); r.shortRope = at(cyl(.04, .04, 1.2, M(0xc8a46a), 6), 0, -3.2, 0); r.bell.add(r.shortRope); r.shortRope.visible = false;
     const blH = new THREE.Group(); P.add(blH); put(blH, hitBox(c, 2, 9, 2)).position.y = 5; obj('bell', blH, [1.6, 1.6], '커다란 종', 2.6); col(0, 0, .5);
     /* 벽난로(서쪽) */
-    const fp = new THREE.Group(); fp.position.set(-TR + .6, 0, 0); fp.rotation.y = Math.PI / 2; P.add(fp); fp.add(at(box(3.0, 2.6, 1.0, M(0x6d6070, { r: .9 })), 0, 1.3, 0)); fp.add(at(box(1.8, 1.4, 1.02, M(0x1a1010)), 0, .8, .01)); fp.add(at(box(3.4, .25, 1.2, M(0x4e342e)), 0, 2.7, .1)); fp.add(at(box(1.2, 5, .8, M(0x6d6070, { r: .9 })), 0, 5.4, -.1)); r.ff = []; const ffT = glowTex(c, '255,130,40'); for (let i = 0; i < 9; i++) { const s = sprite(c, ffT, .5, .9); P.add(s); r.ff.push({ s, o: rr(), x: (rr() - .5) * 1.2 }); } r.fireL = new THREE.PointLight(0xff8030, 8, 9, 1.4); r.fireL.position.set(-TR + 1.6, 1.0, 0); P.add(r.fireL); r.ropeHang = at(cyl(.04, .04, 1.0, M(0xc8a46a), 6), 1.2, 2.3, .6); fp.add(r.ropeHang); r.ropeHang.visible = false;
+    const fp = new THREE.Group(); fp.position.set(-TR + .6, 0, 0); fp.rotation.y = Math.PI / 2; P.add(fp); fp.add(at(box(3.0, 2.6, 1.0, M(0x6d6070, { r: .9 })), 0, 1.3, 0)); fp.add(at(box(1.8, 1.4, 1.02, M(0x1a1010)), 0, .8, .01)); fp.add(at(box(3.4, .25, 1.2, M(0x4e342e)), 0, 2.7, .1)); fp.add(at(box(1.2, 5, .8, M(0x6d6070, { r: .9 })), 0, 5.4, -.1)); r.ff = []; const ffT = glowTex(c, '255,130,40'); for (let i = 0; i < 9; i++) { const s = sprite(c, ffT, .5, .9); P.add(s); r.ff.push({ s, o: rr(), x: (rr() - .5) * 1.2 }); } r.fireL = new THREE.PointLight(0xff8030, 8, 9, 1.4); r.fireL.position.set(-TR + 1.6, 1.0, 0); P.add(r.fireL); r.ffl = [[-TR + .9, -.45, .45], [-TR + .9, 0, .6], [-TR + .9, .45, .42]].map(([x, z, sc]) => flameAt(c, P, x, .15, z, sc)); r.ropeHang = at(cyl(.04, .04, 1.0, M(0xc8a46a), 6), 1.2, 2.3, .6); fp.add(r.ropeHang); r.ropeHang.visible = false;
     col(-TR + .9, 0, 1.6); obj('fire', fp, [-TR + 2.8, 0], '벽난로', 2.2);
     /* 초상화들 */
     const pr = new THREE.Group(); P.add(pr); [[.7, '#7b1fa2'], [1.1, '#1565c0'], [1.5, '#2e7d32']].forEach(([a2, col2], i) => { const pp = screen(c, 1.1, 1.4, 120, 160, (g, w, h) => { g.fillStyle = '#d4a73a'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1428'; g.fillRect(8, 8, w - 16, h - 16); g.fillStyle = col2; g.beginPath(); g.moveTo(60, 20); g.lineTo(30, 70); g.lineTo(90, 70); g.fill(); g.fillStyle = '#f2c79a'; g.beginPath(); g.arc(60, 88, 20, 0, 7); g.fill(); if (i === 1) { g.fillStyle = '#111'; g.beginPath(); g.arc(60, 140, 14, 0, 7); g.fill(); } }); const ang = -Math.PI / 2 + a2; pp.position.set(Math.cos(ang) * (TR - .05), 3.2, Math.sin(ang) * (TR - .05)); pp.lookAt(0, 3.2, 0); pr.add(pp); }); const prH = new THREE.Group(); prH.position.set(Math.cos(-Math.PI / 2 + 1.1) * (TR - .4), 0, Math.sin(-Math.PI / 2 + 1.1) * (TR - .4)); P.add(prH); put(prH, hitBox(c, 1.5, 2, 1.5)).position.y = 3.2; obj('portraits', prH, [Math.cos(-Math.PI / 2 + 1.1) * (TR - 2.2), Math.sin(-Math.PI / 2 + 1.1) * (TR - 2.2)], '역대 교장 초상화', 2.2);
@@ -257,7 +257,7 @@ const room3 = {
   },
   onFrame(dt, tt, a) {
     const r = a.refsOf(2); if (!r || !r.P) return; const S = a.S || {}; const live = !!(S.started && !S.won && S.room === 2);
-    candleStep(r.cand, tt); r.ff.forEach(o => { const q = (tt * 1.2 + o.o) % 1; o.s.position.set(-TR + .9, .4 + q * 1.0, o.x); o.s.material.opacity = .9 * (1 - q); o.s.scale.setScalar(.6 * (1 - q * .5)); }); r.fireL.intensity = 8 + Math.sin(tt * 13) * 1.5;
+    candleStep(r.cand, tt, r.camR); r.ff.forEach(o => { const q = (tt * 1.2 + o.o) % 1; o.s.position.set(-TR + .9, .4 + q * 1.0, o.x); o.s.material.opacity = .9 * (1 - q); o.s.scale.setScalar(.6 * (1 - q * .5)); }); r.fireL.intensity = 8 + Math.sin(tt * 13) * 1.5; r.ffl.forEach(f => flameStep(f, tt, r.camR));
     r.ropeHang.visible = false; r.bRope.visible = a.flag('bell'); if (a.flag('bell')) { if (r.bT === undefined) r.bT = 9; r.bT += dt; r.bell.rotation.z = Math.sin(r.bT * 4) * .3 * Math.max(.15, 1 - r.bT / 6); if (live && r.bT < 4 && Math.floor(r.bT * 1.3) !== r.bk) { r.bk = Math.floor(r.bT * 1.3); a.beep(196, .9, 'triangle', .07); } } else r.bell.rotation.z = Math.sin(tt * .5) * .02;
     catStep(r.cat, tt);
     r.lan.forEach(o => { const q = (tt * .03 + o.o) % 1; o.s.position.set(o.x, -10 + q * 40, o.z); o.s.material.opacity = a.flag('exit') ? .9 * Math.min(1, (1 - q) * 3) * sm(r.eT || 0, 5, 7) : 0; });

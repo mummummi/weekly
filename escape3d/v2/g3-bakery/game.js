@@ -12,7 +12,7 @@
      나비 진열장(order 알 → 애벌레 → 번데기 → 어른벌레) → 계산대 쪽지 → 계산대(🍬 🍫 🍭 → 714) → 가게 열쇠
      반전 ② 할머니와 진저가 몰래 준비한 건… 오늘이 내 생일! 가게 문을 열면 눈 오는 광장에서 깜짝 생일 파티
    교과: 과학(자석에 붙는 물체, 동물의 한살이) · 수학(곱셈, 시각과 시간, 들이와 무게, 그림그래프, 분수) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, confetti, confBurst, confStep, camApply, bulbString, fireworks, fwStep, starSkyTex, rr, setSeed } from '../engine/kit2.js';
+import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, confetti, confBurst, confStep, camApply, bulbString, fireworks, fwStep, starSkyTex, rr, setSeed } from '../engine/kit2.js?v=22';
 const put = (p, o) => (p.add(o), o);
 
 /* ---------- 공통 무늬·모형 ---------- */

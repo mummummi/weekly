@@ -13,7 +13,7 @@
      반전 ② 박사님은 사라진 게 아니라 관측탑 꼭대기에서 ‘꼬마 기상 연구원’ 시험을 지켜보고 계셨어요
      풍선이 구름층을 뚫고 햇빛 위로 → 먹구름이 걷히고 도시 위로 무지개, 박사님이 임명장을 들고 내려오세요
    교과: 과학(습도, 이슬·안개·구름, 응결, 바람과 기압, 강수량) · 수학(직육면체의 부피, 소수의 곱셈, 속력) */
-import { TXT, label, screen, plane, sm, sprite, glowTex, noiseTex, person, skySphere, railing, fader, fadeTo, flatten, hitBox, modalOn, camApply, confetti, confBurst, confStep, rr, setSeed } from '../engine/kit2.js';
+import { TXT, label, screen, plane, sm, sprite, glowTex, noiseTex, person, skySphere, railing, fader, fadeTo, flatten, hitBox, modalOn, camApply, confetti, confBurst, confStep, rr, setSeed } from '../engine/kit2.js?v=22';
 const put = (p, o) => (p.add(o), o);
 
 const humTable = `<table class="rec" style="background:#fff;color:#123;border-radius:8px"><thead><tr><th style="color:#123">건구 온도</th><th style="color:#123">차 1℃</th><th style="color:#123">차 2℃</th><th style="color:#123">차 3℃</th><th style="color:#123">차 4℃</th></tr></thead><tbody><tr><td>18℃</td><td>90</td><td>80</td><td>71</td><td>62</td></tr><tr><td>20℃</td><td>91</td><td>83</td><td>74</td><td>66</td></tr><tr><td>22℃</td><td>92</td><td>83</td><td>76</td><td>68</td></tr></tbody></table><p class="small">습도표 (단위: %)</p>`;
