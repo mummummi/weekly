@@ -34,6 +34,8 @@ function earsDraw() { }
 /* ---------- 동물·사람 ---------- */
 function dog(c, col = 0xe0b07a, ear = 0x8d6e63, s = 1) {
   const { THREE, M, box, sph, cyl, at } = c; const g = new THREE.Group(); const inner = new THREE.Group(); inner.scale.setScalar(s); g.add(inner); const fm = M(col, { r: .9 }), em = M(ear, { r: .9 });
+  const dm = c.MD ? c.MD('dog') : null;
+  if (dm) { dm.traverse(o => { if (o.isMesh && o.material) { const n = o.material.name || ''; if (/dogFur/.test(n)) o.material.color.setHex(col); if (/dogEar/.test(n)) o.material.color.setHex(ear); } }); inner.add(dm); const B = n => c.byName(dm, n) || new THREE.Group(); const head = B('dog_head'); const key = new THREE.Group(); key.position.set(0, -.12, .3); head.add(key); const km = M(0xffc107, { r: .3, m: .7 }); key.add(at(box(.36, .04, .06, km), 0, 0, 0)); put(key, at(cyl(.08, .08, .04, km, 14), -.22, 0, 0)).rotation.x = Math.PI / 2; const tongue = put(head, at(box(.06, .02, .1, M(0xf06292)), 0, -.14, .22)); tongue.visible = false; return { g, legs: [0, 1, 2, 3].map(i => B('dog_leg' + i)), head, tail: B('dog_tail'), key, tongue }; }
   const body = put(inner, at(sph(.32, fm, 16), 0, .45, 0)); body.scale.set(.85, .8, 1.35);
   const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, z]) => { const p = new THREE.Group(); p.position.set(x * .14, .38, z * .26); inner.add(p); p.add(at(cyl(.06, .055, .36, fm, 8), 0, -.18, 0)); p.add(at(sph(.07, M(0xfafafa, { r: .9 }), 8), 0, -.36, .02)); return p; });
   const head = new THREE.Group(); head.position.set(0, .78, .38); inner.add(head); head.add(sph(.22, fm, 16)); const mz = put(head, at(sph(.12, M(0xfff3e0, { r: .9 }), 12), 0, -.06, .16)); mz.scale.set(1, .8, 1.1); head.add(at(sph(.045, M(0x212121, { r: .3 }), 8), 0, -.02, .29));
@@ -60,7 +62,7 @@ const room1 = {
   id: 'lobby', name: '대기실과 앞마당',
   bounds: { type: 'rect', hw: 12.6, hd: 7.6 },
   start: { x: -4.6, z: 5.6, yaw: -.4 }, backStart: { x: -10.0, z: -5.6, yaw: 2.6 },
-  bg: 0xbfe7ff, exposure: 1.1, models: [], decoys: ['fish', 'bench', 'house', 'hoops'],
+  bg: 0xbfe7ff, exposure: 1.1, models: ['dog'], decoys: ['fish', 'bench', 'house', 'hoops'],
   sparkY: { season: 3.2, ruler: 3.0, desk: 2.4, puppy: 1.6, door: 3.0, radio: 1.8 },
   intro: '🐶 <b>대기실과 앞마당</b><br>“멍멍!” 강아지 <b>콩이</b>가 무언가를 입에 물고 마당을 신나게 뛰어다녀요. 반짝이는 저건… <b>진료실 열쇠</b>?!',
   hints: [
@@ -188,7 +190,7 @@ const room2 = {
   id: 'clinic', name: '진료실과 입원실',
   bounds: { type: 'rect', hw: 9.6, hd: 6.6 },
   start: { x: -6.4, z: 5.2, yaw: -.6 },
-  bg: 0xe8f5e9, exposure: 1.1, models: [], decoys: ['scale', 'xray', 'cages', 'window'],
+  bg: 0xe8f5e9, exposure: 1.1, models: ['dog'], decoys: ['scale', 'xray', 'cages', 'window'],
   sparkY: { cabinet: 3.4, kitten: 4.6, exit: 3.0, back: 3.0, sound: 2.0 },
   intro: '🩺 <b>진료실과 입원실</b><br>진료실이 조용해요… 그때 <b>“끼이… 끼이…”</b> 어디선가 유령 같은 울음소리! 콩이가 무언가를 올려다보며 컹컹 짖어요.',
   hints: [
