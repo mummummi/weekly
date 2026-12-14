@@ -12,7 +12,7 @@
      나비 진열장(order 알 → 애벌레 → 번데기 → 어른벌레) → 계산대 쪽지 → 계산대(🍬 🍫 🍭 → 714) → 가게 열쇠
      반전 ② 할머니와 진저가 몰래 준비한 건… 오늘이 내 생일! 가게 문을 열면 눈 오는 광장에서 깜짝 생일 파티
    교과: 과학(자석에 붙는 물체, 동물의 한살이) · 수학(곱셈, 시각과 시간, 들이와 무게, 그림그래프, 분수) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, confetti, confBurst, confStep, camApply, bulbString, fireworks, fwStep, starSkyTex, rr, setSeed } from '../engine/kit2.js?v=22';
+import { flameAt, flameStep, TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, confetti, confBurst, confStep, camApply, bulbString, fireworks, fwStep, starSkyTex, rr, setSeed } from '../engine/kit2.js?v=22';
 const put = (p, o) => (p.add(o), o);
 
 /* ---------- 공통 무늬·모형 ---------- */
@@ -41,7 +41,7 @@ const room1 = {
   id: 'kitchen', name: '반죽 주방',
   bounds: { type: 'rect', hw: 8.6, hd: 5.6 },
   start: { x: 3.0, z: 4.4, yaw: .3 }, backStart: { x: -7.4, z: 2.8, yaw: -1.6 },
-  bg: 0x2a1622, exposure: 1.15, models: [], decoys: ['sink', 'spice', 'window', 'mixer'],
+  bg: 0x2a1622, exposure: 1.15, models: ['flame'], decoys: ['sink', 'spice', 'window', 'mixer'],
   sparkY: { memo: 2.4, counter: 2.0, fridge: 3.0, oven: 3.4, door: 3.0 },
   intro: '🧁 <b>반죽 주방</b><br>할머니는 어디 가셨을까요? 벽돌 화덕에서는 불씨가 깜빡이고, 저 아래 <b>창고</b>에서 <b>바스락바스락…</b> 무언가 과자를 먹는 소리가 나요!',
   hints: [
@@ -67,7 +67,7 @@ const room1 = {
     const ov = new THREE.Group(); ov.position.set(0, 0, -5.0); P.add(ov); const bM = M(0xffffff, { r: .85, map: brickTex(c, [2, 2]) });
     ov.add(at(box(4.8, 3.4, 1.6, bM), 0, 1.7, 0)); const dome = put(ov, at(sph(2.2, bM, 24, ), 0, 3.3, -.1)); dome.scale.set(1.1, .55, .55); ov.add(at(box(1.2, 2.2, 1.2, bM), 1.2, 4.6, -.3));
     const mouth = new THREE.Mesh(new THREE.CircleGeometry(1.0, 24, 0, Math.PI), M(0x1a0a05, { r: 1 })); mouth.position.set(0, 1.5, .81); ov.add(mouth); ov.add(at(box(2.0, 1.5, .02, M(0x1a0a05)), 0, .75, .81));
-    r.fireM = M(0xff7a1a, { e: 0xff5a00, ei: 1.2, t: true, op: .9 }); r.flames = []; for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.18, .6, 8), r.fireM); f.position.set(-.6 + i * .3, .55, .4); ov.add(f); r.flames.push(f); }
+    r.fireM = M(0xff7a1a, { e: 0xff5a00, ei: 1.2, t: true, op: .9 }); r.flames = []; for (let i = 0; i < 5; i++) { if (c.MD && c.MD('flame')) { r.flames.push(flameAt(c, ov, -.6 + i * .3, .28, .4, .17 + (i % 2) * .04)); } else { const f = new THREE.Mesh(new THREE.ConeGeometry(.18, .6, 8), r.fireM); f.position.set(-.6 + i * .3, .55, .4); ov.add(f); r.flames.push(f); } }
     r.ovL = new THREE.PointLight(0xff8a3d, 8, 9, 1.4); r.ovL.position.set(0, 1.2, -3.8); P.add(r.ovL);
     r.ovDoor = new THREE.Group(); r.ovDoor.position.set(0, .05, .84); ov.add(r.ovDoor); r.ovDoor.add(at(box(2.1, 1.6, .08, M(0x37474f, { r: .4, m: .6 })), 0, .8, 0)); r.ovGlassM = M(0x331a10, { e: 0xff7a1a, ei: .2 }); r.ovDoor.add(at(box(1.0, .5, .09, r.ovGlassM), 0, .95, 0));
     const clk = screen(c, .7, .7, 160, 160, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(80, 80, 74, 0, 7); g.fill(); g.strokeStyle = '#ff8fb1'; g.lineWidth = 10; g.stroke(); for (let i = 1; i <= 12; i++) { const an = i * Math.PI / 6; TXT(g, String(i), 80 + Math.sin(an) * 54, 84 - Math.cos(an) * 54, 20, '#333'); } g.lineCap = 'round'; g.strokeStyle = '#333'; g.lineWidth = 8; const ah = (2 + 40 / 60) * Math.PI / 6; g.beginPath(); g.moveTo(80, 80); g.lineTo(80 + Math.sin(ah) * 32, 80 - Math.cos(ah) * 32); g.stroke(); g.strokeStyle = '#e53935'; g.lineWidth = 5; const am = 40 * Math.PI / 30; g.beginPath(); g.moveTo(80, 80); g.lineTo(80 + Math.sin(am) * 52, 80 - Math.cos(am) * 52); g.stroke(); }, { transparent: true });
@@ -132,7 +132,7 @@ const room1 = {
   onFrame(dt, tt, a) {
     const r = a.refsOf(0); if (!r || !r.P) return; const S = a.S || {}; const live = !!(S.started && !S.won && S.room === 0);
     r.flour.visible = !a.flag('flour'); r.whisk.rotation.y += dt * 8; r.drip.position.y = 1.4 - ((tt * .8) % 1) * .4;
-    const bake = a.flag('dough') && !a.flag('oven'); r.fireM.emissiveIntensity = (bake ? 2.2 : 1.1) + Math.sin(tt * 9) * .3; r.flames.forEach((f, i) => { f.scale.y = (bake ? 1.5 : 1) * (.8 + .3 * Math.sin(tt * 11 + i * 2)); }); r.ovL.intensity = (bake ? 13 : 7) + Math.sin(tt * 13) * 1.5; r.ovGlassM.emissiveIntensity = bake ? 1.6 + Math.sin(tt * 5) * .4 : .3;
+    const bake = a.flag('dough') && !a.flag('oven'); r.fireM.emissiveIntensity = (bake ? 2.2 : 1.1) + Math.sin(tt * 9) * .3; r.flames.forEach((f, i) => { if (f.g) flameStep(f, tt, r.camR, bake ? 1.35 : 1); else f.scale.y = (bake ? 1.5 : 1) * (.8 + .3 * Math.sin(tt * 11 + i * 2)); }); r.ovL.intensity = (bake ? 13 : 7) + Math.sin(tt * 13) * 1.5; r.ovGlassM.emissiveIntensity = bake ? 1.6 + Math.sin(tt * 5) * .4 : .3;
     r.steam.forEach((s, i) => { const k = (tt * .35 + i / 8) % 1; s.position.set(1.2 + Math.sin(i * 3 + tt) * .2, 5.0 + k * 2.4, -5.3); s.material.opacity = (bake || a.flag('oven') ? .5 : .15) * (1 - k); s.scale.setScalar(.6 + k * 1.4); });
     /* 쿠키가 살아나 도망쳐요 */
     if (a.flag('oven')) { if (r.oT === undefined) r.oT = 99; r.oT += dt; const t = r.oT; r.ovDoor.rotation.x = 1.4 * sm(t, .2, 1.0); const G = r.gin; if (t < 9) { G.g.visible = true; const p0 = [0, 1.1, -4.0], p1 = [0, 0, -2.4], p2 = [-7.6, 0, 2.8]; let x, y, z;
