@@ -115,7 +115,7 @@ const room1 = {
 const room2 = {
   id: 'hold', name: '화물 창고',
   bounds: { type: 'rect', hw: 8.6, hd: 5.6 },
-  start: { x: -6.2, z: 4.2, yaw: .4 }, backStart: { x: -6.2, z: 4.2, yaw: .4 },
+  start: { x: -6.2, z: 4.2, yaw: -.7 }, backStart: { x: -6.2, z: 4.2, yaw: -.7 },
   bg: 0x120c06, exposure: 1.2, models: [], decoys: ['sacks', 'leak'],
   sparkY: { crates: 2.4, balance: 1.8, barrels: 1.6, hammock: 1.8, door: 2.8, back: 2.6, sacks: 1.0, leak: 2.0 },
   intro: '📦 <b>화물 창고</b><br>짐 상자와 물통이 가득해요. 해먹이 삐걱삐걱… 또 들려요. <b>“닻을 올려라! 꽥!”</b> 이번엔 아주 가까이서요!',
