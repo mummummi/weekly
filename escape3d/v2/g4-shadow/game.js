@@ -158,7 +158,7 @@ const room2 = {
     screen(a, sel) {
       if (a.flag('show')) { a.look('🎭 그림자 화살표', '<div class="paper" style="text-align:center;font-size:30px;background:#fff3e0">⬅ ⬆ ➡ ⬆</div>', 'arrows'); return; }
       if (!a.flag('light')) { if (sel) { a.wrongItem(); return; } a.toast('막이 깜깜해요. 조명이 있어야 그림자극을 할 수 있어요.', 2000); return; }
-      if (!a.flag('cat')) { a.toast('으악! 막에 거대한 괴물 그림자가 있어서 공연을 할 수 없어요. 그림자가 어디서 생기는지 <b>조명 쪽</b>을 살펴봐요!', 3000); return; }
+      if (!a.flag('cat')) { a.toast('으악! 막에 거대한 괴물 그림자가! 그림자가 생기는 <b>조명 쪽</b>을 뒤돌아보니…', 2200); setTimeout(() => room2.objects.spot(a, null), 900); return; }
       if (sel !== 'puppet') { if (sel) { a.wrongItem(); return; } a.toast('환한 그림자 막이에요. <b>그림자 인형</b>을 대 보면 어떨까요?', 2400); return; }
       a.lock({ type: 'quiz', title: '🎭 그림자 인형극 리허설', intro: '<p>인형을 막과 조명 사이에 대자 막에 그림자가 생겼어요! 객석에서 누군가 소리쳐요. “그림자를 더 크게!”</p>', qs: [['그림자를 <b>더 크게</b> 만들려면?', ['인형을 조명에 더 가깝게 한다', '인형을 막에 더 가깝게 한다', '조명을 끈다'], 0], ['그림자의 모양은 무엇과 닮았을까요?', ['조명의 모양', '물체(인형)의 모양', '막의 색깔'], 1]],
         ok: '리허설 대성공! 그림자들이 화살표를 만들고, 표 조각이 떨어졌어요!', onSolve: () => { a.setFlag('show'); a.done('screen'); a.take('puppet'); const r = a.refsOf(1); if (r) r.sT = 0; a.give('ticketB', '표 조각 뒷면에 숫자 <b>3</b>이 있어요.'); setTimeout(() => a.look('🎭 그림자 화살표', '<div class="paper" style="text-align:center;font-size:30px;background:#fff3e0">⬅ ⬆ ➡ ⬆</div>', 'arrows'), 2600); } });
