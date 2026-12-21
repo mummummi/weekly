@@ -576,5 +576,16 @@
     ],
     "url": "https://mummummi.github.io/weekly/play/?g=arcade",
     "teacherUrl": ""
+  },
+  {
+    "id": "paintlab",
+    "emoji": "🎨",
+    "name": "물감 연구소",
+    "desc": "추천 1~6학년 · 물감을 꾹 짜서 손님이 주문한 색 만들기! 혼색·명도·채도·비율 (4단계·학년별 안내)",
+    "cats": [
+      "game"
+    ],
+    "url": "https://mummummi.github.io/weekly/paint/",
+    "teacherUrl": ""
   }
 ]
