@@ -380,6 +380,6 @@ export async function runGame(cfg) {
     renderer.render(scene, camera); requestAnimationFrame(frame);
   }
   enter(0, false); cur.group.visible = true; requestAnimationFrame(frame);
-  if (location.search.includes('debug')) window.__dbg = { get S() { return S; }, api, run, select: id => { sel = id; drawInv(); }, rooms: RS, get cur() { return cur.i; } };
+  if (location.search.includes('debug')) window.__dbg = { get S() { return S; }, get foot() { return footY; }, get swim() { return swimming; }, camera, jump: () => doJump(), get cur() { return cur; }, api, run, select: id => { sel = id; drawInv(); }, rooms: RS, get cur() { return cur.i; } };
   return api;
 }
