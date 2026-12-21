@@ -576,5 +576,16 @@
     ],
     "url": "https://mummummi.github.io/weekly/play/?g=arcade",
     "teacherUrl": ""
+  },
+  {
+    "id": "classmaker",
+    "emoji": "🧩",
+    "name": "포스트잇 반편성판",
+    "desc": "엑셀 명단을 올리고 포스트잇을 끌어 반편성 · 남녀 수 자동 세기 · 자동 배정 · 떨어뜨리기 조건과 학생 메모",
+    "cats": [
+      "work"
+    ],
+    "url": "https://mummummi.github.io/weekly/classes/",
+    "teacherUrl": ""
   }
 ]
