@@ -506,6 +506,7 @@ function booth(c) {
 const room2 = {
   id: 'wave', name: '파도풀 돔',
   bounds: { type: 'circle', r: 16 },
+  water: { surface: -.14, inside: (x, z) => z < DOME.edge - .05 && Math.hypot(x, z) < DOME.pool - .35, floor: (x, z) => poolY(z) },
   start: { x: -7.6, z: 2.5, yaw: -Math.PI / 2 },
   backStart: { x: -7.6, z: 2.5, yaw: -Math.PI / 2 },
   bg: 0x07101f, exposure: 1.15, models: [], decoys: ['bucket', 'snack', 'wavebtn'],
@@ -589,7 +590,7 @@ const room2 = {
     for (const [x, cc] of [[-3.2, 0xff7043], [3.2, 0x26c6da], [6.4, 0xffca28]]) { const u = umbrella(c, cc); u.position.set(x, 0, 4.1); u.rotation.y = rr(); P.add(u); col(x, 4.1, .12); }
     for (const [x, z] of [[-13.6, 7.8], [13.4, 7.4], [-3.4, 14.6], [6.6, 13.6]]) { P.add(at(cyl(.05, .07, 3.2, M(0x37474f), 6), x, 1.6, z)); P.add(at(sph(.16, M(0xfff3e0, { e: 0xffcc80, ei: 1.5 }), 10), x, 3.25, z)); const s = sprite(c, glowTex(c, '255,210,140'), 2.0, .65); s.position.set(x, 3.25, z); P.add(s); col(x, z, .15); }
     /* 부딪힘 */
-    for (let x = -15.4; x <= 15.41; x += .45) col(x, -1.85, .25);
+    /* 파도풀 가장자리 벽을 없애고 물속으로 들어갈 수 있게 했어요 (room.water) */
     for (const x of [-14.6, -13.5, -12.4, -11.3, -10.4]) col(x, 2.5, 1.1);
     col(-11.6, 5.4, 1.0); col(-6.8, 9.6, .9); col(SPL.x, SPL.z, SPL.r + .25); col(4.6, 8.8, .3); col(-1.0, 13.6, .9); col(1.0, 13.6, .9); col(4.2, -.9, .7); col(11.0, -.7, .25); col(-6.8, -.8, .35); col(PAD.x, PAD.z, .75);
     /* 조사할 것 */
