@@ -288,7 +288,7 @@ const room3 = {
     H.rot.rotation.y += dt * 30; H.tr.rotation.x += dt * 40;
     if (live && Math.floor(t * 6) !== r.bp && t < 13) { r.bp = Math.floor(t * 6); a.beep(55, .08, 'square', .02); }
     /* 헬리콥터 도착 → 착륙 */
-    H.g.visible = true; const ar = sm(t, .5, 7); H.g.position.set(HPX + (1 - ar) * 60, Math.max(0, (1 - sm(t, 5, 7.5)) * 6 + (1 - ar) * 24), HPZ - (1 - ar) * 60); H.g.rotation.y = Math.PI * .75 * (1 - ar) + Math.PI / 2 * ar; H.g.rotation.z = (1 - ar) * .15;
+    H.g.visible = true; const ar = sm(t, .5, 7); H.g.position.set(HPX + (1 - ar) * 60, Math.max(0, (1 - sm(t, 5, 7.5)) * 6 + (1 - ar) * 24), HPZ - (1 - ar) * 60); const tw = sm(t, 5, 7.2); H.g.rotation.y = -Math.PI / 4 * (1 - tw) + Math.PI / 2 * tw; /* 앞(조종석)이 날아오는 방향을 보게 → 착륙 직전에 돌아서 내려앉아요 */ H.g.rotation.z = (1 - ar) * .15;
     if (t > 2 && !r.m1) { r.m1 = 1; a.toast('두두두두— 저 멀리 빨간 구조 헬리콥터가 날아와요!', 2600); }
     if (t > 8.0 && !r.m2 && !modalOn()) { r.m2 = 1; a.look('🚁 반전! 조종사의 정체', '<div class="paper" style="line-height:1.8">헬리콥터 문이 열리고 조종사가 헬멧을 벗어요. 바로 <b>마루 대장님</b>!<br><i>“자료 모으러 나갔다가 화산 소식에 헬기를 몰고 돌아오던 참이었지! 그런데 걱정 마렴. 관측해 보니 오늘 화산은 큰 폭발이 아니라 <b>수증기 분출</b>이란다. 동굴의 울음소리도 같은 수증기 때문이고.<br>지층, 혼합물, 각도, 화석, 거울, 지진 대처, 화산까지 척척 풀어낸 꼬마 탐험대원! 자, 타거라. 섬 구경 한 바퀴 하고 집에 가자!”</i></div>', 'pilot'); }
     if (r.m2 && !modalOn() && r.mc === undefined) r.mc = t; const tc = r.mc !== undefined ? t - r.mc : 0;
