@@ -5,7 +5,7 @@
 <title>포스트잇 반편성판 · 주간 멈뭄미</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E">
 <meta name="description" content="엑셀 명단을 올리면 남자는 파랑, 여자는 빨강 포스트잇이 생기는 반편성 도구. 끌어서 옮기면 남녀 수가 바로 세어지고, 자동 배정과 떨어뜨리기 조건, 학생 메모를 쓸 수 있습니다. 명단은 브라우저 안에서만 처리합니다.">
-<meta name="claude:search" content="다음 학년 학급 편성(반편성)을 하는 도구. 엑셀 명단을 올리거나 이름을 붙여넣으면 남자는 파랑, 여자는 빨강 포스트잇이 생기고, 새 반 칸으로 끌어 옮기면 남녀 수가 바로 세어진다. 학생마다 특징을 메모하고 떨어뜨릴 학생을 정해 둘 수 있다. 자동 배정, 반 번호 제비뽑기, 엑셀 내보내기가 있다. 흰 바탕에 옅은 격자선, 파랑·빨강 이름표만 색이 있는 깔끔한 화면. 분반, 학급 배정, class placement board.">
+<meta name="claude:search" content="다음 학년 학급 편성(반편성)을 하는 도구. 엑셀 명단을 올리거나 이름을 붙여넣으면 남자는 파랑, 여자는 빨강 포스트잇이 생기고, 내년 반 칸으로 끌어 옮기면 남녀 수가 바로 세어진다. 학생마다 특징을 메모하고 떨어뜨릴 학생을 정해 둘 수 있다. 자동 배정, 반 번호 제비뽑기, 엑셀 내보내기가 있다. 흰 바탕에 옅은 격자선, 파랑·빨강 이름표만 색이 있는 깔끔한 화면. 분반, 학급 배정, class placement board.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
 <style>
@@ -65,8 +65,8 @@ header .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     <button id="bXls">엑셀로 받기</button>
   </div>
   <div class="r">
-    <div class="seg" role="tablist"><button role="tab" id="tBoard" aria-selected="true">편성판</button><button role="tab" id="tList" aria-selected="false">새 반 명단</button><button role="tab" id="tMemo" aria-selected="false">학생 메모</button></div>
-    <div class="step"><span>새 반</span><button id="less" aria-label="새 반 줄이기">−</button><b id="cnt">4</b><button id="more" aria-label="새 반 늘리기">+</button></div>
+    <div class="seg" role="tablist"><button role="tab" id="tBoard" aria-selected="true">편성판</button><button role="tab" id="tList" aria-selected="false">내년 반 명단</button><button role="tab" id="tMemo" aria-selected="false">학생 메모</button></div>
+    <div class="step"><span>내년 반 수</span><button id="less" aria-label="내년 반 줄이기">−</button><b id="cnt">4</b><button id="more" aria-label="내년 반 늘리기">+</button></div>
     <input id="q" type="search" placeholder="이름 찾기" aria-label="이름 찾기" autocomplete="off">
     <span class="sp"></span>
     <button id="undo">되돌리기</button><button id="redo">다시</button>
@@ -89,6 +89,7 @@ main{flex:1;overflow:auto;position:relative}
 #board thead tr>:first-child{z-index:4}
 #board .big{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.03em;display:inline-block;margin-right:7px}
 #board tbody .big{font-size:18px;display:block;margin:0 0 2px}
+#board th small{font-size:13px;color:var(--mute);margin-right:5px}
 #board thead b{font-weight:500}
 #board .st{font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:0 7px;color:var(--mute)}
 #board .tray{background:var(--soft)!important}
@@ -138,7 +139,7 @@ main{flex:1;overflow:auto;position:relative}
 #memo .opt label{display:flex;gap:8px;align-items:center}
 #memo .opt input{width:18px;height:18px;min-height:0;accent-color:var(--ink)}
 #memo .opt p{margin:0;font-size:13px;color:var(--mute);flex:1 1 300px}
-.mr{display:grid;grid-template-columns:200px minmax(0,1.2fr) minmax(0,1fr);gap:6px 18px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.mr{display:grid;grid-template-columns:250px minmax(0,1.2fr) minmax(0,1fr);gap:6px 18px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
 .mr .who{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;font-size:13px;color:var(--mute);min-height:40px}
 .mr .nm{padding:4px 10px;font-size:15px}
 .mr textarea{field-sizing:content;min-height:40px;resize:none;display:block;font-size:15px}
@@ -166,7 +167,7 @@ main{flex:1;overflow:auto;position:relative}
     <div id="cards"></div>
   </section>
   <section id="memo" hidden>
-    <div class="opt"><select id="mF" aria-label="지금 반 고르기"></select><label><input type="checkbox" id="mO">메모나 조건이 있는 학생만</label><p>적는 대로 저장됩니다. 메모에 다른 학생 이름을 쓰면 떨어뜨리기 조건으로 바꿀지 물어봅니다.</p></div>
+    <div class="opt"><select id="mF" aria-label="올해 반 고르기"></select><label><input type="checkbox" id="mO">메모나 조건이 있는 학생만</label><p>적는 대로 저장됩니다. 메모에 다른 학생 이름을 쓰면 떨어뜨리기 조건으로 바꿀지 물어봅니다.</p></div>
     <div id="mL"></div>
   </section>
 </main>
@@ -222,7 +223,7 @@ textarea{width:100%;resize:vertical}
     <div id="map"></div>
   </div>
   <div id="vText" hidden>
-    <label class="v" style="width:160px;margin-bottom:10px">지금 몇 반인가요?<input id="pc" value="1" autocomplete="off"></label>
+    <label class="v" style="width:160px;margin-bottom:10px">올해 몇 반인가요?<input id="pc" value="1" autocomplete="off"></label>
     <div class="two">
       <label><b>남자 <span id="pmn">0명</span></b><textarea id="pm" placeholder="김하늘&#10;이바다&#10;박가람"></textarea></label>
       <label><b>여자 <span id="pfn">0명</span></b><textarea id="pf" placeholder="최나래, 정보라, 한이슬"></textarea></label>
@@ -233,7 +234,7 @@ textarea{width:100%;resize:vertical}
 </dialog>
 
 <dialog id="dAuto"><h2>자동 배정</h2>
-  <p>남녀 수와 지금 반 학생 수가 새 반마다 고르게 나뉘도록 배정합니다. 떨어뜨리기·같은 반 조건과 동명이인도 피합니다.</p>
+  <p>남녀 수와 올해 반 학생 수가 내년 반마다 고르게 나뉘도록 배정합니다. 떨어뜨리기·같은 반 조건과 동명이인도 피합니다.</p>
   <label class="c"><input type="radio" name="tg" value="empty" checked id="tgE"><span id="tgEt">미배정 학생만 배정</span></label>
   <label class="c"><input type="radio" name="tg" value="all" id="tgA"><span id="tgAt">고정한 학생만 두고 모두 다시 배정</span></label>
   <h3>더 고르게 맞출 것</h3>
@@ -262,7 +263,7 @@ textarea{width:100%;resize:vertical}
   <div class="g">
     <label class="v">이름<input id="eN" autocomplete="off"></label>
     <label class="v">성별<select id="eS"><option value="M">남</option><option value="F">여</option><option value="">모름</option></select></label>
-    <label class="v">지금 반<input id="eC" autocomplete="off"></label>
+    <label class="v">올해 반<input id="eC" autocomplete="off"></label>
     <label class="v">번호<input id="eB" inputmode="numeric" autocomplete="off"></label>
     <label class="v">성적<input id="eP" inputmode="decimal" autocomplete="off"></label>
   </div>
@@ -270,7 +271,7 @@ textarea{width:100%;resize:vertical}
 </dialog>
 
 <dialog id="dXls"><h2>엑셀로 받기</h2>
-  <p>한 파일에 시트 다섯 개가 들어갑니다: 전체 명단, 새 반별 명단, 지금 반별 명단(학생에게 새 반 알려 줄 때), 편성판, 집계.</p>
+  <p>한 파일에 시트 다섯 개가 들어갑니다: 전체 명단, 내년 반별 명단, 올해 반별 명단(학생에게 내년 반 알려 줄 때), 편성판, 집계.</p>
   <label class="c"><input type="checkbox" id="xP"><span>성적, 표시, 메모, 조건도 넣기</span></label>
   <p class="hint">다른 선생님께 돌릴 파일이라면 끄고 받으세요.</p>
   <p id="xW"></p>
@@ -279,7 +280,7 @@ textarea{width:100%;resize:vertical}
 
 <dialog id="dSet"><h2>설정</h2>
   <div class="g">
-    <label class="v">새 반 이름<select id="sN"><option value="ga">가, 나, 다</option><option value="num">1반, 2반, 3반</option><option value="abc">A, B, C</option></select></label>
+    <label class="v">내년 반 이름<select id="sN"><option value="ga">가, 나, 다</option><option value="num">1반, 2반, 3반</option><option value="abc">A, B, C</option></select></label>
     <label class="v">칸 안 순서<select id="sO"><option value="num">번호순</option><option value="name">가나다순</option><option value="score">성적 높은 순</option></select></label>
   </div>
   <label class="c" style="margin-top:8px"><input type="checkbox" id="sS"><span>포스트잇에 성적 보이기</span></label>
@@ -306,6 +307,7 @@ const by=id=>S.st.find(s=>s.id===id);
 const lab=c=>S.names==='ga'?GA[c]:S.names==='abc'?String.fromCharCode(65+c):(c+1)+'반';
 const labB=c=>S.names==='num'?lab(c):lab(c)+'반';
 const fin=c=>S.final[c]?S.final[c]+'반':labB(c);
+const yr=f=>(/^\d+$/.test(f)?'올해 ':'')+fl(f);
 const fl=f=>f===''?'반 모름':/^\d+$/.test(f)?f+'반':f;
 const ko=(a,b)=>String(a).localeCompare(String(b),'ko',{numeric:true});
 const froms=()=>[...new Set(S.st.map(s=>s.from))].sort((a,b)=>a===''?1:b===''?-1:ko(a,b));
@@ -347,7 +349,7 @@ function order(l){const f={num:(a,b)=>(a.num??999)-(b.num??999)||ko(a.name,b.nam
 function peers(){const p=new Set;S.rules.forEach(r=>{if(r.ids.some(i=>sel.has(i)))r.ids.forEach(i=>p.add(i))});return p}
 let pr=new Set;
 function note(s){const hit=q&&s.name.includes(q);
-  const tip=[fl(s.from)+(s.num!=null?` ${s.num}번`:''),...(S.hide?[]:[s.score!=null?`성적 ${s.score}`:'',s.marks.map(m=>S.marks[m]).join(', '),s.memo]),s.lock?'고정':''].filter(Boolean).join(' · ');
+  const tip=[yr(s.from)+(s.num!=null?` ${s.num}번`:''),...(S.hide?[]:[s.score!=null?`성적 ${s.score}`:'',s.marks.map(m=>S.marks[m]).join(', '),s.memo]),s.lock?'고정':''].filter(Boolean).join(' · ');
   return `<button class="note ${s.sex}${s.lock?' lock':''}${s.memo&&!S.hide?' memo':''}${bad.has(s.id)?' bad':''}${sel.has(s.id)?' sel':pr.has(s.id)?' peer':''}${q&&!hit?' dim':''}" data-id="${s.id}" aria-pressed="${sel.has(s.id)}" title="${h(tip)}">${h(s.name)}${S.hide?'':(s.marks.length?`<small>${s.marks.map(m=>SYM[m]).join('')}</small>`:'')+(S.showScore&&s.score!=null?`<small>${s.score}</small>`:'')}</button>`}
 function cell(l){const o=order(l);return['M','F',''].map(x=>{const g=o.filter(s=>s.sex===x);return g.length?`<div class="notes">${g.map(note).join('')}</div>`:''}).join('')}
 function render(){
@@ -375,8 +377,8 @@ function board(C,un){const R=froms(),w=un.length?(innerWidth<600?120:190):78,m=$
   const b=$('board');b.style.minWidth=96+w+S.n*136+'px';
   const mk=l=>S.hide?'':SYM.map((g,i)=>{const n=l.filter(s=>s.marks.includes(i)).length;return n?`<span title="${h(S.marks[i])}">${g}${n}</span>`:''}).join('');
   b.innerHTML=`<colgroup><col style="width:96px"><col style="width:${w}px">${C.map(()=>'<col>').join('')}</colgroup>
-  <thead><tr><th scope="col"><span class="st" style="color:var(--mute)">지금 반</span></th><th scope="col" class="tray" data-c="-1"><b>미배정</b><div class="st">${un.length?un.length+'명':''}</div></th>${C.map((l,c)=>{const a=avg(l);return`<th scope="col" data-c="${c}"><span class="big">${lab(c)}</span><b>${l.length}명</b><div class="st">${mf(l)}${a!=null&&!S.hide?`<span>평균 ${a.toFixed(1)}</span>`:''}${mk(l)}</div></th>`}).join('')}</tr></thead>
-  <tbody>${R.map(f=>{const r=S.st.filter(s=>s.from===f);return`<tr><th scope="row"><span class="big">${h(fl(f))}</span><span style="font-size:14px">${r.length}명</span><div class="st">${mf(r)}</div></th><td class="tray" data-c="-1">${cell(r.filter(s=>s.to==null))}</td>${C.map((_,c)=>{const l=r.filter(s=>s.to===c);return`<td data-c="${c}">${cell(l)}${l.length?`<div class="cc"><b>${l.length}</b>${mf(l)}</div>`:''}</td>`}).join('')}</tr>`}).join('')}</tbody>`;
+  <thead><tr><th scope="col"><span class="st" style="display:block;color:var(--mute)">내년 반 →<br>올해 반 ↓</span></th><th scope="col" class="tray" data-c="-1"><b>미배정</b><div class="st">${un.length?un.length+'명':''}</div></th>${C.map((l,c)=>{const a=avg(l);return`<th scope="col" data-c="${c}"><small>내년</small><span class="big">${labB(c)}</span><b>${l.length}명</b><div class="st">${mf(l)}${a!=null&&!S.hide?`<span>평균 ${a.toFixed(1)}</span>`:''}${mk(l)}</div></th>`}).join('')}</tr></thead>
+  <tbody>${R.map(f=>{const r=S.st.filter(s=>s.from===f);return`<tr><th scope="row">${/^\d+$/.test(f)?'<small>올해</small>':''}<span class="big">${h(fl(f))}</span><span style="font-size:14px">${r.length}명</span><div class="st">${mf(r)}</div></th><td class="tray" data-c="-1">${cell(r.filter(s=>s.to==null))}</td>${C.map((_,c)=>{const l=r.filter(s=>s.to===c);return`<td data-c="${c}">${cell(l)}${l.length?`<div class="cc"><b>${l.length}</b>${mf(l)}</div>`:''}</td>`}).join('')}</tr>`}).join('')}</tbody>`;
   m.scrollLeft=x;m.scrollTop=y}
 function numbered(l){const n=(a,b)=>ko(a.name,b.name)||ko(a.from,b.from),M=l.filter(s=>s.sex==='M').sort(n),F=l.filter(s=>s.sex!=='M').sort(n);
   if(S.numb==='mix')return[...l].sort(n).map((s,i)=>[i+1,s]);
@@ -387,7 +389,7 @@ function list(C){$('numb').value=S.numb;$('unlot').disabled=!Object.keys(S.final
   $('cards').innerHTML=seq().map(c=>`<div class="card"><div class="h"><h2>${h(fin(c))}</h2><select data-f="${c}" aria-label="${labB(c)}의 반 번호"><option value="">번호 안 정함</option>${C.map((_,i)=>`<option value="${i+1}"${S.final[c]===i+1?' selected':''}>${i+1}반</option>`).join('')}</select></div><p>${S.final[c]?`편성판의 ${labB(c)} · `:''}${C[c].length}명 ${mf(C[c])}</p><table>${numbered(C[c]).map(([n,s])=>`<tr><td>${n}</td><td><span class="nm ${s.sex}">${h(s.name)}</span></td><td>${h(fl(s.from))}</td></tr>`).join('')}</table><div class="h"><button data-cp="${c}">이름 복사</button></div></div>`).join('')}
 function bar(){const l=[...sel].map(by),b=$('bar');b.hidden=!l.length||view!=='board';if(b.hidden)return;
   const s=l[0],one=l.length===1,sw=l.length===2&&l[0].to!==l[1].to;
-  const info=one?`<b>${h(s.name)}</b> ${h([fl(s.from)+(s.num!=null?` ${s.num}번`:''),sx(s),...(S.hide?[]:[s.score!=null?`성적 ${s.score}`:'',s.marks.map(m=>S.marks[m]).join(', ')])].filter(Boolean).join(' · '))}${S.hide?'':(s.memo?`<br>메모: ${h(s.memo)}`:'')+(cond(s)?`<br>${h(cond(s))}`:'')}`:`<b>${l.length}명</b> ${h(l.slice(0,8).map(s=>s.name).join(', '))}${l.length>8?' …':''}`;
+  const info=one?`<b>${h(s.name)}</b> ${h([yr(s.from)+(s.num!=null?` ${s.num}번`:''),sx(s),...(S.hide?[]:[s.score!=null?`성적 ${s.score}`:'',s.marks.map(m=>S.marks[m]).join(', ')])].filter(Boolean).join(' · '))}${S.hide?'':(s.memo?`<br>메모: ${h(s.memo)}`:'')+(cond(s)?`<br>${h(cond(s))}`:'')}`:`<b>${l.length}명</b> ${h(l.slice(0,8).map(s=>s.name).join(', '))}${l.length>8?' …':''}`;
   b.innerHTML=`<p>${info}</p>${Array.from({length:S.n},(_,c)=>`<button class="c" data-to="${c}" aria-label="${labB(c)}으로 옮기기">${lab(c)}</button>`).join('')}<button data-to="-1">미배정으로</button>${sw?'<button data-a="swap">맞바꾸기</button>':''}${one?'<button data-a="edit">메모·고치기</button>':'<button data-a="apart">떨어뜨리기</button><button data-a="together">같은 반으로</button>'}<button data-a="lock">${l.every(s=>s.lock)?'고정 풀기':'고정'}</button>${l.some(s=>!s.sex)?'<button data-a="M">남자로</button><button data-a="F">여자로</button>':''}<button data-a="del">지우기</button><button data-a="none">선택 풀기</button>`}
 function move(ids,c){const t=c<0?null:c,l=ids.map(by).filter(s=>s&&s.to!==t);if(!l.length)return;commit(()=>l.forEach(s=>s.to=t));const p=problems().filter(p=>p.l.some(s=>ids.includes(s.id)));if(p.length)toast(p.map(p=>`${p.k}: ${p.l.map(s=>s.name).join(', ')}`).join(' / '))}
 
@@ -456,7 +458,7 @@ function memoList(){const R=froms();if(flt.from!=='*'&&!R.includes(flt.from))flt
   $('mF').innerHTML=`<option value="*">모든 반</option>`+R.map(f=>`<option value="${h(f)}"${flt.from===f?' selected':''}>${h(fl(f))}</option>`).join('');$('mO').checked=flt.only;
   if(S.hide){$('mL').innerHTML='<p>메모를 가려 두었습니다. 위의 ‘성적·메모 보이기’를 누르면 다시 보입니다.</p>';return}
   const l=S.st.filter(s=>(flt.from==='*'||s.from===flt.from)&&(!q||s.name.includes(q)||s.memo.includes(q))&&(!flt.only||s.memo||cond(s))).sort((a,b)=>R.indexOf(a.from)-R.indexOf(b.from)||(a.num??999)-(b.num??999)||ko(a.name,b.name));
-  $('mL').innerHTML=l.map(s=>`<div class="mr" data-id="${s.id}"><div class="who"><span class="nm ${s.sex}">${h(s.name)}</span><span>${h(fl(s.from))}${s.num!=null?` ${s.num}번`:''} → ${s.to==null?'미배정':labB(s.to)}</span></div><div><textarea rows="1" id="mm${s.id}" aria-label="${h(s.name)} 메모" placeholder="특징, 배치할 때 살필 점">${h(s.memo)}</textarea><div class="sg">${sugOf(s)}</div></div><div class="tags">${side(s)}</div></div>`).join('')||'<p>여기에 해당하는 학생이 없습니다.</p>'}
+  $('mL').innerHTML=l.map(s=>`<div class="mr" data-id="${s.id}"><div class="who"><span class="nm ${s.sex}">${h(s.name)}</span><span>${h(yr(s.from))}${s.num!=null?` ${s.num}번`:''} → ${s.to==null?'미배정':'내년 '+labB(s.to)}</span></div><div><textarea rows="1" id="mm${s.id}" aria-label="${h(s.name)} 메모" placeholder="특징, 배치할 때 살필 점">${h(s.memo)}</textarea><div class="sg">${sugOf(s)}</div></div><div class="tags">${side(s)}</div></div>`).join('')||'<p>여기에 해당하는 학생이 없습니다.</p>'}
 let old=null;
 $('mL').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')old=JSON.stringify(S)});
 $('mL').addEventListener('input',e=>{const w=e.target.closest('.mr'),s=w&&by(+w.dataset.id);if(!s)return;s.memo=e.target.value;save();w.querySelector('.sg').innerHTML=sugOf(s)});
@@ -470,7 +472,7 @@ const T=v=>String(v??'').replace(/\s+/g,' ').trim(), N=v=>T(v).replace(/\s/g,'')
 const sexOf=v=>/^(남|남자|남학생|m|male)$/i.test(N(v))?'M':/^(여|여자|여학생|f|female)$/i.test(N(v))?'F':'';
 function cl(v){const t=N(v);let m=t.match(/(\d+)반$/)||t.match(/^\d+[-\/.학년]+(\d+)$/)||t.match(/^(\d+)$/);return m?String(+m[1]):t.replace(/반$/,'')||t}
 function toOf(v){const t=N(v).replace(/반$/,'');if(!t)return null;let i=t.length===1?GA.indexOf(t):-1;if(i<0&&/^[A-N]$/i.test(t))i=t.toUpperCase().charCodeAt(0)-65;if(i<0&&/^\d+$/.test(t))i=t-1;return i>=0&&i<MAX?i:null}
-const F=[['name','이름',/^(이름|성명|학생명|학생이름|학생성명|name)(\(.*\))?$/i],['sex','성별',/^(성별|남녀|성|sex|gender)$/i],['cls','지금 반',/^(반|학급|반명|현재반|현반|지금반|이전반|기존반|전반|학년반|학년[\/·-]반|소속반|소속학급)$/],['num','번호',/^(번호|번|출석번호|현번호|현재번호|지금번호|이전번호|기존번호)$/],['score','성적',/^(성적|점수|평균|총점|평균점수|성적평균|합계점수)/],['to','새 반',/^(편성기호|새반|배정반|편성반|신반|내년반)$/],['marks','표시',/^(표시|특성)$/],['memo','메모',/^(비고|메모|특이사항|특기사항|참고|참고사항|특징|특이점|성향)$/]];
+const F=[['name','이름',/^(이름|성명|학생명|학생이름|학생성명|name)(\(.*\))?$/i],['sex','성별',/^(성별|남녀|성|sex|gender)$/i],['cls','올해 반',/^(반|학급|반명|현재반|현반|올해반|지금반|이전반|기존반|전반|학년반|학년[\/·-]반|소속반|소속학급)$/],['num','번호',/^(번호|번|출석번호|현번호|현재번호|지금번호|이전번호|기존번호)$/],['score','성적',/^(성적|점수|평균|총점|평균점수|성적평균|합계점수)/],['to','내년 반',/^(편성기호|새반|배정반|편성반|신반|내년반)$/],['marks','표시',/^(표시|특성)$/],['memo','메모',/^(비고|메모|특이사항|특기사항|참고|참고사항|특징|특이점|성향)$/]];
 const skip=/^(합계|계|소계|총계|총원|남|여|남자|여자|평균|이름|성명|학생명|인원|담임.*)$/, isN=v=>/^[가-힣]{2,5}$/.test(N(v))&&!sexOf(v)&&!skip.test(N(v));
 const reB=/^(\d+학년)?(\d+)반/;
 function analyze(name,rows){rows=rows.map(r=>Array.from(r,T));const sh={name,rows,map:{},head:-1,def:'',blocks:null,on:false};
@@ -539,7 +541,7 @@ function addStudents(l){let dup=0;const was=froms().length,fresh=S.sample||!S.st
     for(const x of l){if(old.has(x.from+'|'+x.name+'|'+(x.num??''))){dup++;continue}S.st.push({id:S.nid++,name:x.name,sex:x.sex,from:x.from,num:x.num??null,score:x.score??null,marks:x.marks||[],memo:x.memo||'',lock:false,to:x.to??null})}
     const top=Math.max(0,...S.st.map(s=>s.to==null?0:s.to+1));
     if(fresh)S.n=Math.min(MAX,Math.max(froms().length,top,2));else S.n=Math.max(S.n,top,S.n===was?Math.min(MAX,froms().length):0)});
-  sel.clear();view='board';render();toast(`포스트잇 ${l.length-dup}장을 만들었습니다.${dup?` 이미 있는 ${dup}명은 건너뛰었습니다.`:''}${fresh?` 새 반은 ${S.n}개로 맞췄습니다.`:''}`)}
+  sel.clear();view='board';render();toast(`포스트잇 ${l.length-dup}장을 만들었습니다.${dup?` 이미 있는 ${dup}명은 건너뛰었습니다.`:''}${fresh?` 내년 반은 ${S.n}개로 맞췄습니다.`:''}`)}
 $('addGo').onclick=()=>{
   if(!mode){const l=sheets.filter(s=>s.on).flatMap(pull);if(!l.length)return toast('먼저 엑셀 파일을 올리거나 표를 붙여넣어 주세요.');addStudents(l);$('dAdd').close();return}
   const c=cl($('pc').value),l=[...names($('pm').value,'M'),...names($('pf').value,'F')].map(s=>({...s,from:c}));
@@ -591,7 +593,7 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{i
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?back(next,past):back(past,next)}else if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();back(next,past)}else if(e.key==='Escape'){if(D)end();else{sel.clear();render()}}});
 
-/* ---------- 새 반 명단 ---------- */
+/* ---------- 내년 반 명단 ---------- */
 $('numb').onchange=e=>commit(()=>S.numb=e.target.value);
 $('lot').onclick=()=>{commit(()=>{const p=Array.from({length:S.n},(_,i)=>i+1);for(let i=p.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}S.final=Object.fromEntries(p.map((v,c)=>[c,v]))});toast(Array.from({length:S.n},(_,c)=>`${labB(c)} → ${S.final[c]}반`).join(', '))};
 $('unlot').onclick=()=>commit(()=>S.final={});
@@ -618,10 +620,10 @@ function book(P){const wb=XLSX.utils.book_new(),C=cls(),sq=seq(),no=new Map;C.fo
   const usesF=Object.keys(S.final).length>0;
   XLSX.utils.book_append_sheet(wb,sheet([['새 반','새 번호','이름','성별','이전 반','이전 번호','편성 기호'].map(t=>X(t,HD)).concat(pH),...all.map(s=>[X(nb(s)),X(no.get(s.id)??''),X(s.name,{bg:BG[s.sex]}),X(sx(s)),X(fl(s.from)),X(s.num??''),X(s.to==null?'':lab(s.to)),...pv(s)])],[9,9,12,7,10,10,10,8,18,40,34]),'전체 명단');
   { const r=[[],[]],mg=[];sq.forEach((c,k)=>{const x=k*5,L=numbered(C[c]);r[0][x]=X(`${fin(c)} (${L.length}명: 남 ${cnt(C[c],'M')}, 여 ${cnt(C[c],'F')})`,HD);for(let i=1;i<4;i++)r[0][x+i]=X('',HD);mg.push({s:{r:0,c:x},e:{r:0,c:x+3}});['번호','이름','성별','이전 반'].forEach((t,i)=>r[1][x+i]=X(t,{b:1}));L.forEach(([n,s],y)=>{const q=r[y+2]??=[];q[x]=X(n);q[x+1]=X(s.name,{bg:BG[s.sex]});q[x+2]=X(sx(s));q[x+3]=X(fl(s.from))})});
-    XLSX.utils.book_append_sheet(wb,sheet(r,sq.flatMap(()=>[6,11,6,9,2]),mg),'새 반별 명단')}
+    XLSX.utils.book_append_sheet(wb,sheet(r,sq.flatMap(()=>[6,11,6,9,2]),mg),'내년 반별 명단')}
   { const r=[[],[]],mg=[];froms().forEach((f,k)=>{const x=k*5,L=S.st.filter(s=>s.from===f).sort((a,b)=>(a.num??999)-(b.num??999)||ko(a.name,b.name));r[0][x]=X(`${fl(f)} (${L.length}명)`,HD);for(let i=1;i<4;i++)r[0][x+i]=X('',HD);mg.push({s:{r:0,c:x},e:{r:0,c:x+3}});['번호','이름','새 반','새 번호'].forEach((t,i)=>r[1][x+i]=X(t,{b:1}));L.forEach((s,y)=>{const q=r[y+2]??=[];q[x]=X(s.num??'');q[x+1]=X(s.name,{bg:BG[s.sex]});q[x+2]=X(nb(s),{b:1});q[x+3]=X(no.get(s.id)??'')})});
-    XLSX.utils.book_append_sheet(wb,sheet(r,froms().flatMap(()=>[6,11,9,8,2]),mg),'지금 반별 명단')}
-  { const G=[...sq,...(un.length?[null]:[])],r=[[X('지금 반',HD)],[X('',HD)]],mg=[{s:{r:0,c:0},e:{r:1,c:0}}];G.forEach((c,k)=>{const x=1+k*2;r[0][x]=X(c==null?'미배정':usesF?`${fin(c)} (${lab(c)})`:labB(c),{...HD,sz:14});r[0][x+1]=X('',HD);mg.push({s:{r:0,c:x},e:{r:0,c:x+1}});r[1][x]=X('남',{b:1});r[1][x+1]=X('여',{b:1})});
+    XLSX.utils.book_append_sheet(wb,sheet(r,froms().flatMap(()=>[6,11,9,8,2]),mg),'올해 반별 명단')}
+  { const G=[...sq,...(un.length?[null]:[])],r=[[X('올해 반',HD)],[X('',HD)]],mg=[{s:{r:0,c:0},e:{r:1,c:0}}];G.forEach((c,k)=>{const x=1+k*2;r[0][x]=X(c==null?'미배정':usesF?`${fin(c)} (${lab(c)})`:labB(c),{...HD,sz:14});r[0][x+1]=X('',HD);mg.push({s:{r:0,c:x},e:{r:0,c:x+1}});r[1][x]=X('남',{b:1});r[1][x+1]=X('여',{b:1})});
     for(const f of froms()){const cells=G.flatMap(c=>{const l=order(S.st.filter(s=>s.from===f&&s.to===c));return[l.filter(s=>s.sex!=='F'),l.filter(s=>s.sex==='F')]}),H=Math.max(1,...cells.map(c=>c.length)),y0=r.length;for(let y=0;y<H;y++)r.push([X(y?'':fl(f),{b:1,sz:14}),...cells.map(c=>c[y]?X(c[y].name,{bg:BG[c[y].sex]}):X(''))]);if(H>1)mg.push({s:{r:y0,c:0},e:{r:y0+H-1,c:0}})}
     r.push([X('합계',HD),...G.flatMap(c=>{const l=S.st.filter(s=>s.to===c);return[X(l.length-cnt(l,'F'),HD),X(cnt(l,'F'),HD)]})]);XLSX.utils.book_append_sheet(wb,sheet(r,[10,...G.flatMap(()=>[10,10])],mg),'편성판')}
   { const R=froms(),row=(t,l)=>[X(t,{b:1}),X(l.length),X(cnt(l,'M'),{bg:BG.M}),X(cnt(l,'F'),{bg:BG.F}),...R.map(f=>X(l.filter(s=>s.from===f).length)),...(P?[X(avg(l)==null?'':+avg(l).toFixed(2)),...SYM.map((_,i)=>X(l.filter(s=>s.marks.includes(i)).length))]:[])];
