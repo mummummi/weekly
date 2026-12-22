@@ -143,7 +143,21 @@ function elf(c, o = {}) {
   return p;
 }
 /* 순록 — 앞이 +z, 바닥 y=0. pose(1)=서기, pose(0)=눕기 */
-function reindeer(c, o = {}) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+const geoOf = (c, m, k) => { let q = null; const o = c.byName(m, k); o && o.traverse(z => { if (!q && z.isMesh) q = z.geometry; }); return q; };
+function reindeer(c, o = {}) { const dm = c.MD && c.MD('deer'); if (!dm) return reindeerOld(c, o);
+  const { THREE, M, sph, at } = c, s = o.s || 1, g = new THREE.Group(), R = new THREE.Group(); R.scale.setScalar(s); g.add(R);
+  const vm = M(0xffffff, { r: .95 }).clone(); vm.vertexColors = true; const mk = (k, mat) => new THREE.Mesh(mat ? geoOf(c, dm, k) : c.tint(geoOf(c, dm, k), o.col ?? 0x8d5a3b, o.light ?? 0xeadbc4), mat || vm);
+  const B = new THREE.Group(); B.position.y = 1.0; R.add(B); B.add(mk('rBody'));
+  const N = new THREE.Group(); N.position.set(0, .16, .5); B.add(N); N.add(mk('rNeck'));
+  const Hd = new THREE.Group(); Hd.position.set(0, .54, .26); N.add(Hd); Hd.add(mk('rHead')); Hd.add(mk('rEye', M(0x111111, { r: .15 }))); Hd.add(mk('rHL', new THREE.MeshBasicMaterial({ color: 0xffffff }))); Hd.add(mk('rNose', M(o.nose ?? 0x2b1d16, { r: .35 })));
+  const A = o.antler ?? 1, ant = M(o.antCol ?? 0xdcc6a2, { r: .8 }); if (A > 0) { const an = mk('rAnt', ant); an.scale.setScalar(A * .92); Hd.add(an); } else for (const k of [-1, 1]) Hd.add(at(sph(.045, ant, 8), k * .08, .15, -.03));
+  const colr = new THREE.Mesh(new THREE.TorusGeometry(.165, .034, 8, 22), M(o.collar ?? 0xc62828, { r: .6 })); colr.position.set(0, .22, .1); colr.rotation.x = Math.PI / 2 - .42; N.add(colr);
+  const bell = at(sph(.06, M(0xffc107, { r: .25, m: .6, e: 0x553300, ei: .35 }), 12), 0, .1, .27); N.add(bell);
+  const legs = []; for (const [x, z, k] of [[-.17, .42, 'rLegF'], [.17, .42, 'rLegF'], [-.17, -.45, 'rLegB'], [.17, -.45, 'rLegB']]) { const L = new THREE.Group(); L.position.set(x, -.06, z); L.add(mk(k)); B.add(L); legs.push(L); }
+  const pose = u => { B.position.y = .4 + .6 * u; const f = 1 - u; legs.forEach((L, i) => { L.rotation.x = (i < 2 ? -1.5 : 1.5) * f; L.scale.y = .5 + .5 * u; }); N.rotation.x = .3 * f; }; pose(o.lie ? 0 : 1);
+  return { g, R, B, N, Hd, legs, pose, bell, s }; }
+function reindeerOld(c, o = {}) {
   const { THREE, M, cyl, sph, at } = c; const s = o.s || 1;
   const g = new THREE.Group(); const R = new THREE.Group(); R.scale.setScalar(s); g.add(R);
   const fur = M(o.col ?? 0x8d5a3b, { r: .92 }), light = M(o.light ?? 0xeadbc4, { r: .95 }), hoof = M(0x2b2420, { r: .6 }), ant = M(o.antCol ?? 0xdcc6a2, { r: .8 });
@@ -172,7 +186,13 @@ function reindeer(c, o = {}) {
   return { g, R, B, N, Hd, legs, pose, bell, s };
 }
 /* 산타 할아버지 — 앉은 모습, 원점 = 엉덩이(의자 높이) · 앞이 +z */
-function santa(c) {
+function santa(c) { const sm = c.MD && c.MD('santa'); if (!sm) return santaOld(c); const { THREE, M, box, sph, at } = c; const g = new THREE.Group(); const n = k => { const o = c.byName(sm, k); o.position.set(0, 0, 0); return o; };
+  g.add(n('sLegs')); const T = new THREE.Group(); T.position.set(0, .04, -.04); g.add(T); T.add(n('sBody')); const Hd = new THREE.Group(); Hd.position.set(0, 1.27, .03); T.add(Hd); Hd.add(n('sHead'));
+  const eO = new THREE.Group(), eC = new THREE.Group(); Hd.add(eO); Hd.add(eC); eO.add(n('sEye')); eO.visible = false; for (const k of [-1, 1]) { const e = new THREE.Mesh(new THREE.TorusGeometry(.026, .006, 6, 12, Math.PI), M(0x3a2a20)); e.position.set(k * .077, .045, .2); e.rotation.z = Math.PI; eC.add(e); }
+  const mouth = at(sph(.03, M(0x8b2a2a, { r: .6 }), 10), 0, -.1, .2); mouth.scale.set(1.2, .6, .5); Hd.add(mouth); const hat = new THREE.Group(), pom = new THREE.Group(); Hd.add(hat); hat.add(pom);
+  const arms = [-1, 1].map((k, i) => { const p = new THREE.Group(); p.position.set(k * .36, .9, 0); T.add(p); p.add(n('sArm' + i)); return p; });
+  return { g, T, Hd, arms, eO, eC, mouth, hat, pom }; }
+function santaOld(c) {
   const { THREE, M, box, cyl, sph, at } = c; const g = new THREE.Group();
   const red = M(0xc62828, { r: .78 }), white = M(0xfbfbfb, { r: .95 }), skin = M(0xf5c9aa, { r: .7 }), blk = M(0x1d1d1d, { r: .45 }), gold = M(0xffc107, { r: .3, m: .6 });
   for (const k of [-1, 1]) { g.add(rod(c, [k * .15, .06, 0], [k * .17, .06, .46], .13, red, 10)); g.add(rod(c, [k * .17, .06, .46], [k * .17, -.4, .52], .11, red, 10));
@@ -203,7 +223,10 @@ function santa(c) {
   return { g, T, Hd, arms, eO, eC, mouth, hat, pom };
 }
 /* 썰매 — 앞이 +z, 바닥 y=0 */
-function sleighMesh(c) {
+function sleighMesh(c) { const lm = c.MD && c.MD('sleigh'); if (!lm) return sleighMeshOld(c); const { THREE, M, box, cyl, sph, at } = c; const g = new THREE.Group(); g.add(lm); const gold = M(0xffca28, { r: .28, m: .6, e: 0x3a2600, ei: .3 }), red = M(0xb71c1c, { r: .4 });
+  const lamps = []; for (const k of [-1, 1]) { const L = new THREE.Group(); L.position.set(k * .74, 1.12, 1.1); g.add(L); L.add(at(cyl(.075, .09, .04, gold, 12), 0, -.1, 0)); const gl = at(cyl(.07, .07, .16, M(0xfff3c4, { e: 0xffc940, ei: .15 }), 12), 0, 0, 0); L.add(gl); L.add(at(cyl(.02, .1, .08, gold, 12), 0, .12, 0)); L.add(at(sph(.025, gold, 8), 0, .17, 0)); lamps.push(gl.material); }
+  const bells = []; for (let i = 0; i < 5; i++) { const b = at(sph(.05, gold, 10), -.5 + i * .25, .9 - .07 * (1 - ((i - 2) / 2) ** 2), 1.52); g.add(b); bells.push(b); } return { g, lamps, bells, gold, red }; }
+function sleighMeshOld(c) {
   const { THREE, M, box, cyl, sph, at } = c; const g = new THREE.Group();
   const red = M(0xb71c1c, { r: .4, m: .1 }), gold = M(0xffca28, { r: .28, m: .6, e: 0x3a2600, ei: .3 }), inner = M(0x5a1212, { r: .8 }), velvet = M(0x1b5e20, { r: .9 });
   for (const k of [-1, 1]) { const x = k * .66; const pts = [[x, .34, -1.6], [x, .07, -1.4], [x, .03, -.6], [x, .03, .6], [x, .1, 1.18], [x, .38, 1.52], [x, .76, 1.62], [x, .93, 1.43], [x, .83, 1.26], [x, .7, 1.33]].map(p => new THREE.Vector3(...p));
@@ -297,7 +320,7 @@ const room1 = {
   bounds: { type: 'rect', hw: 7.5, hd: 6 },
   start: { x: -4.3, z: 3.1, yaw: -.8 },
   backStart: { x: -5.6, z: -4.4, yaw: -2.3 },
-  bg: 0x0c1830, exposure: 1.22, models: ['snowman'], decoys: ['gifts'],
+  bg: 0x0c1830, exposure: 1.22, models: ['snowman', 'deer', 'santa', 'sleigh'], decoys: ['gifts'],
   sparkY: { elf: 1.85, basket: 1.25, pieces: .45, mailbox: 2.85, lockers: 2.35, notice: 2.55, sortwall: 2.6, mug: 1.95, pot: 1.15, snack: 2.6, backdoor: 2.75, frontdoor: 3.3 },
   intro: '쿵! 커다란 바구니 속으로 떨어졌어요. 여기는 눈 덮인 산타 마을 우체국! 요정 우체부 방울이가 덜덜 떨고 있어요. 말을 걸어 봐요.',
   hints: [
@@ -691,7 +714,7 @@ const room2 = {
   bounds: { type: 'rect', hw: 9.5, hd: 7.5 },
   start: { x: 5.0, z: 3.6, yaw: 2.05 },
   backStart: { x: -5.0, z: 5.9, yaw: 0 },
-  bg: 0x0b1530, exposure: 1.25, models: ['snowman'], decoys: ['bell', 'gate'],
+  bg: 0x0b1530, exposure: 1.25, models: ['snowman', 'deer', 'santa', 'sleigh'], decoys: ['bell', 'gate'],
   sparkY: { sleigh: 2.5, stalls: 3.3, barrel: 1.4, bar: 2.9, map: 2.5, bell: 3.2, gate: 4.8 },
   intro: '슝~ 쿵! 우편 자루 더미 위로 떨어졌어요. 썰매 쪽에서 “드르렁~ 크르렁~” 무서운 소리가… 벽에는 커다란 괴물 그림자가 꿈틀거려요!',
   hints: [

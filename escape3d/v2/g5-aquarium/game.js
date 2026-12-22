@@ -180,8 +180,9 @@ function octopus(c, S = 1, col = 0xd8572a, dark) { const { THREE, M, sph, cyl, a
 function octoPose(o, t, curl = .35, amp = .28, spd = 2) { const arms = o.userData.arms; for (let k = 0; k < arms.length; k++) { const segs = arms[k]; for (let j = 0; j < segs.length; j++) { segs[j].rotation.z = (j === 0 ? -.55 : -curl * .5) + Math.sin(t * spd + k * .9 + j * .7) * amp * (j ? 1 : .4); segs[j].rotation.y = Math.sin(t * spd * .7 + k * 1.3 + j * .5) * amp * .5; } } }
 function kelp(c, h, col = 0x5d7f2e) { const km = c.MD && c.MD('kelp'); if (km) { const kg = new c.THREE.Group(); kg.rotation.order = 'YXZ'; km.scale.set(1.3, h / 4, 1.3); kg.add(km); kg.userData.ph = rr() * 6.283; return kg; } const { THREE } = c; const geo = new THREE.PlaneGeometry(.42, h, 1, 14); geo.translate(0, h / 2, 0); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, roughness: .8, side: THREE.DoubleSide, transparent: true, opacity: .92 })); m.userData.base = Float32Array.from(geo.attributes.position.array); m.userData.h = h; m.userData.ph = rr() * 6.283; return m; }
 function kelpStep(list, t) { for (const k of list) { if (!k.geometry) { k.rotation.z = Math.sin(t * .9 + k.userData.ph) * .09; k.rotation.x = Math.cos(t * .7 + k.userData.ph) * .06; continue; } const p = k.geometry.attributes.position, b = k.userData.base, h = k.userData.h; for (let i = 0; i < p.count; i++) { const y = b[i * 3 + 1], u = y / h; p.setX(i, b[i * 3] + Math.sin(t * .9 + k.userData.ph + y * .35) * u * u * .9); p.setZ(i, b[i * 3 + 2] + Math.cos(t * .7 + k.userData.ph + y * .3) * u * u * .5); } p.needsUpdate = true; } }
+function campBag(c, col) { const m = c.MD && c.MD('bagkit'); if (!m) return null; let q = null; const o = c.byName(m, 'bag'); o && o.traverse(z => { if (!q && z.isMesh) q = z.geometry; }); if (!q) return null; const mt = c.M(0xffffff, { r: .95 }).clone(); mt.vertexColors = true; return new c.THREE.Mesh(c.tint(q, col, 0xfaf3e6, 0x3a3f46), mt); }
 /* 산호: 색은 재질로 칠해서 같은 색끼리 합쳐 그려요 */
-function coralMesh(c, kind, m) { const q = c.MD && c.MD(['coralA', 'coralB', 'coralC'][kind % 3]); if (!q) return null; let geo = null; q.traverse(o => { if (o.isMesh) geo = o.geometry; }); return geo ? new c.THREE.Mesh(geo, m) : null; }
+function coralMesh(c, kind, m) { const q = c.MD && c.MD(['coralA', 'coralB', 'coralC', 'bagkit'][kind % 3]); if (!q) return null; let geo = null; q.traverse(o => { if (o.isMesh) geo = o.geometry; }); return geo ? new c.THREE.Mesh(geo, m) : null; }
 function coral(c, kind, col, s = 1) { const cq = coralMesh(c, kind, c.M(col, { r: .8, e: col, ei: .08 })); if (cq) { const cg = new c.THREE.Group(); cq.scale.setScalar(s * 1.15); cq.rotation.y = rr() * 6.28; cg.add(cq); return cg; } const { THREE, M, cyl, sph, at } = c; const g = new THREE.Group(); const m = M(col, { r: .8, e: col, ei: .08 });
   if (kind === 0) { for (let i = 0; i < 7; i++) { const b = new THREE.Group(); b.rotation.set((rr() - .5) * 1.1, rr() * 6.28, (rr() - .5) * 1.1); g.add(b); const h = (.5 + rr() * .5) * s; b.add(at(cyl(.035 * s, .06 * s, h, m, 6), 0, h / 2, 0)); b.add(at(sph(.07 * s, m, 6), 0, h, 0)); } }
   else if (kind === 1) { const b = sph(.42 * s, m, 14); b.scale.y = .65; b.position.y = .18 * s; g.add(b); }
@@ -258,7 +259,7 @@ const room1 = {
   bounds: { type: 'rect', hw: T1.L - .45, hd: T1.W - .3 },
   start: { x: -15.2, z: .4, yaw: -Math.PI / 2 },
   backStart: { x: 15.4, z: .2, yaw: Math.PI / 2 },
-  bg: 0x0c3d5c, exposure: 1.25, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub'], decoys: ['walkway', 'wc', 'whale'],
+  bg: 0x0c3d5c, exposure: 1.25, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub', 'bagkit'], decoys: ['walkway', 'wc', 'whale'],
   intro: '화장실에서 나오자 “팟!” 불이 꺼졌어요. 파란 비상등만 켜진 바닷속 터널, 친구들 침낭은 모두 텅 비었어요. 방송: “누수 감지 — 수밀문 잠금.” 머리 위에서 “끼익… 끼익…”',
   hints: [
     '가운데 <b>칠판(활동지)</b>을 읽고 터널 유리 가까이에서 모래·바위에 숨은 바다 친구 셋을 찾아요. 동쪽 끝 <b>당직 책상</b>과 <b>먹이 시간표</b>도 살펴봐요.',
@@ -344,8 +345,8 @@ const room1 = {
     col(14.3, 2.5, .9);
     /* 침낭들 */
     const bagCols = [0xe53935, 0x1e88e5, 0x43a047, 0xfdd835, 0x8e24aa, 0xfb8c00, 0x00897b]; const bags = new THREE.Group(); S.add(bags);
-    for (let i = 0; i < 26; i++) { const x = -11.4 + i * .93; if (Math.abs(x + 1.6) < .5 || Math.abs(x - 2.6) < .6) continue; const g = new THREE.Group(); g.position.set(x, 0, 1.45 + (i % 2) * .12); g.rotation.y = (rr() - .5) * .15; bags.add(g); const bm = M(bagCols[i % 7], { r: .85 }); const bb = box(.78, .14, 1.75, bm); bb.position.y = .07; g.add(bb); const flap = box(.76, .04, .7, bm); flap.position.set(.12, .16, -.25); flap.rotation.set(.08, 0, -.25); g.add(flap); g.add(at(box(.6, .12, .34, M(0xf5f5f5, { r: .9 })), 0, .13, .7)); if (i % 3 === 0) g.add(at(box(.3, .3, .18, M(bagCols[(i + 3) % 7], { r: .8 })), .2, .15, -1.1)); }
-    const my = new THREE.Group(); my.position.set(-12.5, 0, 1.4); P.add(my); my.add(at(box(.82, .16, 1.8, M(0x5c6bc0, { r: .85 })), 0, .08, 0)); my.add(at(box(.6, .12, .34, M(0xf5f5f5, { r: .9 })), 0, .14, .72));
+    for (let i = 0; i < 26; i++) { const x = -11.4 + i * .93; if (Math.abs(x + 1.6) < .5 || Math.abs(x - 2.6) < .6) continue; const g = new THREE.Group(); g.position.set(x, 0, 1.45 + (i % 2) * .12); g.rotation.y = (rr() - .5) * .15; bags.add(g); const bm = M(bagCols[i % 7], { r: .85 }); { const cb = campBag(c, bagCols[i % 7]); if (cb) { cb.rotation.y = Math.PI; cb.scale.setScalar(.95); g.add(cb); if (i % 3 === 0) g.add(at(box(.3, .3, .18, M(bagCols[(i + 3) % 7], { r: .8 })), .2, .15, -1.1)); continue; } } const bb = box(.78, .14, 1.75, bm); bb.position.y = .07; g.add(bb); const flap = box(.76, .04, .7, bm); flap.position.set(.12, .16, -.25); flap.rotation.set(.08, 0, -.25); g.add(flap); g.add(at(box(.6, .12, .34, M(0xf5f5f5, { r: .9 })), 0, .13, .7)); if (i % 3 === 0) g.add(at(box(.3, .3, .18, M(bagCols[(i + 3) % 7], { r: .8 })), .2, .15, -1.1)); }
+    const my = new THREE.Group(); my.position.set(-12.5, 0, 1.4); P.add(my); const mb = campBag(c, 0x5c6bc0); if (mb) { mb.rotation.y = Math.PI; my.add(mb); } else { my.add(at(box(.82, .16, 1.8, M(0x5c6bc0, { r: .85 })), 0, .08, 0)); my.add(at(box(.6, .12, .34, M(0xf5f5f5, { r: .9 })), 0, .14, .72)); }
     const plush = shark(c, 1.15, 0x5c8fc7, spotTex(c, '#5c8fc7')); plush.position.set(0, .3, -.05); plush.rotation.set(0, Math.PI / 2, Math.PI / 2 * .0); plush.scale.y = 1.4; my.add(plush); obj('mybag', my, [-12.5, -.2], '내 침낭', 1.4);
     const nb = new THREE.Group(); nb.position.set(-5.8, .17, 1.5); P.add(nb); nb.add(at(box(.34, .03, .24, M(0xffffff, { r: .8 })), 0, 0, 0)); nb.add(at(box(.34, .035, .02, M(0xe53935)), 0, 0, -.12)); obj('rumor', nb, [-5.8, .1], '친구 수첩', 1.4);
     /* 칠판(활동지)·탐험 키트 */
@@ -438,7 +439,7 @@ const room2 = {
   bounds: { type: 'rect', hw: H2.W - .4, hd: H2.D - .4 },
   start: { x: -6, z: 9.6, yaw: 0 },
   backStart: { x: 14.6, z: -8.4, yaw: Math.PI / 2 },
-  bg: 0x03111c, exposure: 1.3, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub'], decoys: ['jelly', 'touch', 'sci', 'bluewhale', 'entry'],
+  bg: 0x03111c, exposure: 1.3, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub', 'bagkit'], decoys: ['jelly', 'touch', 'sci', 'bluewhale', 'entry'],
   intro: '수밀문을 지나자 뒤에서 “쿵!” 다시 잠겼어요. 천장 높은 대형 수조관, 북쪽 큰 창 밖은 깜깜한 진짜 바다… 저 멀리 불빛 두 개가 깜빡여요.',
   hints: [
     '동쪽을 살펴봐요: 빈 <b>문어 수조</b>, 바닥의 <b>물 자국</b>, <b>사육사 준비대</b> 서랍, 벽의 <b>배전반</b>. 서랍을 열려면 남쪽 벽 <b>먹이 그물 포스터</b>를 자외선 손전등으로 비춰 봐요.',
@@ -693,7 +694,7 @@ const room3 = {
   bounds: { type: 'rect', hw: L3.W - .4, hd: L3.D - .4 },
   start: { x: -6.4, z: 4.0, yaw: -.96 },
   backStart: { x: -6.4, z: 4.0, yaw: -.96 },
-  bg: 0x1b2430, exposure: 1.15, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub'], decoys: ['gear', 'tools', 'ladder', 'charger'],
+  bg: 0x1b2430, exposure: 1.15, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub', 'bagkit'], decoys: ['gear', 'tools', 'ladder', 'charger'],
   intro: '직원 문 너머는 노란 크레인이 매달린 문풀 연구실. 바닥 한가운데 바닷물이 찰랑이는 커다란 웅덩이가 있어요. 동쪽 상자 속에서 “끼익… 탁탁” 소리가!',
   hints: [
     '문풀 <b>제어판</b>에 세 가지를 맞춰요: ① 공기 압력(북쪽 벽 표 + 터널의 수심) ② 받침대 깊이(크레인 옆 안내판 + 대형 수조관의 해콩호 안내판) ③ 유도등 개수(바닥의 문풀 크기 + 방송에서 들은 간격). 동쪽 <b>거름망 상자</b>도 살펴봐요.',

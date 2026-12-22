@@ -29,6 +29,7 @@ function plume(c, P, x, y, z, s, n) { const T = glowTex(c, '120,110,105'); const
 function plumeStep(Pl, tt, k = 1) { Pl.arr.forEach(o => { const q = (tt * .05 + o.o) % 1; o.sp.position.set(Pl.x + Math.sin(o.o * 20) * Pl.s * .2 + q * Pl.s * 1.6, Pl.y + q * Pl.s * 4, Pl.z + Math.cos(o.o * 20) * Pl.s * .2); o.sp.scale.setScalar(Pl.s * (.6 + q * 1.6)); o.sp.material.opacity = .55 * (1 - q) * k; }); }
 function sea(c, P, y) { const { THREE } = c; const t = c.ctex(256, 256, (g, w, h) => { g.fillStyle = '#1d6a90'; g.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { const x = rr() * w, y2 = rr() * h, l = 10 + rr() * 24; g.strokeStyle = `rgba(255,255,255,${.1 + rr() * .2})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y2); g.quadraticCurveTo(x + l / 2, y2 - 4, x + l, y2); g.stroke(); } }, [50, 50]); const m = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshBasicMaterial({ map: t, fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; P.add(m); return { m, t }; }
 function lanternM(c, P, x, y, z) { const { THREE, M, box, cyl, at } = c; const g = new THREE.Group(); g.position.set(x, y, z); P.add(g); g.add(at(cyl(.01, .01, .5, M(0x222222), 4), 0, -.25, 0)); g.add(at(box(.26, .34, .26, M(0xffd27a, { e: 0xffb040, ei: 1.4 })), 0, -.68, 0)); g.add(at(box(.3, .06, .3, M(0x333333)), 0, -.48, 0)); const L = new THREE.PointLight(0xffc070, 5, 9, 1.4); L.position.y = -.8; g.add(L); return g; }
+function campBag(c, col) { const m = c.MD && c.MD('bagkit'); if (!m) return null; let q = null; const o = c.byName(m, 'bag'); o && o.traverse(z => { if (!q && z.isMesh) q = z.geometry; }); if (!q) return null; const mt = c.M(0xffffff, { r: .95 }).clone(); mt.vertexColors = true; return new c.THREE.Mesh(c.tint(q, col, 0xfaf3e6, 0x3a3f46), mt); }
 /* 블렌더 모델 (파일이 없으면 예전 도형) */
 function dinoSkeleton(c, s, col = 0xe8dcc0) { const m = c.MD && c.MD('dino'); if (!m) return dinoSkeletonOld(c, s, col); const g = new c.THREE.Group(); g.add(m); g.scale.setScalar(s); return g; }
 function dinoSkeletonOld(c, s, col = 0xe8dcc0) { const { THREE, M, cyl, sph, at } = c; const g = new THREE.Group(); const bm = M(col, { r: .8 }); const spine = []; for (let i = 0; i < 22; i++) { const t = i / 21; const x = -2.4 + t * 5.0; const y = 1.6 + Math.sin(t * Math.PI) * .5 - (t > .8 ? (t - .8) * 1.4 : 0) + (t < .2 ? (.2 - t) * -1.2 : 0); const v = at(sph(.09 + Math.sin(t * Math.PI) * .05, bm, 8), x, y, 0); g.add(v); spine.push([x, y]); } for (let i = 5; i < 14; i++) { const [x, y] = spine[i]; const rib = new THREE.Mesh(new THREE.TorusGeometry(.42 - Math.abs(i - 9.5) * .04, .035, 6, 14, Math.PI), bm); rib.position.set(x, y - .38, 0); rib.rotation.set(0, Math.PI / 2, Math.PI); g.add(rib); } const skull = new THREE.Group(); skull.position.set(2.9, 2.0, 0); g.add(skull); const sk = at(sph(.32, bm, 12), 0, 0, 0); sk.scale.set(1.5, .9, .8); skull.add(sk); const jaw = at(sph(.22, bm, 10), .35, -.22, 0); jaw.scale.set(1.6, .45, .7); skull.add(jaw); for (let i = 0; i < 6; i++) { const tooth = new THREE.Mesh(new THREE.ConeGeometry(.03, .1, 5), M(0xffffff)); tooth.position.set(.15 + i * .1, -.12, .12); tooth.rotation.x = Math.PI; skull.add(tooth); } skull.add(at(sph(.08, M(0x2a2018), 8), .1, .08, .24)); for (const [hx, ln, ang] of [[-1.0, 1.4, .12], [-.75, 1.4, .04], [1.6, .7, .45], [1.8, .7, .3]]) { const leg = new THREE.Group(); leg.position.set(hx, ln > 1 ? 1.5 : 1.75, hx < 0 ? .15 : .25); g.add(leg); leg.add(at(cyl(.07, .05, ln, bm, 6), 0, -ln / 2, 0)); leg.rotation.z = ang; leg.add(at(sph(.08, bm, 6), 0, -ln, 0)); } g.scale.setScalar(s); return g; }
@@ -46,7 +47,7 @@ const room1 = {
   id: 'base', far: 600, name: '탐험 기지',
   bounds: { type: 'rect', hw: 8.6, hd: 5.6 },
   start: { x: 0, z: 4.4, yaw: 0 }, backStart: { x: -6.4, z: -4.2, yaw: Math.PI },
-  bg: 0x1a1410, exposure: 1.15, models: ['dino', 'heli'], decoys: ['window', 'map', 'bunk'],
+  bg: 0x1a1410, exposure: 1.15, models: ['dino', 'heli', 'bagkit'], decoys: ['window', 'map', 'bunk'],
   sparkY: { strata: 2.2, beaker: 1.6, angle: 1.6, seismo: 1.6, crates: 1.6, door: 2.8, window: 2.6, map: 2.6, bunk: 1.2 },
   intro: '⛺ <b>탐험 기지</b><br>쿠르르릉! 바닥이 흔들리고 기지 문이 잠겼어요. 창밖의 화산이 시커먼 연기를 뿜어요. 마루 대장님은 자료를 모으러 나가셨대요…',
   hints: ['<b>지층 표본</b>·<b>혼합물 실험대</b>·<b>삼각자 제도대</b>를 풀어요. <b>지진계</b> 옆에도 쓸 만한 게 있어요. 문 열쇠는 <b>짐 상자 틈</b> 깊숙이 떨어져 있어요.', '지층은 아래층이 먼저 쌓여요. 자석과 긴 막대를 소지품에서 차례로 눌러 합쳐 자석 막대를 만들고, 골라서 짐 상자 틈에 써요.', '지층: ㉱ → ㉰ → ㉯ → ㉮. 콩·좁쌀 = 체, 철가루 = 자석, 흙탕물 = 거름종이, 소금물 = 증발. 삼각형: 180 − 50 − 70 = <b>60</b>.'],
@@ -78,7 +79,7 @@ const room1 = {
     for (const x of [-1.8, -.6, .6]) col(x, -4.6, .75); obj('crates', cr, [-.6, -3.0], '짐 상자 틈', 2.0);
     /* 지도·침상·창 */
     const mp = screen(c, 2.4, 1.6, 360, 240, (g, w, h) => { g.fillStyle = '#f0dcb0'; g.fillRect(0, 0, w, h); g.fillStyle = '#7fb069'; g.beginPath(); g.ellipse(180, 130, 140, 90, 0, 0, 7); g.fill(); g.fillStyle = '#6d4c41'; g.beginPath(); g.moveTo(200, 60); g.lineTo(250, 150); g.lineTo(150, 150); g.fill(); g.fillStyle = '#ff5722'; g.beginPath(); g.arc(200, 70, 10, 0, 7); g.fill(); TXT(g, '⛺ 기지 → 🦴 동굴 → 🔭 전망대', w / 2, 220, 20, '#3e2723'); TXT(g, '화산섬 지도', w / 2, 24, 24, '#3e2723'); }); mp.position.set(4.2, 2.6, 5.97); mp.rotation.y = Math.PI; P.add(mp); const mpH = new THREE.Group(); mpH.position.set(4.2, 0, 5.8); P.add(mpH); put(mpH, hitBox(c, 2.4, 1.8, .3)).position.y = 2.6; obj('map', mpH, [4.2, 4.4], '화산섬 지도', 2.2);
-    const bu = new THREE.Group(); bu.position.set(-4.4, 0, 5.0); P.add(bu); bu.add(at(box(2.4, .5, 1.0, M(0x6d4c41)), 0, .25, 0)); bu.add(at(box(2.2, .2, .9, M(0x5c6bc0, { r: 1 })), 0, .6, 0)); col(-4.4, 5.0, 1.2); obj('bunk', bu, [-4.4, 3.8], '침낭', 1.8);
+    const bu = new THREE.Group(); bu.position.set(-4.4, 0, 5.0); P.add(bu); bu.add(at(box(2.4, .5, 1.0, M(0x6d4c41)), 0, .25, 0)); { const cb = campBag(c, 0x5c6bc0); if (cb) { cb.rotation.y = Math.PI / 2; cb.position.y = .5; bu.add(cb); } else bu.add(at(box(2.2, .2, .9, M(0x5c6bc0, { r: 1 })), 0, .6, 0)); } col(-4.4, 5.0, 1.2); obj('bunk', bu, [-4.4, 3.8], '침낭', 1.8);
     const wH = new THREE.Group(); wH.position.set(0, 0, -5.9); P.add(wH); put(wH, hitBox(c, 4, 2.6, .2)).position.y = 2.3; obj('window', wH, [2.8, -3.6], '창밖의 화산', 2.4);
     /* 문(서쪽 북) → 동굴 */
     r.dg = new THREE.Group(); r.dg.position.set(-8.95, 0, -4.6); r.dg.rotation.y = Math.PI / 2; P.add(r.dg); r.dg.add(at(box(1.8, 2.9, .12, M(0x4e342e)), 0, 1.45, 0)); r.dp = new THREE.Group(); r.dp.position.x = -.75; r.dg.add(r.dp); r.dp.add(at(box(1.5, 2.6, .1, M(0x795548, { r: .8 })), .75, 1.3, .06)); r.dp.add(at(box(.2, .3, .1, M(0xc9a227, { e: 0x3a2800, ei: .5 })), 1.25, 1.3, .12)); const ldl = label(c, 1.6, .3, '🦴 화석 동굴', '#3e2723', '#ffe0b2', 26); ldl.position.set(0, 3.1, .07); r.dg.add(ldl);
@@ -137,7 +138,7 @@ const room2 = {
   id: 'cave', far: 600, name: '화석 동굴',
   bounds: { type: 'rect', hw: 10.4, hd: 7.4 },
   start: { x: 9.0, z: 5.6, yaw: .7 }, backStart: { x: 9.0, z: 5.6, yaw: .7 },
-  bg: 0x0a0808, exposure: 1.2, models: ['dino', 'heli'], decoys: ['crystal', 'pool'],
+  bg: 0x0a0808, exposure: 1.2, models: ['dino', 'heli', 'bagkit'], decoys: ['crystal', 'pool'],
   sparkY: { rocks: .6, fossil: 2.2, mirror: 2.0, vent: 1.6, prints: .4, skeleton: 3.0, door: 2.8, back: 2.6, crystal: 1.8, pool: .6 },
   intro: '🦴 <b>화석 동굴</b><br>너무 어두워요! “쿠오오오—” 깊은 곳에서 울음소리가 울려요. 바닥에는 내 몸보다 큰 <b>발자국</b>이… 헤드랜턴을 골라 어두운 바닥을 비춰 보세요!',
   hints: ['헤드랜턴을 소지품에서 골라 <b>어두운 바닥</b>에 써요. 동굴이 환해지면 붓을 찾아 <b>흙 묻은 바위</b>를 털어요. 울음소리가 나는 <b>바위틈</b>과 <b>발자국</b>도 조사해요.', '화석은 그 생물이 살던 곳을 알려 줘요. 거울에 헤드랜턴을 비추면 글자가 나타나요. 거울에 비친 글자는 좌우가 바뀌어요.', '공룡 뼈 = 육지 동물, 고사리 = 육지 식물, 삼엽충 = 바다 동물. 문: <b>마그마</b>.'],
@@ -231,7 +232,7 @@ const room3 = {
   id: 'deck', far: 600, name: '화산 전망대',
   bounds: { type: 'rect', hw: 11.4, hd: 8.4 },
   start: { x: -9.6, z: 6.6, yaw: -.6 },
-  bg: 0x8a9aa8, exposure: 1.05, models: ['dino', 'heli'], decoys: ['scope', 'sign', 'bench'],
+  bg: 0x8a9aa8, exposure: 1.05, models: ['dino', 'heli', 'bagkit'], decoys: ['scope', 'sign', 'bench'],
   sparkY: { kit: 1.2, volcano: 1.8, radio: 1.8, scope: 1.8, sign: 2.2, bench: 1.0, back: 2.6, pad: .6 },
   intro: '🌋 <b>화산 전망대</b><br>바다 건너 거대한 화산이 연기를 뿜어요! 무전기로 <b>구조 헬리콥터</b>를 불러야 해요. 착륙장은 비어 있어요.',
   hints: ['<b>구급 상자</b>의 지진 안전 퀴즈를 풀면 건전지가 나와요. <b>화산 모형</b>도 풀어 보석을 모아요.', '건전지를 골라 <b>무전기</b>에 넣은 뒤, 보석 세 개의 숫자를 무전기 그림 순서대로 입력해요(소지품을 눌러 숫자 확인).', '지진: 책상 아래로, 계단으로 넓은 곳에. 화산 가스 = 기체, 용암 = 액체, 화산재·화산탄 = 고체. 무전기: 🟢 2 · 🔵 9 · 🔴 6 → <b>296</b>.'],

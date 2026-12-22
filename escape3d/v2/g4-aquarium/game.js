@@ -15,7 +15,7 @@
      구명조끼 보관함(pick 정다각형: 정삼각형·정사각형·정오각형·정육각형), 물때 기록판·수문 조작판(dial 10분마다 12 cm → 5시 40분), 동쪽 수로의 주황 구조 보트
    탈출: 열쇠를 꽂으면 물결 쌤이 운전, 할매를 싣고 수로를 따라 수문 밖 새벽 바다로 → 해 뜨는 6시, 느릿 할매 방류 → 바닷가 광장의 친구들 손 흔들기.
    교과: 4-1 과학 지층과 화석, 4-2 과학 화산과 지진(지진 대처), 4-2 수학 다각형(대각선·정다각형), 4-1 수학 규칙 찾기, 국어 관용 표현.
-   엔진(kit.js·engine2.js)은 고치지 않아요. models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam'] — 모두 기본 도형으로 지었어요. */
+   엔진(kit.js·engine2.js)은 고치지 않아요. models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam', 'bagkit'] — 모두 기본 도형으로 지었어요. */
 /* ---------- 공통 도우미 ---------- */
 const TXT = (g, s, x, y, size, col = '#333', al = 'center') => { g.font = `${size}px Jua, sans-serif`; if (g.measureText && g.canvas) { const mw = g.canvas.width * .94; let z = size; while (z > 8 && g.measureText(s).width > mw) { z -= 2; g.font = `${z}px Jua, sans-serif`; } } g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 const TXTW = (g, s, x, y, size, col, maxW, al = 'center') => { let z = size; g.font = `${z}px Jua, sans-serif`; while (z > 8 && g.measureText && g.measureText(s).width > maxW) { z -= 1; g.font = `${z}px Jua, sans-serif`; } g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, x, y); };
@@ -155,6 +155,7 @@ function mermaid(c, o = {}) { const m = c.MD && c.MD('mermaid'); if (!m) return 
   const arms = [n('armL'), n('armR')], head = n('head'), tail = [0, 1, 2, 3].map(k => n('tail' + k)); let slate = null;
   if (o.slate) { slate = screen(c, .46, .34, 256, 190, o.slate); slate.position.set(0, .3, .36); g.add(slate); g.add(at(box(.5, .38, .02, M(0xeceff1, { r: .6 })), 0, .3, .345)); arms.forEach((p, i) => { p.rotation.x = -1.05; p.rotation.z = (i ? -1 : 1) * .12; }); }
   return { g, tail, arms, head, slate }; }
+function campBag(c, col) { const m = c.MD && c.MD('bagkit'); if (!m) return null; let q = null; const o = c.byName(m, 'bag'); o && o.traverse(z => { if (!q && z.isMesh) q = z.geometry; }); if (!q) return null; const mt = c.M(0xffffff, { r: .95 }).clone(); mt.vertexColors = true; return new c.THREE.Mesh(c.tint(q, col, 0xfaf3e6, 0x3a3f46), mt); }
 /* 산호: 색은 재질로 칠해서 같은 색끼리 합쳐 그려요 */
 function coralMesh(c, kind, m) { const q = c.MD && c.MD(['coralA', 'coralC', 'coralB'][kind % 3]); if (!q) return null; let geo = null; q.traverse(o => { if (o.isMesh) geo = o.geometry; }); return geo ? new c.THREE.Mesh(geo, m) : null; }
 function mermaidOld(c, o = {}) { const { THREE, M, box, cyl, sph, at } = c; const g = new THREE.Group(); const skin = M(0xf2c9a6, { r: .7 }), top = M(o.top ?? 0x7e57c2, { r: .5 }), hairM = M(0x2a1a12, { r: .9 });
@@ -228,7 +229,7 @@ const room0 = {
   id: 'fossil', name: '화석·심해관',
   bounds: { type: 'rect', hw: 9, hd: 6 },
   start: { x: 0, z: 4.2, yaw: .3 }, backStart: { x: 7.3, z: .9, yaw: Math.PI / 2 },
-  bg: 0x050c18, exposure: 1.25, models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam'], decoys: ['jelly', 'angler', 'whale', 'fallen', 'blocked'],
+  bg: 0x050c18, exposure: 1.25, models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam', 'bagkit'], decoys: ['jelly', 'angler', 'whale', 'fallen', 'blocked'],
   sparkY: { intercom: 1.95, poster: 2.4, strata: 3.0, fossilbox: 1.4, nautilus: 2.6, wdoor: 2.75 },
   intro: '쿠르르릉! 바닥이 흔들리고 불이 꺼졌어요… 비상등이 켜지고, 수중 터널로 가는 방수문이 ‘쿵!’ 닫혀 버렸어요.',
   hints: [
@@ -385,7 +386,7 @@ const room1 = {
   id: 'tunnel', name: '수중 터널',
   bounds: { type: 'circle', r: 12.55 },
   start: { x: .9, z: -10.1, yaw: -Math.PI / 2 }, backStart: { x: .9, z: 10.1, yaw: -Math.PI / 2 },
-  bg: 0x0b4a70, exposure: 1.15, models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam'], decoys: ['sleepbag', 'lantern', 'fishboard', 'r0door', 'clam'],
+  bg: 0x0b4a70, exposure: 1.15, models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam', 'bagkit'], decoys: ['sleepbag', 'lantern', 'fishboard', 'r0door', 'clam'],
   sparkY: { mermaid: 2.3, tent: 1.3, campboard: 2.1, uvglass: 2.3, windows: 2.2, staffdoor: 2.5 },
   intro: '방수문을 지나자 온 사방이 바다! 동그란 고리 모양 수중 터널이에요. 캠프 침낭이 흩어져 있고… 쿵… 쿵… 어디선가 묵직한 소리가 울려요.',
   hints: [
@@ -457,7 +458,7 @@ const room1 = {
     r.mer = mermaid(c, { slate: drawSlate }); r.mer.g.scale.setScalar(1.15); { const [x, z] = polar(6.85, 0); r.mer.g.position.set(x, .95, z); r.mer.g.rotation.y = faceOut(0); P.add(r.mer.g); r.mer.g.visible = false; const hb = hitBox(c, 1.0, 2.2, .6, .5); r.mer.g.add(hb); obj('mermaid', r.mer.g, polar(8.1, 0), '수중 칠판을 든 인어', 2.4); }
     /* 캠프 자리 */
     const bagCols = [0xef5350, 0x42a5f5, 0x66bb6a, 0xffca28, 0xab47bc, 0x26a69a, 0xff7043, 0x8d6e63];
-    [[11.3, -.3], [11.3, -.16], [11.3, .02], [11.3, .16], [11.3, .3], [8.7, -.32], [8.7, -.18], [8.7, .2]].forEach(([R, p], i) => { const g = new THREE.Group(); const [x, z] = polar(R, p); g.position.set(x, 0, z); g.rotation.y = -p; S.add(g); const bag = new THREE.Mesh(new THREE.CapsuleGeometry(.3, 1.2, 4, 10), M(bagCols[i], { r: .85 })); bag.rotation.z = Math.PI / 2; bag.scale.set(.42, .85, .9); bag.position.y = .12; g.add(bag); g.add(at(box(.34, .09, .46, M(0xfafafa, { r: .9 })), (R > 10 ? 1 : -1) * .7, .1, 0)); });
+    [[11.3, -.3], [11.3, -.16], [11.3, .02], [11.3, .16], [11.3, .3], [8.7, -.32], [8.7, -.18], [8.7, .2]].forEach(([R, p], i) => { const g = new THREE.Group(); const [x, z] = polar(R, p); g.position.set(x, 0, z); g.rotation.y = -p; S.add(g); { const cb = campBag(c, bagCols[i]); if (cb) { cb.rotation.y = R > 10 ? -Math.PI / 2 : Math.PI / 2; g.add(cb); return; } } const bag = new THREE.Mesh(new THREE.CapsuleGeometry(.3, 1.2, 4, 10), M(bagCols[i], { r: .85 })); bag.rotation.z = Math.PI / 2; bag.scale.set(.42, .85, .9); bag.position.y = .12; g.add(bag); g.add(at(box(.34, .09, .46, M(0xfafafa, { r: .9 })), (R > 10 ? 1 : -1) * .7, .1, 0)); });
     { const [x, z] = polar(11.95, .02); const bp = new THREE.Group(); bp.position.set(x, 0, z); bp.rotation.y = faceIn(.02); S.add(bp); bp.add(at(box(.42, .5, .24, M(0xff7043, { r: .8 })), 0, .25, 0)); bp.add(at(box(.3, .2, .06, M(0xffab91)), 0, .2, .14)); }
     hotspot(c, 'sleepbag', ...polar(11.3, .02), 1.6, .4, .8, polar(10.3, .02), '내 침낭', 1.6);
     { const [x, z] = polar(9.6, -.12); const lt = new THREE.Group(); lt.position.set(x, 0, z); P.add(lt); lt.add(at(cyl(.1, .12, .06, M(0x263238), 12), 0, .03, 0)); lt.add(at(cyl(.09, .09, .22, basicM(c, 0xffcc80), 12), 0, .17, 0)); lt.add(at(cyl(.1, .1, .05, M(0x263238), 12), 0, .31, 0)); lt.add(at(new THREE.Mesh(new THREE.TorusGeometry(.07, .01, 4, 12, Math.PI), M(0x90a4ae, { m: .6 })), 0, .34, 0)); const gl = sprite(c, glowTex(c, '255,200,120'), .9, .6); gl.position.y = .17; lt.add(gl); col(x, z, .15); obj('lantern', lt, [x, z], '캠프 랜턴', 1.5); }
@@ -538,7 +539,7 @@ const room2 = {
   id: 'rescue', name: '바다 동물 구조센터',
   bounds: { type: 'rect', hw: 11, hd: 8 },
   start: { x: -9.4, z: 4.2, yaw: -Math.PI / 2 },
-  bg: 0x0c1822, exposure: 1.1, models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam'], decoys: ['tunneldoor', 'porpoise', 'xray', 'fridge', 'tankwin', 'ssam'],
+  bg: 0x0c1822, exposure: 1.1, models: ['mermaid', 'turtle', 'shark', 'ray', 'angler', 'porpoise', 'fishA', 'fishB', 'nautilus', 'whaleBones', 'kelp', 'coralA', 'coralB', 'coralC', 'clam', 'bagkit'], decoys: ['tunneldoor', 'porpoise', 'xray', 'fridge', 'tankwin', 'ssam'],
   sparkY: { pool: 1.4, chart: 2.2, hatch: 2.1, ssam: 2.1, vestbox: 2.5, tide: 2.6, gatepanel: 1.8, boat: 1.6 },
   intro: '바다 동물 구조센터! 쿵! 쿵! 묵직한 소리가 바로 여기서 울려요. 동그란 풀 속에서 커다란 그림자가 빙글빙글…',
   hints: [
