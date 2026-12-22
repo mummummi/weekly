@@ -45,7 +45,12 @@ header .back{ margin-left:auto; }
 .sec h3{ margin:0; font-family:var(--display); font-weight:400; font-size:1.5rem; }
 .sec p{ margin:2px 0 0; color:#5d5680; }
 .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
-.card{ border:3px solid var(--ink); border-radius:20px; background:#fff; box-shadow:0 5px 0 var(--ink); padding:12px; text-decoration:none; display:flex; gap:10px; align-items:flex-start; }
+.card{ border:3px solid var(--ink); border-radius:22px; background:#fff; box-shadow:0 5px 0 var(--ink); text-decoration:none; display:flex; flex-direction:column; overflow:hidden; transition:transform .12s; }
+.card:hover{ transform:translateY(-4px); }.card:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+.th{ position:relative; display:block; aspect-ratio:16/9; background:var(--c,#FFF1A8); border-bottom:3px solid var(--ink); overflow:hidden; }.th.small{ aspect-ratio:16/6; }
+.th i{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:3.4rem; }.th img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.tx{ display:block; padding:9px 13px 13px; }
+.gbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:16px 0 4px; font-size:1.1rem; }.gbar button{ font:400 1.2rem var(--round); color:var(--ink); border:3px solid var(--ink); border-radius:999px; background:#fff; padding:8px 18px; box-shadow:0 4px 0 var(--ink); cursor:pointer; }.gbar button.on{ background:var(--sun); transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
 .card .e{ font-size:2.2rem; line-height:1; width:54px; height:54px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; border:2.5px solid var(--ink); border-radius:16px; background:var(--c,#FFF1A8); }
 .card h4{ margin:0; font-family:var(--display); font-weight:400; font-size:1.2rem; }
 .card .r{ font-size:.9rem; color:#8a5a00; }
@@ -61,11 +66,13 @@ header .back{ margin-left:auto; }
 <div class="wrap">
   <header>
     <h1>🎮 학년별 학습 게임</h1>
-    <a class="btn back" href="../">🏠 주간 멈뭄미</a>
+    <span class="back" id="back"></span>
   </header>
-  <p class="lead">게임을 고르고 <b>학년</b>을 누르면 그 학년에 맞는 문제로 바로 시작해요. 모든 게임은 로그인 없이 이 기기에 기록돼요. 방탈출은 아래 <b>학년별 방탈출 모음집</b>에 있어요.</p>
+  <div id="gbar" class="gbar"></div>
+  <p class="lead" id="lead"></p>
   <div id="pick"></div>
   <div id="list"></div>
+  <div id="free"></div>
   <div class="sec"><h3>🔐 학년별 방탈출 모음집</h3><p>방탈출을 깨면 코인이 쌓이고, 모음집에서 캐릭터 뽑기도 할 수 있어요.</p></div>
   <div class="esc" id="esc"></div>
   <p class="foot">멈뭄미쌤이 만든 게임 · 학년을 누르면 그 학년 모음집 사이트의 게임이 열려요<br>여기서 깬 게임도 그 학년 모음집의 레벨·코인에 함께 쌓여요</p>
@@ -81,13 +88,18 @@ const SECS = [
   ['sim', '🏪 시뮬레이션', '가게·농장·놀이공원을 운영하며 계산하고 전략을 세워요. 혼자 또는 짝·모둠으로 해요.', '#CFF3E2'],
   ['new', '🎲 새로운 장르', '이야기 모험, 보드게임, 코딩처럼 색다른 방식으로 문제를 풀어요.', '#CFEAFF'],
   ['coop', '🤝 함께하는 협동 게임', '여러 명이 각자 기기로 말을 주고받거나 학교를 돌아다니며 함께 풀어요.', '#FFD6E7'],
-  ['kid', '🌱 처음 놀이터', '1~2학년 친구들이 손가락으로 끌고 누르며 쉽게 즐기는 놀이예요.', '#E4F6C8']
+  ['kid', '🌱 쉬운 놀이터', '1~4학년 친구들이 손가락으로 끌고 누르며 쉽게 즐기는 놀이예요.', '#E4F6C8']
 ];
 /* topic: math = 학년별 계산 / quiz = 학년별 여러 과목 / grade = 학년 수준 문제 */
 const GAMES = [
   { id: 'defense', sec: 'arc', e: '🏰', n: '계산 디펜스', f: 'defense.html', topic: 'math', d: '계산 문제를 든 몬스터가 몰려와요! 정답을 입력해 대포를 쏘고 성을 지켜요. 마지막엔 드래곤 보스!', tags: ['웨이브 방어', '혼자 하기'], tips: ['계산을 빨리 정확하게 하는 연습에 좋아요.', '쉬움·보통·어려움 중에서 골라 시작해요.'] },
   { id: 'race', sec: 'arc', e: '🏎️', n: '계산 레이싱 그랑프리', f: 'race.html', topic: 'math', d: '정답을 맞힐 때마다 부스터 가속! 사막·눈길·우주 서킷 3경주로 그랑프리 우승에 도전해요.', tags: ['3경주', '빠르게 풀기'], tips: ['짧게 집중해서 하는 계산 연습에 알맞아요.'] },
   { id: 'idle', sec: 'arc', e: '👑', n: '꼬마 왕국 키우기', f: 'idle.html', topic: 'math', d: '문제로 금화를 모아 건물을 짓고 왕의 성을 완성해요. 가끔 나타나는 용도 물리쳐요!', tags: ['키우기', '10~20분'], tips: ['10~20분 정도 걸려서 한 차시 안에 끝내기 좋아요.'] },
+  { id: 'ox', sec: 'quest', e: '⭕', n: 'OX 퀴즈 달리기', f: 'ox.html', topic: 'quiz', d: '맞으면 O, 틀리면 X로 달려가요! 우리 학년 여러 과목 문제가 나와요.', tags: ['OX 퀴즈', '빠르게 풀기'], tips: ['단원 정리 활동으로 가볍게 하기 좋아요.'] },
+  { id: 'balloon', sec: 'quest', e: '🎈', n: '풍선 팡팡 퀴즈', f: 'balloon.html', topic: 'quiz', d: '정답이 적힌 풍선을 찾아 팡팡 터뜨려요!', tags: ['풍선', '빠르게 풀기'], tips: ['짧은 시간에 여러 문제를 풀어요.'] },
+  { id: 'sort', sec: 'quest', e: '🏭', n: '척척 분류 공장', f: 'sort.html', topic: 'quiz', d: '컨베이어 벨트에 실려 오는 물건을 알맞은 상자에 척척! 이어서 맞히면 피버, 황금 상자는 점수 3배.', tags: ['분류하기', '콤보'], tips: ['과학·사회·국어·수학 개념을 기준에 따라 나누는 연습이에요.'] },
+  { id: 'memory', sec: 'quest', e: '🃏', n: '기억력 짝꿍 카드', f: 'memory.html', topic: 'quiz', d: '문제 카드와 답 카드, 낱말과 뜻 카드의 짝을 찾아요.', tags: ['짝 맞추기', '기억력'], tips: ['용어와 뜻을 익히는 복습에 좋아요.'] },
+  { id: 'tug', sec: 'coop', e: '🪢', n: '우리 반 줄다리기 퀴즈', f: 'tug.html', topic: 'quiz', d: '한 화면에서 두 팀이 같은 문제를 풀어요. 먼저 맞힌 팀이 밧줄을 당겨요! 로봇과 대결도 할 수 있어요.', tags: ['두 팀 대결', '전자칠판'], tips: ['전자칠판에 띄우고 두 팀으로 나누어 하면 신나요.'] },
   { id: 'battle', sec: 'quest', e: '⚔️', n: '지식 몬스터 배틀', f: 'quest/battle.html', topic: 'quiz', d: '5개 섬을 모험하며 문제를 맞혀 스킬을 쓰고 보스를 물리쳐요. 무한의 탑도 있어요.', tags: ['RPG', '코인'], tips: ['여러 과목 복습에 좋아요.', '모은 코인은 그 학년 방탈출 모음집의 「내 캐릭터 · 뽑기」에서 써요.'] },
   { id: 'runner', sec: 'quest', e: '🏃', n: '지식 런너', f: 'quest/runner.html', topic: 'quiz', d: '정답 문으로 달려라! 끝없이 달리며 문제를 풀어요.', tags: ['달리기', '코인'], tips: ['짧은 시간에 여러 문제를 빠르게 풀어요.', '모은 코인은 캐릭터 뽑기에 써요.'] },
   { id: 'merge', sec: 'quest', e: '🧱', n: '지식 머지', f: 'quest/merge.html', topic: 'quiz', d: '문제를 맞히고 블록을 합쳐서 성을 키워요.', tags: ['합치기', '코인'], tips: ['천천히 생각하며 푸는 친구에게 잘 맞아요.', '모은 코인은 캐릭터 뽑기에 써요.'] },
@@ -96,6 +108,7 @@ const GAMES = [
   { id: 'farm', sec: 'sim', e: '🌱', n: '우리 반 꼬마 농장', f: 'farm.html', topic: 'grade', d: '씨앗을 심고 물을 주고 벌레를 잡아요! 날씨와 시장 값을 보고 작물을 키워 팔아요.', tags: ['1인·모둠', '식물 키우기', '경제'], tips: ['혼자 또는 모둠으로 해요.', '식물 기르기와 경제를 함께 다뤄요.'] },
   { id: 'park', sec: 'sim', e: '🎢', n: '놀이공원 사장님', f: 'park.html', topic: 'grade', d: '놀이기구를 짓고 입장료를 정해요. 손님이 즐거우면 밤마다 불꽃놀이가 펑펑!', tags: ['1인·모둠', '경영', '계산'], tips: ['혼자 또는 모둠으로 해요.'] },
   { id: 'shelter', sec: 'sim', e: '🐾', n: '동물 보호소', f: 'shelter.html', topic: 'grade', d: '동물을 돌보고 치료해서 꼭 맞는 새 가족에게 입양 보내요.', tags: ['1인·모둠', '동물 돌봄', '추론'], tips: ['조건을 따져 보며 추론하는 힘을 길러요.'] },
+  { id: 'city', sec: 'sim', e: '🏙️', n: '우리 마을 시장님', f: 'city.html', topic: 'grade', d: '예산으로 집·학교·공원을 짓고 시민이 행복한 마을을 만들어요.', tags: ['도시 만들기', '예산'], tips: ['환경·행복·예산을 함께 생각하는 사회 수업에 어울려요.'] },
   { id: 'island', sec: 'sim', e: '🏝️', n: '무인도에서 살아남기', f: 'island.html', topic: 'math', d: '탐험대장과 살림꾼이 7일 동안 물·식량·나무를 나눠 쓰며 봉화대를 완성해 구조 신호를 보내요!', tags: ['2인 협동', '생존 전략'], tips: ['두 명이 탐험대장·살림꾼을 나눠 맡아요.'] },
   { id: 'story', sec: 'new', e: '📖', n: '갈림길 이야기', f: 'story.html', topic: 'grade', d: '내 선택으로 이야기가 바뀌어요! 친구를 돕고 문제를 풀어 엔딩 3가지를 모두 모아 보세요.', tags: ['선택형 모험', '엔딩 3개'], tips: ['엔딩을 다 모으려고 여러 번 다시 하게 돼요.'] },
   { id: 'board', sec: 'new', e: '🎲', n: '땅따먹기 대모험', f: 'landgame.html', topic: 'grade', d: '주사위를 굴려 땅을 사고 건물을 올려요. 문제를 맞혀야 살 수 있어요! 로봇·냥이와 부자 대결.', tags: ['보드게임', '컴퓨터와 대결'], tips: ['혼자서도 컴퓨터와 대결할 수 있어요.'] },
@@ -104,9 +117,16 @@ const GAMES = [
   { id: 'hunt', sec: 'coop', e: '🗺️', n: '학교 퍼즐 헌트', f: 'hunt.html', topic: 'grade', d: '학교 곳곳의 QR 미션을 찾아가 몸풀기와 문제를 해결하고 보물 조각을 모아 최종 암호를 풀어요!', tags: ['교실 밖 탐험', 'QR'], tips: ['선생님이 먼저 QR 포스터를 인쇄해서 학교 곳곳에 붙여 두어요.', '교실 밖으로 나가는 활동이라 안전 약속을 먼저 정해요.'] },
   { id: 'dragplay', sec: 'kid', e: '🧩', n: '끌어 놓기 놀이터', f: 'dragplay.html', topic: 'grade', grades: [1, 2], d: '분류하기, 짝꿍 카드 뒤집기, 차례대로 줄 세우기를 손가락으로 끌어다 놓으며 해요.', tags: ['끌어 놓기', '분류·기억·순서'], tips: ['태블릿처럼 손가락으로 끌 수 있는 기기에서 하기 좋아요.'] },
   { id: 'village', sec: 'kid', e: '🏘️', n: '꼬마 마을의 하루', f: 'village.html', topic: 'grade', grades: [1, 2], d: '시곗바늘을 돌려 약속 시각을 맞추고, 가게에서 동전을 내고 물건을 사요.', tags: ['시계 보기', '돈 계산'], tips: ['시계 보기와 돈 세기 단원 복습에 알맞아요.'] },
-  { id: 'arcade', sec: 'kid', e: '🎡', n: '놀이공원 미니게임', f: 'arcade.html', topic: 'grade', grades: [1, 2], d: '정답 풍선 터뜨리기, 뛰어 세며 길 찾기, 규칙 잇기! 움직이며 즐기는 놀이예요.', tags: ['풍선 터뜨리기', '길 찾기·규칙'], tips: ['짧은 미니게임이 여러 개라 쉬는 시간처럼 가볍게 하기 좋아요.'] }
+  { id: 'arcade', sec: 'kid', e: '🎡', n: '놀이공원 미니게임', f: 'arcade.html', topic: 'grade', grades: [1, 2], d: '정답 풍선 터뜨리기, 뛰어 세며 길 찾기, 규칙 잇기! 움직이며 즐기는 놀이예요.', tags: ['풍선 터뜨리기', '길 찾기·규칙'], tips: ['짧은 미니게임이 여러 개라 쉬는 시간처럼 가볍게 하기 좋아요.'] },
+  { id: 'toyland', sec: 'kid', e: '🧸', n: '장난감 나라 탈출', f: 'toyland.html', topic: 'grade', grades: [1, 2], d: '밤이 된 장난감 가게에서 물건을 살펴보고 숫자 열쇠를 모아 탈출해요.', tags: ['쉬운 방탈출', '살펴보기'], tips: ['방탈출을 처음 해 보는 친구에게 알맞아요.'] },
+  { id: 'cook', sec: 'kid', e: '🍳', n: '꼬마 요리사 대회', f: 'cook.html', topic: 'grade', grades: [3, 4], d: '재료 창고부터 심사대까지! 문제를 풀어 비밀 요리를 완성해요.', tags: ['쉬운 방탈출', '3단계'], tips: ['3단계로 짧게 끝나요.'] },
+  { id: 'zoo', sec: 'kid', e: '🦁', n: '한밤의 동물원 탈출', f: 'zoo.html', topic: 'grade', grades: [3, 4], d: '펭귄관, 초원 사파리, 곤충관을 지나 동물원을 빠져나가요.', tags: ['쉬운 방탈출', '동물'], tips: ['3단계로 짧게 끝나요.'] },
+  { id: 'town', sec: 'kid', e: '🗺️', n: '우리 고장 탐험대', f: 'town.html', topic: 'grade', grades: [3, 4], d: '시청, 고장 박물관, 전통 시장을 돌며 우리 고장의 비밀을 풀어요.', tags: ['쉬운 방탈출', '우리 고장'], tips: ['3학년 사회 우리 고장 단원과 잘 어울려요.'] }
 ];
-const ESC = [[1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [6, 15]];
+const ESC = [1, 2, 3, 4, 5, 6];
+const COVER = 'sort tug race defense story idle code landgame island city tteok farm shelter park memory'.split(' ');
+const art = (g, n) => { const k = g.f.replace('.html', ''); return k.includes('/') ? '' : `/game${n}grade/art/${COVER.includes(k) ? 'cover' : 'bg'}_${k}.webp`; };
+const thumb = (g, n) => { const a = art(g, n); return `<span class="th" style="--c:${secOf(g.sec)[3]}"><i>${g.e}</i>${a ? `<img loading="lazy" src="${a}" alt="" onerror="this.remove()">` : ''}</span>`; };
 const secOf = id => SECS.find(s => s[0] === id);
 const gradesOf = g => g.grades || ALL;
 const rangeTxt = gs => gs.length === 1 ? `${gs[0]}학년` : `${gs[0]}~${gs[gs.length - 1]}학년`;
@@ -114,6 +134,22 @@ const topicTxt = (g, n) => g.topic === 'math' ? MATH[n] : g.topic === 'quiz' ? `
 const url = (g, n) => `/game${n}grade/${g.f}`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let last = 0; try { last = +localStorage.getItem('play.grade') || 0; } catch (e) {}
+const QP = new URLSearchParams(location.search);
+let G = +QP.get('grade'); if (!(G >= 1 && G <= 6)) G = 0;
+const setGrade = n => { G = n; if (n) { last = n; try { localStorage.setItem('play.grade', n); } catch (e) {} } const q = new URLSearchParams(location.search); q.delete('g'); n ? q.set('grade', n) : q.delete('grade'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); route(); };
+/* 주간 멈뭄미에 올린 다른 게임들: 메인 목록에서 자동으로 가져와요 */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxTHMWwmVLGiXDrYIjYMYhMich0aPuUfZrFDcxLlrP1GjX5w2hymugjb7Le1ckDmpLh/exec';
+const catsOf = a => Array.isArray(a.cats) ? a.cats : String(a.cats || '').split(',').map(x => x.trim());
+function renderFree(apps) {
+  const L = (apps || []).filter(a => a && catsOf(a).includes('game') && /^https:\/\//.test(a.url || '') && !/\/weekly\/play\/|\/game\dgrade\/?/.test(a.url));
+  if (!L.length) return;
+  $('#free').innerHTML = `<div class="sec"><h3>🕹️ 멈뭄미 게임방</h3><p>주간 멈뭄미에 있는 다른 게임들이에요. 학년에 상관없이 바로 할 수 있어요.</p></div><div class="cards">${L.map(a => `<a class="card" href="${esc(a.url)}" style="--c:#FFD9B8"><span class="th small"><i>${esc(a.emoji || '🎮')}</i></span><span class="tx"><h4>${esc(a.name)}</h4><p>${esc(a.desc)}</p></span></a>`).join('')}</div>`;
+}
+async function loadFree() {
+  let shown = false;
+  try { const r = await fetch('../apps.json', { cache: 'no-cache' }); if (r.ok) { renderFree(await r.json()); shown = true; } } catch (e) {}
+  try { const r = await (await fetch(API_URL)).json(); if (r.ok && Array.isArray(r.apps) && r.apps.length) renderFree(r.apps); } catch (e) {}
+}
 
 function renderPick(id) {
   const g = GAMES.find(x => x.id === id), box = $('#pick');
@@ -131,14 +167,19 @@ function renderPick(id) {
   box.querySelectorAll('.g').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('play.grade', a.dataset.n); } catch (e) {} }));
 }
 function renderList(id) {
+  $('#gbar').innerHTML = `<b>몇 학년인가요?</b>` + ALL.map(n => `<button class="${n === G ? 'on' : ''}" data-n="${n}">${n}학년</button>`).join('') + `<button class="${G ? '' : 'on'}" data-n="0">전체</button>`;
+  $('#gbar').querySelectorAll('button').forEach(b => b.onclick = () => setGrade(+b.dataset.n));
+  $('#back').innerHTML = G ? `<a class="btn" href="/game${G}grade/">🔐 ${G}학년 모음집</a> <a class="btn" href="../">🏠 주간 멈뭄미</a>` : `<a class="btn" href="../">🏠 주간 멈뭄미</a>`;
+  $('#lead').innerHTML = G ? `<b>${G}학년</b> 게임이에요. 게임을 누르면 바로 시작해요!` : `위에서 <b>학년</b>을 고르면 게임을 누르자마자 바로 시작해요. 모든 게임은 로그인 없이 이 기기에 기록돼요.`;
   $('#list').innerHTML = SECS.map(([k, name, about, col]) => {
-    const items = GAMES.filter(g => g.sec === k);
-    return `<div class="sec"><h3>${name}</h3><p>${about}</p></div><div class="cards">${items.map(g => `<a class="card${g.id === id ? ' on' : ''}" style="--c:${col}" href="?g=${g.id}"><span class="e">${g.e}</span><span><h4>${esc(g.n)}</h4><span class="r">추천 ${rangeTxt(gradesOf(g))}</span><p>${esc(g.d)}</p></span></a>`).join('')}</div>`;
+    const items = GAMES.filter(g => g.sec === k && (!G || gradesOf(g).includes(G)));
+    if (!items.length) return '';
+    return `<div class="sec"><h3>${name}</h3><p>${about}</p></div><div class="cards">${items.map(g => `<a class="card${g.id === id ? ' on' : ''}" style="--c:${col}" href="${G ? url(g, G) : `?g=${g.id}`}">${thumb(g, G || gradesOf(g)[gradesOf(g).length - 1])}<span class="tx"><h4>${esc(g.n)}</h4><span class="r">${G ? esc(topicTxt(g, G)) : `추천 ${rangeTxt(gradesOf(g))}`}</span><p>${esc(g.d)}</p></span></a>`).join('')}</div>`;
   }).join('');
-  $('#esc').innerHTML = ESC.map(([n, c]) => `<a href="/game${n}grade/"><b>${n}학년</b>방탈출 ${c}개</a>`).join('');
+  $('#esc').innerHTML = ESC.map(n => `<a href="/game${n}grade/"><b>${n}학년</b>방탈출 모음집</a>`).join('');
 }
 function route() { const id = new URLSearchParams(location.search).get('g'); renderPick(id); renderList(id); if (id && GAMES.some(g => g.id === id)) scrollTo(0, 0); }
-route();
+route(); loadFree();
 </script>
 </body>
 </html>
