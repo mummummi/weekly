@@ -92,14 +92,15 @@ const SECS = [
 ];
 /* topic: math = 학년별 계산 / quiz = 학년별 여러 과목 / grade = 학년 수준 문제 */
 const GAMES = [
-  { id: 'defense', sec: 'arc', e: '🏰', n: '계산 디펜스', f: 'defense.html', topic: 'math', d: '계산 문제를 든 몬스터가 몰려와요! 정답을 입력해 대포를 쏘고 성을 지켜요. 마지막엔 드래곤 보스!', tags: ['웨이브 방어', '혼자 하기'], tips: ['계산을 빨리 정확하게 하는 연습에 좋아요.', '쉬움·보통·어려움 중에서 골라 시작해요.'] },
-  { id: 'race', sec: 'arc', e: '🏎️', n: '계산 레이싱 그랑프리', f: 'race.html', topic: 'math', d: '정답을 맞힐 때마다 부스터 가속! 사막·눈길·우주 서킷 3경주로 그랑프리 우승에 도전해요.', tags: ['3경주', '빠르게 풀기'], tips: ['짧게 집중해서 하는 계산 연습에 알맞아요.'] },
+  { id: 'survivor', sec: 'arc', e: '🧙', n: '몬스터 서바이벌', f: 'survivor.html', topic: 'math', d: '몰려오는 몬스터 떼에서 살아남아라! 공격은 자동, 레벨이 오를 때마다 문제를 풀고 새 기술을 골라요.', tags: ['생존 액션', '레벨업'], tips: ['한 판 3~5분이에요.', '맞히면 기술 카드 3장 중에 고르고, 틀리면 1장만 나와요.'] },
+  { id: 'defense', sec: 'arc', e: '🏰', n: '계산 디펜스', f: 'defense.html', topic: 'math', d: '정답을 맞히면 동물 마법사가 무작위로 소환! 같은 유닛끼리 합쳐서 별을 올리고 몬스터를 막아요.', tags: ['합치기 디펜스', '무한 도전'], tips: ['한 판 5~8분 정도 걸려요.', '클리어 뒤에는 무한 도전으로 최고 기록에 도전해요.'] },
+  { id: 'race', sec: 'arc', e: '🏎️', n: '계산 레이싱 그랑프리', f: 'race.html', topic: 'math', d: '핸들을 꺾어 정답 문을 뚫고 부스터 폭발! 동전·선물 상자·장애물이 있는 3경주 그랑프리.', tags: ['직접 운전', '3경주'], tips: ['손가락으로 좌우로 끌거나 화살표 키로 운전해요.'] },
   { id: 'idle', sec: 'arc', e: '👑', n: '꼬마 왕국 키우기', f: 'idle.html', topic: 'math', d: '문제로 금화를 모아 건물을 짓고 왕의 성을 완성해요. 가끔 나타나는 용도 물리쳐요!', tags: ['키우기', '10~20분'], tips: ['10~20분 정도 걸려서 한 차시 안에 끝내기 좋아요.'] },
-  { id: 'ox', sec: 'quest', e: '⭕', n: 'OX 징검다리', f: 'ox.html', topic: 'quiz', d: '맞으면 O, 틀리면 X 돌로 폴짝! 개구리가 징검다리를 건너게 도와줘요.', tags: ['OX 퀴즈', '빠르게 풀기'], tips: ['단원 정리 활동으로 가볍게 하기 좋아요.'] },
-  { id: 'balloon', sec: 'quest', e: '🎈', n: '정답 풍선 팡팡', f: 'balloon.html', topic: 'quiz', d: '정답이 적힌 풍선을 찾아 팡팡 터뜨려요!', tags: ['풍선', '빠르게 풀기'], tips: ['짧은 시간에 여러 문제를 풀어요.'] },
-  { id: 'sort', sec: 'quest', e: '🏭', n: '척척 분류 공장', f: 'sort.html', topic: 'quiz', d: '컨베이어 벨트에 실려 오는 물건을 알맞은 상자에 척척! 이어서 맞히면 피버, 황금 상자는 점수 3배.', tags: ['분류하기', '콤보'], tips: ['과학·사회·국어·수학 개념을 기준에 따라 나누는 연습이에요.'] },
-  { id: 'memory', sec: 'quest', e: '🃏', n: '기억력 짝꿍 카드', f: 'memory.html', topic: 'quiz', d: '문제 카드와 답 카드, 낱말과 뜻 카드의 짝을 찾아요.', tags: ['짝 맞추기', '기억력'], tips: ['용어와 뜻을 익히는 복습에 좋아요.'] },
-  { id: 'tug', sec: 'coop', e: '🪢', n: '우리 반 줄다리기 퀴즈', f: 'tug.html', topic: 'quiz', d: '한 화면에서 두 팀이 같은 문제를 풀어요. 먼저 맞힌 팀이 밧줄을 당겨요! 로봇과 대결도 할 수 있어요.', tags: ['두 팀 대결', '전자칠판'], tips: ['전자칠판에 띄우고 두 팀으로 나누어 하면 신나요.'] },
+  { id: 'ox', sec: 'quest', e: '⭕', n: 'OX 서바이벌', f: 'ox.html', topic: 'quiz', d: '50명이 함께 뛰는 OX 퀴즈! 틀린 발판은 와르르 무너져요. 끝까지 살아남아 보세요.', tags: ['50명 생존', '긴장감'], tips: ['단원 정리 활동으로 전자칠판에 띄워 다 같이 해도 좋아요.'] },
+  { id: 'balloon', sec: 'quest', e: '🎈', n: '정답 풍선 팡팡', f: 'balloon.html', topic: 'quiz', d: '손가락으로 슥 그어 정답 풍선만 한꺼번에 베어요. 10콤보면 황금 풍선 피버 타임!', tags: ['슥슥 베기', '콤보'], tips: ['짧은 시간에 여러 문제를 판단해요.'] },
+  { id: 'sort', sec: 'quest', e: '🏭', n: '척척 분류 공장', f: 'sort.html', topic: 'quiz', d: '60초 러시! 상자를 알맞은 통으로 휙휙 튕겨 넣어요. 8콤보면 피버, 황금 상자는 점수 3배.', tags: ['60초 러시', '분류하기'], tips: ['과학·사회·국어·수학 개념을 기준에 따라 나누는 연습이에요.'] },
+  { id: 'memory', sec: 'quest', e: '🃏', n: '짝꿍 타일 팡', f: 'memory.html', topic: 'quiz', d: '겹겹이 쌓인 타일에서 문제와 답, 낱말과 뜻을 짝지어 없애요. 보관함이 꽉 차면 끝!', tags: ['타일 맞추기', '3단계'], tips: ['용어와 뜻을 익히는 복습에 좋아요.'] },
+  { id: 'tug', sec: 'coop', e: '🪢', n: '우리 반 줄다리기 퀴즈', f: 'tug.html', topic: 'quiz', d: '먼저 맞힌 팀은 당겨! 다른 팀은 버텨! 버튼을 마구 두드리는 두 팀 연타 대결이에요.', tags: ['두 팀 대결', '연타'], tips: ['전자칠판에 띄우고 두 팀으로 나누어 하면 신나요.'] },
   { id: 'battle', sec: 'quest', e: '⚔️', n: '지식 몬스터 배틀', f: 'quest/battle.html', topic: 'quiz', d: '5개 섬을 모험하며 문제를 맞혀 스킬을 쓰고 보스를 물리쳐요. 무한의 탑도 있어요.', tags: ['RPG', '코인'], tips: ['여러 과목 복습에 좋아요.', '모은 코인은 그 학년 방탈출 모음집의 「내 캐릭터 · 뽑기」에서 써요.'] },
   { id: 'runner', sec: 'quest', e: '🏃', n: '지식 런너', f: 'quest/runner.html', topic: 'quiz', d: '정답 문으로 달려라! 끝없이 달리며 문제를 풀어요.', tags: ['달리기', '코인'], tips: ['짧은 시간에 여러 문제를 빠르게 풀어요.', '모은 코인은 캐릭터 뽑기에 써요.'] },
   { id: 'merge', sec: 'quest', e: '🧱', n: '지식 머지', f: 'quest/merge.html', topic: 'quiz', d: '문제를 맞히고 블록을 합쳐서 성을 키워요.', tags: ['합치기', '코인'], tips: ['천천히 생각하며 푸는 친구에게 잘 맞아요.', '모은 코인은 캐릭터 뽑기에 써요.'] },
@@ -124,7 +125,7 @@ const GAMES = [
   { id: 'town', sec: 'kid', e: '🗺️', n: '우리 고장 탐험대', f: 'town.html', topic: 'grade', grades: [3, 4], d: '시청, 고장 박물관, 전통 시장을 돌며 우리 고장의 비밀을 풀어요.', tags: ['쉬운 방탈출', '우리 고장'], tips: ['3학년 사회 우리 고장 단원과 잘 어울려요.'] }
 ];
 const ESC = [1, 2, 3, 4, 5, 6];
-const COVER = 'sort tug race defense story idle code landgame island city tteok farm shelter park memory ox balloon'.split(' ');
+const COVER = 'sort tug race defense story idle code landgame island city tteok farm shelter park memory ox balloon survivor'.split(' ');
 const art = (g, n) => { const k = g.f.replace('.html', ''); return k.includes('/') ? '' : `/game${n}grade/art/${COVER.includes(k) ? 'cover' : 'bg'}_${k}.webp`; };
 const thumb = (g, n) => { const a = art(g, n); return `<span class="th" style="--c:${secOf(g.sec)[3]}"><i>${g.e}</i>${a ? `<img loading="lazy" src="${a}" alt="" onerror="this.remove()">` : ''}</span>`; };
 const secOf = id => SECS.find(s => s[0] === id);
