@@ -95,8 +95,8 @@ const GAMES = [
   { id: 'defense', sec: 'arc', e: '🏰', n: '계산 디펜스', f: 'defense.html', topic: 'math', d: '계산 문제를 든 몬스터가 몰려와요! 정답을 입력해 대포를 쏘고 성을 지켜요. 마지막엔 드래곤 보스!', tags: ['웨이브 방어', '혼자 하기'], tips: ['계산을 빨리 정확하게 하는 연습에 좋아요.', '쉬움·보통·어려움 중에서 골라 시작해요.'] },
   { id: 'race', sec: 'arc', e: '🏎️', n: '계산 레이싱 그랑프리', f: 'race.html', topic: 'math', d: '정답을 맞힐 때마다 부스터 가속! 사막·눈길·우주 서킷 3경주로 그랑프리 우승에 도전해요.', tags: ['3경주', '빠르게 풀기'], tips: ['짧게 집중해서 하는 계산 연습에 알맞아요.'] },
   { id: 'idle', sec: 'arc', e: '👑', n: '꼬마 왕국 키우기', f: 'idle.html', topic: 'math', d: '문제로 금화를 모아 건물을 짓고 왕의 성을 완성해요. 가끔 나타나는 용도 물리쳐요!', tags: ['키우기', '10~20분'], tips: ['10~20분 정도 걸려서 한 차시 안에 끝내기 좋아요.'] },
-  { id: 'ox', sec: 'quest', e: '⭕', n: 'OX 퀴즈 달리기', f: 'ox.html', topic: 'quiz', d: '맞으면 O, 틀리면 X로 달려가요! 우리 학년 여러 과목 문제가 나와요.', tags: ['OX 퀴즈', '빠르게 풀기'], tips: ['단원 정리 활동으로 가볍게 하기 좋아요.'] },
-  { id: 'balloon', sec: 'quest', e: '🎈', n: '풍선 팡팡 퀴즈', f: 'balloon.html', topic: 'quiz', d: '정답이 적힌 풍선을 찾아 팡팡 터뜨려요!', tags: ['풍선', '빠르게 풀기'], tips: ['짧은 시간에 여러 문제를 풀어요.'] },
+  { id: 'ox', sec: 'quest', e: '⭕', n: 'OX 징검다리', f: 'ox.html', topic: 'quiz', d: '맞으면 O, 틀리면 X 돌로 폴짝! 개구리가 징검다리를 건너게 도와줘요.', tags: ['OX 퀴즈', '빠르게 풀기'], tips: ['단원 정리 활동으로 가볍게 하기 좋아요.'] },
+  { id: 'balloon', sec: 'quest', e: '🎈', n: '정답 풍선 팡팡', f: 'balloon.html', topic: 'quiz', d: '정답이 적힌 풍선을 찾아 팡팡 터뜨려요!', tags: ['풍선', '빠르게 풀기'], tips: ['짧은 시간에 여러 문제를 풀어요.'] },
   { id: 'sort', sec: 'quest', e: '🏭', n: '척척 분류 공장', f: 'sort.html', topic: 'quiz', d: '컨베이어 벨트에 실려 오는 물건을 알맞은 상자에 척척! 이어서 맞히면 피버, 황금 상자는 점수 3배.', tags: ['분류하기', '콤보'], tips: ['과학·사회·국어·수학 개념을 기준에 따라 나누는 연습이에요.'] },
   { id: 'memory', sec: 'quest', e: '🃏', n: '기억력 짝꿍 카드', f: 'memory.html', topic: 'quiz', d: '문제 카드와 답 카드, 낱말과 뜻 카드의 짝을 찾아요.', tags: ['짝 맞추기', '기억력'], tips: ['용어와 뜻을 익히는 복습에 좋아요.'] },
   { id: 'tug', sec: 'coop', e: '🪢', n: '우리 반 줄다리기 퀴즈', f: 'tug.html', topic: 'quiz', d: '한 화면에서 두 팀이 같은 문제를 풀어요. 먼저 맞힌 팀이 밧줄을 당겨요! 로봇과 대결도 할 수 있어요.', tags: ['두 팀 대결', '전자칠판'], tips: ['전자칠판에 띄우고 두 팀으로 나누어 하면 신나요.'] },
@@ -124,7 +124,7 @@ const GAMES = [
   { id: 'town', sec: 'kid', e: '🗺️', n: '우리 고장 탐험대', f: 'town.html', topic: 'grade', grades: [3, 4], d: '시청, 고장 박물관, 전통 시장을 돌며 우리 고장의 비밀을 풀어요.', tags: ['쉬운 방탈출', '우리 고장'], tips: ['3학년 사회 우리 고장 단원과 잘 어울려요.'] }
 ];
 const ESC = [1, 2, 3, 4, 5, 6];
-const COVER = 'sort tug race defense story idle code landgame island city tteok farm shelter park memory'.split(' ');
+const COVER = 'sort tug race defense story idle code landgame island city tteok farm shelter park memory ox balloon'.split(' ');
 const art = (g, n) => { const k = g.f.replace('.html', ''); return k.includes('/') ? '' : `/game${n}grade/art/${COVER.includes(k) ? 'cover' : 'bg'}_${k}.webp`; };
 const thumb = (g, n) => { const a = art(g, n); return `<span class="th" style="--c:${secOf(g.sec)[3]}"><i>${g.e}</i>${a ? `<img loading="lazy" src="${a}" alt="" onerror="this.remove()">` : ''}</span>`; };
 const secOf = id => SECS.find(s => s[0] === id);
@@ -142,7 +142,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxTHMWwmVLGiXDrYIjYMYhM
 const catsOf = a => Array.isArray(a.cats) ? a.cats : String(a.cats || '').split(',').map(x => x.trim());
 function renderFree(apps) {
   const L = (apps || []).filter(a => a && catsOf(a).includes('game') && /^https:\/\//.test(a.url || '') && !/\/weekly\/play\/|\/game\dgrade\/?/.test(a.url));
-  if (!L.length) return;
+  if (!L.some(x => /escape3d/.test(x.url))) L.unshift({ emoji: '🧊', name: '3D 방탈출', desc: '1~6학년 3D 방탈출 · 직접 걸어 다니며 단서를 찾아 탈출해요', url: 'https://mummummi.github.io/weekly/escape3d/' });
   $('#free').innerHTML = `<div class="sec"><h3>🕹️ 멈뭄미 게임방</h3><p>주간 멈뭄미에 있는 다른 게임들이에요. 학년에 상관없이 바로 할 수 있어요.</p></div><div class="cards">${L.map(a => `<a class="card" href="${esc(a.url)}" style="--c:#FFD9B8"><span class="th small"><i>${esc(a.emoji || '🎮')}</i></span><span class="tx"><h4>${esc(a.name)}</h4><p>${esc(a.desc)}</p></span></a>`).join('')}</div>`;
 }
 async function loadFree() {
