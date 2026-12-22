@@ -150,7 +150,10 @@ function tapirAdult(c) { const { THREE, M, cyl, at } = c; const g = new THREE.Gr
   for (const k of [-1, 1]) { const ear = ell(c, .08, .1, .03, bk); ear.position.set(k * .17, .2, -.05); head.add(ear); const rim = new THREE.Mesh(new THREE.TorusGeometry(.08, .014, 5, 12), wh); rim.position.copy(ear.position); rim.scale.y = 1.2; head.add(rim); }
   for (const [x, z] of [[-.24, .45], [.24, .45], [-.24, -.45], [.24, -.45]]) g.add(at(cyl(.1, .09, .6, bk, 8), x, .3, z)); g.userData = { head }; return g; }
 /* 사자 (엎드림) */
-function lion(c, male, o = {}) { const { THREE, M, cyl, at } = c; const g = new THREE.Group(); const fur = M(o.col ?? 0xc8a064, { r: .85 }), mane = M(0x7a4a22, { r: .95 }), dk = M(0x2b1d14, { r: .7 });
+/* 블렌더로 만든 동물 모델을 써요 (없으면 예전 도형 모델). head 노드는 고개 움직임, eyeL/eyeR 자리에 밤눈 빛을 달아요. */
+function glbAnimal(c, name, scale, eyeCol, eyeR = .02) { const m = c.MD && c.MD(name); if (!m) return null; const g = new c.THREE.Group(); m.scale.setScalar(scale); g.add(m); const head = c.byName(m, 'head') || m; if (eyeCol != null) for (const n of ['eyeL', 'eyeR']) { const e = c.byName(m, n); if (e) e.add(eyeGlow(c, eyeCol, eyeR / scale)); } g.userData = { head }; return g; }
+function lion(c, male, o = {}) { return glbAnimal(c, male ? 'lion' : 'lionF', .85, 0xc6ff70, .02) || lionOld(c, male, o); }
+function lionOld(c, male, o = {}) { const { THREE, M, cyl, at } = c; const g = new THREE.Group(); const fur = M(o.col ?? 0xc8a064, { r: .85 }), mane = M(0x7a4a22, { r: .95 }), dk = M(0x2b1d14, { r: .7 });
   g.add(at(ell(c, .38, .3, .75, fur), 0, .32, 0)); for (const k of [-1, 1]) { g.add(at(ell(c, .09, .07, .3, fur), k * .2, .08, .62)); g.add(at(ell(c, .12, .1, .26, fur), k * .26, .14, -.45)); }
   const head = new THREE.Group(); head.position.set(0, .62, .75); g.add(head); if (male) { const mn = new THREE.Mesh(new THREE.IcosahedronGeometry(.36, 1), mane); mn.scale.set(1, 1, .8); mn.position.z = -.06; head.add(mn); }
   head.add(ell(c, .2, .2, .22, fur)); head.add(at(ell(c, .11, .08, .1, M(0xe0c290, { r: .8 })), 0, -.07, .17)); head.add(at(c.sph(.03, dk, 6), 0, -.02, .25)); for (const k of [-1, 1]) { head.add(at(c.sph(.05, fur, 8), k * .14, .16, -.02)); const e = eyeGlow(c, 0xc6ff70, .022); e.position.set(k * .075, .05, .19); head.add(e); }
@@ -254,7 +257,7 @@ const room1 = {
   bounds: { type: 'rect', hw: 12.6, hd: 3.2 },
   start: { x: 2.2, z: -1.4, yaw: 0.55 },
   backStart: { x: 11.0, z: .4, yaw: Math.PI / 2 },
-  bg: 0x050814, exposure: 1.35, models: [], decoys: ['entry0', 'board0'],
+  bg: 0x050814, exposure: 1.35, models: ['lion', 'lionF'], decoys: ['entry0', 'board0'],
   sparkY: { bag: 1.4, owlhab: 2.6, bathab: 2.6, lorhab: 2.6, foxhab: 2.6, pond: 1.6, cart: 1.6, exit0: 2.6 },
   intro: '삐— 삐—! “맹수 탈출 경보!” 철컥, 야행성관 문이 모두 잠겼어요. 의자 위 내 가방 속 무전기가 지지직…',
   hints: [
@@ -443,7 +446,7 @@ const room2 = {
   bounds: { type: 'rect', hw: 18, hd: 13 },
   start: { x: -16.0, z: 2.0, yaw: -Math.PI / 2 },
   backStart: { x: 5.0, z: 10.6, yaw: 0 },
-  bg: 0x0b1226, exposure: 1.2, models: [], decoys: ['fountain', 'shop', 'vending', 'snowman', 'zoomap', 'nightdoor'],
+  bg: 0x0b1226, exposure: 1.2, models: ['lion', 'lionF'], decoys: ['fountain', 'shop', 'vending', 'snowman', 'zoomap', 'nightdoor'],
   sparkY: { prints: 1.0, trackboard: 2.6, kiosk: 3.4, tigeryard: 2.8, reeds: 2.2, stamps: 2.2, keeperdoor: 3.0, gate: 3.6, safarimap: 2.6, jeep: 3.2 },
   intro: '하얀 눈이 펑펑. 광장 곳곳에 빨간 경보등이 번쩍번쩍… 눈 위에 작은 발자국이 길게 이어져 있어요.',
   hints: [
@@ -694,7 +697,7 @@ const room3 = {
   id: 'keeper', name: '사육사실·육아실',
   bounds: { type: 'rect', hw: 7.6, hd: 5.1 },
   start: { x: -2, z: -4.2, yaw: Math.PI },
-  bg: 0x1a1410, exposure: 1.25, models: [], decoys: ['fridge', 'sofa', 'kettle'],
+  bg: 0x1a1410, exposure: 1.25, models: ['lion', 'lionF'], decoys: ['fridge', 'sofa', 'kettle'],
   sparkY: { cctv: 2.4, whiteboard: 2.3, pen: 1.4, tapirinfo: 2.2, scale: 1.0, locker: 2.2, shelf: 2.0, milkmachine: 1.7, firstaid: 2.0, keys: 2.1, backdoor: 2.2, keeperexit: 2.6 },
   intro: '따뜻한 사육사실! 그런데 육아실의 아기 침대가 텅 비었어요. 뒷문이 살짝 열려 찬 바람이 솔솔…',
   hints: [
