@@ -12,7 +12,7 @@
      반전 ② 나비는 아픈 게 아니라 겁이 나서 숨었던 것, 콩이는 장난이 아니라 나비를 찾아 달라고 열쇠를 물고 다녔어요
      뒷문(number 25 + 38 = 63) → 문이 열리면 마당으로 이모의 왕진 차가 들어와요
    교과: 수학(길이 m와 cm, 시각, 여러 가지 모양, 곱셈구구 4단, 두 자리 수 덧셈) · 통합(사계절, 동물 돌보기) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=22';
+import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, mountainRing, SV, fader, fadeTo, flatten, hitBox, modalOn, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=23';
 const put = (p, o) => (p.add(o), o);
 
 /* ---------- 단서 그림 ---------- */
@@ -45,7 +45,9 @@ function dog(c, col = 0xe0b07a, ear = 0x8d6e63, s = 1) {
   const tongue = put(head, at(box(.06, .02, .1, M(0xf06292)), 0, -.14, .22)); tongue.visible = false;
   return { g, legs, head, tail, key, tongue };
 }
-function cat(c, col = 0xbdbdbd, s = 1) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function cat(c, col = 0xbdbdbd, s = 1) { const m = c.MD && c.MD('catG'); if (!m) return catOld(c, col, s); const g = new c.THREE.Group(); g.add(m); const n = k => c.byName(m, k); m.scale.setScalar(s * .95); return { g, head: n('head'), legs: [0, 1, 2, 3].map(k => n('leg' + k)), tail: n('tail'), segs: [0, 1, 2, 3, 4, 5].map(() => new c.THREE.Group()) }; }
+function catOld(c, col = 0xbdbdbd, s = 1) {
   const { THREE, M, sph, cyl, at } = c; const g = new THREE.Group(); const inner = new THREE.Group(); inner.scale.setScalar(s); g.add(inner); const fm = M(col, { r: .95 }), st = M(0x757575, { r: .95 });
   const b = put(inner, at(sph(.22, fm, 14), 0, .22, 0)); b.scale.set(.9, .85, 1.3); for (let i = 0; i < 3; i++) { const sp = put(inner, at(sph(.06, st, 8), 0, .36, -.15 + i * .12)); sp.scale.set(1.6, .4, .5); }
   const head = new THREE.Group(); head.position.set(0, .42, .26); inner.add(head); head.add(sph(.17, fm, 14)); for (const k of [-1, 1]) { const e = put(head, new THREE.Mesh(new c.THREE.ConeGeometry(.07, .14, 4), fm)); e.position.set(k * .1, .15, 0); head.add(at(sph(.035, M(0x7cb342, { e: 0x33691e, ei: .3 }), 8), k * .07, .03, .14)); }
@@ -54,7 +56,9 @@ function cat(c, col = 0xbdbdbd, s = 1) {
   return { g, head, tail };
 }
 function nurseBot(c) { const { THREE, M, box, sph, cyl, at } = c; const g = new THREE.Group(); const w = M(0xffffff, { r: .4 }); g.add(at(cyl(.32, .4, .7, w, 16), 0, .35, 0)); const head = new THREE.Group(); head.position.y = .95; g.add(head); head.add(at(sph(.3, w, 16), 0, 0, 0)); head.add(at(box(.36, .16, .05, M(0x263238)), 0, .02, .27)); const eyeM = M(0x4dd0e1, { e: 0x4dd0e1, ei: 1 }); for (const k of [-1, 1]) head.add(at(sph(.04, eyeM, 8), k * .08, .03, .3)); head.add(at(box(.14, .1, .04, M(0xe53935)), 0, .3, .1)); head.add(at(box(.04, .14, .045, M(0xffffff)), 0, .3, .12)); head.add(at(box(.14, .04, .045, M(0xffffff)), 0, .3, .12)); const arm = new THREE.Group(); arm.position.set(.36, .55, 0); g.add(arm); arm.add(at(cyl(.05, .05, .4, w, 8), 0, -.2, 0)); return { g, head, arm }; }
-function van(c) { const { THREE, M, box, cyl, at } = c; const g = new THREE.Group(); const w = M(0xffffff, { r: .4 }); g.add(at(box(4.6, 1.9, 2.0, w), 0, 1.35, 0)); g.add(at(box(1.4, 1.3, 1.96, M(0x80cbc4, { r: .4 })), 1.9, 1.05, 0)); g.add(at(box(.05, .7, 1.7, M(0x263238, { r: .2 })), 2.62, 1.6, 0)); for (const z of [-1.01, 1.01]) { g.add(at(box(1.8, .5, .02, M(0x26a69a)), -.6, 1.4, z)); const crs = label(c, .5, .5, '✚', '#ffffff', '#e53935', 60); crs.position.set(-1.7, 1.6, z * 1.01); if (z < 0) crs.rotation.y = Math.PI; g.add(crs); } for (const x of [-1.5, 1.6]) for (const z of [-1.0, 1.0]) { const wh = at(cyl(.42, .42, .3, M(0x212121, { r: .6 }), 16), x, .42, z); wh.rotation.x = Math.PI / 2; g.add(wh); } const sg = label(c, 2.4, .42, '말랑말랑 동물 병원', '#ffffff', '#00897b', 34); sg.position.set(-.4, 2.05, 1.02); g.add(sg); return g; }
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function van(c) { const m = c.MD && c.MD('van'); if (!m) return vanOld(c); const g = new c.THREE.Group(); g.add(m); for (const z of [-1, 1]) { const crs = label(c, .5, .5, '✚', '#ffffff', '#e53935', 60); crs.position.set(-2.0, 1.72, z * 1.005); if (z < 0) crs.rotation.y = Math.PI; g.add(crs); const sg = label(c, 1.9, .34, '말랑말랑 동물 병원', '#ffffff', '#00897b', 34); sg.position.set(-.62, 1.75, z * 1.005); if (z < 0) sg.rotation.y = Math.PI; g.add(sg); } return g; }
+function vanOld(c) { const { THREE, M, box, cyl, at } = c; const g = new THREE.Group(); const w = M(0xffffff, { r: .4 }); g.add(at(box(4.6, 1.9, 2.0, w), 0, 1.35, 0)); g.add(at(box(1.4, 1.3, 1.96, M(0x80cbc4, { r: .4 })), 1.9, 1.05, 0)); g.add(at(box(.05, .7, 1.7, M(0x263238, { r: .2 })), 2.62, 1.6, 0)); for (const z of [-1.01, 1.01]) { g.add(at(box(1.8, .5, .02, M(0x26a69a)), -.6, 1.4, z)); const crs = label(c, .5, .5, '✚', '#ffffff', '#e53935', 60); crs.position.set(-1.7, 1.6, z * 1.01); if (z < 0) crs.rotation.y = Math.PI; g.add(crs); } for (const x of [-1.5, 1.6]) for (const z of [-1.0, 1.0]) { const wh = at(cyl(.42, .42, .3, M(0x212121, { r: .6 }), 16), x, .42, z); wh.rotation.x = Math.PI / 2; g.add(wh); } const sg = label(c, 2.4, .42, '말랑말랑 동물 병원', '#ffffff', '#00897b', 34); sg.position.set(-.4, 2.05, 1.02); g.add(sg); return g; }
 
 /* ===================== 방 1: 대기실과 앞마당 ===================== */
 const DOG_PATH = t => { const a = t * .55; return [6.6 + Math.cos(a) * 3.6, -1.2 + Math.sin(a) * 2.6]; };
@@ -62,7 +66,7 @@ const room1 = {
   id: 'lobby', name: '대기실과 앞마당',
   bounds: { type: 'rect', hw: 12.6, hd: 7.6 },
   start: { x: -4.6, z: 5.6, yaw: -.4 }, backStart: { x: -10.0, z: -5.6, yaw: 2.6 },
-  bg: 0xbfe7ff, exposure: 1.1, models: ['dog'], decoys: ['fish', 'bench', 'house', 'hoops'],
+  bg: 0xbfe7ff, exposure: 1.1, models: ['dog', 'catG', 'van'], decoys: ['fish', 'bench', 'house', 'hoops'],
   sparkY: { season: 3.2, ruler: 3.0, desk: 2.4, puppy: 1.6, door: 3.0, radio: 1.8 },
   intro: '🐶 <b>대기실과 앞마당</b><br>“멍멍!” 강아지 <b>콩이</b>가 무언가를 입에 물고 마당을 신나게 뛰어다녀요. 반짝이는 저건… <b>진료실 열쇠</b>?!',
   hints: [
@@ -190,7 +194,7 @@ const room2 = {
   id: 'clinic', name: '진료실과 입원실',
   bounds: { type: 'rect', hw: 9.6, hd: 6.6 },
   start: { x: -6.4, z: 5.2, yaw: -.6 },
-  bg: 0xe8f5e9, exposure: 1.1, models: ['dog'], decoys: ['scale', 'xray', 'cages', 'window'],
+  bg: 0xe8f5e9, exposure: 1.1, models: ['dog', 'catG', 'van'], decoys: ['scale', 'xray', 'cages', 'window'],
   sparkY: { cabinet: 3.4, kitten: 4.6, exit: 3.0, back: 3.0, sound: 2.0 },
   intro: '🩺 <b>진료실과 입원실</b><br>진료실이 조용해요… 그때 <b>“끼이… 끼이…”</b> 어디선가 유령 같은 울음소리! 콩이가 무언가를 올려다보며 컹컹 짖어요.',
   hints: [

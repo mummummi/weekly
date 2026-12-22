@@ -13,7 +13,7 @@
      배종(quiz 가능성) → ☠️ 1 · 금화 보물상자(🦜 ⚓ ☠️ 🐚 → 8315) → 키 손잡이 · 조타륜 + 손잡이 → 뱃길 입력
      반전 ② 지도 속 ‘보물섬’은 학교 친구들과 선생님이 기다리는 바닷가 캠프장. 보물은 친구들이 준비한 환영 불꽃놀이!
    교과: 수학(최대공약수·최소공배수, 평균, 직육면체의 전개도, 크기가 같은 분수, 가능성) · 과학(용액의 진하기) · 속력 */
-import { TXT, label, screen, plane, sm, sprite, glowTex, plankTex, noiseTex, person, skySphere, roundTree, railing, fader, fadeTo, flatten, hitBox, modalOn, camApply, fireworks, fwStep, rr, setSeed } from '../engine/kit2.js?v=22';
+import { TXT, label, screen, plane, sm, sprite, glowTex, plankTex, noiseTex, person, skySphere, roundTree, railing, fader, fadeTo, flatten, hitBox, modalOn, camApply, fireworks, fwStep, rr, setSeed } from '../engine/kit2.js?v=23';
 const put = (p, o) => (p.add(o), o);
 
 const NETS = { cross: [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], zig: [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2], [3, 2]], block: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], line: [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [2, 0]] };

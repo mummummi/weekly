@@ -13,7 +13,7 @@
      반전 ② 정전과 문 잠금의 범인도 오페라! 조명실 조종판 위에서 낮잠 자다 ‘전체 잠금’ 단추를 꾹 눌렀대요
      극장 출구(🟨 🟥 🟦 → 835) → 문이 열리며 전교생이 우르르 입장, 막이 오르고 그림자 인형극 시작! 박수와 꽃가루
    교과: 수학(규칙 찾기, 평면도형 돌리기, 막대그래프, 소수의 덧셈) · 과학(그림자와 거울, 빛과 그림자) */
-import { TXT, label, screen, plane, sm, sprite, glowTex, plankTex, noiseTex, person, fader, fadeTo, flatten, hitBox, modalOn, camApply, confetti, confBurst, confStep, rr, setSeed } from '../engine/kit2.js?v=22';
+import { TXT, label, screen, plane, sm, sprite, glowTex, plankTex, noiseTex, person, fader, fadeTo, flatten, hitBox, modalOn, camApply, confetti, confBurst, confStep, rr, setSeed } from '../engine/kit2.js?v=23';
 const put = (p, o) => (p.add(o), o);
 
 const barSvg = () => { const D = [['월', 120], ['화', 150], ['수', 90], ['목', 130], ['금', 110]]; return `<svg viewBox="0 0 260 150" style="width:100%;max-width:340px;display:block;margin:6px auto;background:#fffdf5;border-radius:10px"><text x="130" y="16" text-anchor="middle" font-size="12" font-family="Jua" fill="#5d4037">요일별 관객 수 (눈금 한 칸 = 10명)</text>${[0, 50, 100, 150].map(v => `<line x1="34" x2="250" y1="${130 - v * .7}" y2="${130 - v * .7}" stroke="#d7ccc8"/><text x="30" y="${134 - v * .7}" text-anchor="end" font-size="9" fill="#6d4c41">${v}</text>`).join('')}${D.map(([d, v], i) => `<rect x="${48 + i * 40}" y="${130 - v * .7}" width="22" height="${v * .7}" fill="#ff8a65"/><text x="${59 + i * 40}" y="144" text-anchor="middle" font-size="11" font-family="Jua" fill="#5d4037">${d}</text>`).join('')}</svg>`; };

@@ -13,7 +13,7 @@
      반전 ② 졸졸 따라다니던 까만 고양이 ‘까망이’가 바로 시험관 — 달빛 학교 교장 선생님!
      문 너머 발코니, 반짝이는 빛과 함께 교장 선생님으로 변신 → 빗자루를 타고 성 위를 한 바퀴, 등불과 불꽃놀이
    교과: 과학(용해와 용액, 다양한 생물, 열의 이동) · 수학(분수의 곱셈, 선대칭) */
-import { flameAt, flameStep, TXT, label, screen, plane, sm, sprite, glowTex, noiseTex, person, skySphere, starSkyTex, moonSprite, fader, fadeTo, flatten, hitBox, modalOn, camApply, fireworks, fwStep, rr, setSeed } from '../engine/kit2.js?v=22';
+import { flameAt, flameStep, TXT, label, screen, plane, sm, sprite, glowTex, noiseTex, person, skySphere, starSkyTex, moonSprite, fader, fadeTo, flatten, hitBox, modalOn, camApply, fireworks, fwStep, rr, setSeed } from '../engine/kit2.js?v=23';
 const put = (p, o) => (p.add(o), o);
 
 const SYM = [['m', 'ㅁ'], ['g', 'ㄱ'], ['s', 'ㅅ'], ['r', 'ㄹ'], ['o', 'ㅇ'], ['n', 'ㄴ'], ['p', 'ㅍ'], ['k', 'ㅋ']];

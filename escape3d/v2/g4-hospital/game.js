@@ -30,7 +30,9 @@ function person(c, o = {}) {
   if (c.dress) c.dress(inner); return { g, arms, head, mouth };
 }
 /* 토끼 인형 콩이 */
-function bunny(c, band) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function bunny(c, band) { const m = c.MD && c.MD('bunny'); if (!m) return bunnyOld(c, band); const g = new c.THREE.Group(); g.add(m); return g; }
+function bunnyOld(c, band) {
   const { THREE, M, cyl, sph, at, box } = c; const g = new THREE.Group(); const wm = M(0xfafafa, { r: .95 }), pk = M(0xf8bbd0, { r: .9 });
   const bd = at(sph(.11, wm, 14), 0, .11, 0); bd.scale.set(1, 1.15, .9); g.add(bd);
   const hd = new THREE.Group(); hd.position.y = .29; g.add(hd); hd.add(sph(.085, wm, 14));
@@ -128,7 +130,7 @@ function curtain(c, len, h, folds, tex) {
 }
 const room1 = {
   id: 'ward', name: '702호 병실', bounds: { type: 'rect', hw: W0 - .5, hd: D0 - .5 }, start: { x: -.9, z: -1.0, yaw: -2.49 }, backStart: { x: -2.3, z: -1.7, yaw: Math.PI }, bg: 0xdfeeee, exposure: 1.1,
-  models: [],
+  models: ['bunny'],
   decoys: ['call', 'window'],
   sparkY: { haram: 1.9, locker: 1.4, calendar: 2.3, tv: 2.7, under: .9, door: 2.6, call: 1.8, window: 2.0 },
   intro: '🏥 <b>702호 병실</b><br>오늘은 퇴원하는 날! 그런데 커튼 너머 옆 침대에서 하람이가 <b>훌쩍훌쩍</b> 울고 있어요. 창밖에는 비가 주룩주룩 내려요.',
@@ -289,7 +291,7 @@ function hallDoor(c, W, side, z, num, names, colr) {
 }
 const room2 = {
   id: 'hall', name: '7층 복도·간호사실', bounds: { type: 'rect', hw: W1 - .5, hd: 9.4 }, start: { x: -1.3, z: 3.8, yaw: -.6 }, backStart: { x: 1.3, z: -3.8, yaw: 2.7 }, bg: 0xc9d6dd, exposure: 1.1,
-  models: ['kidtable', 'chair', 'toyshelf', 'heightruler', 'reception', 'bench'],
+  models: ['kidtable', 'chair', 'toyshelf', 'heightruler', 'reception', 'bench', 'bunny'],
   decoys: ['wheel', 'water'],
   sparkY: { nurse: 2.2, drawer: 1.5, spring: 2.0, board: 2.2, xdoor: 2.7, wdoor: 2.7, elev: 1.9, wheel: 1.3, water: 1.6 },
   intro: '🚶 <b>7층 소아 병동 복도</b><br>길고 밝은 복도예요. 바닥에 색깔 길 안내선이 그려져 있고, 가운데에 둥근 간호사실이 있어요. 복도 북쪽 끝에는 1층으로 내려가는 <b>엘리베이터</b>!',
@@ -501,7 +503,7 @@ const W2 = 3.4, D2 = 3.4, H2 = 3.4;
 const gx = c => -2.1 + (c - 1) * .6, gz = r => -1.5 + (r - 1) * .6;
 const room3 = {
   id: 'xray', name: '어린이 영상의학실', bounds: { type: 'rect', hw: W2 - .5, hd: D2 - .5 }, start: { x: -1.6, z: 1.1, yaw: -.94 }, backStart: { x: -1.6, z: 1.1, yaw: -.94 }, bg: 0x0b1020, exposure: 1.2,
-  models: [],
+  models: ['bunny'],
   decoys: ['sign'],
   sparkY: { tech: 2.2, films: 1.6, viewbox: 2.5, rack: 2.4, console: 1.7, table: 1.4, xback: 2.6, sign: 2.0 },
   intro: '🩻 <b>어린이 영상의학실</b><br>사진을 찍는 방이라 불이 어둑어둑해요. 벽에 야광 별과 고래가 빛나요. 유리창 너머 조종실에서 방사선사 <b>해님 선생님</b>이 손을 흔들어요.',

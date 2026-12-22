@@ -163,7 +163,9 @@ function jericho(c) { const { THREE, M } = c; const g = new THREE.Group(); const
   const core = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 8), M(0x6b4a2e, { r: 1 })); g.add(core);
   const set = u => { fr.forEach((f, i) => { const k = i % 2 ? 1 : .8; f.rotation.x = (-.55 + 1.85 * u) * k + (i % 2 ? 0 : .05); f.position.z = (.11 - .08 * u) * k; f.position.y = .02 + .03 * (1 - u) * (i % 2); }); m.color.copy(dry).lerp(wet, u); core.scale.setScalar(1.05 - .75 * u); core.position.y = .1 - .07 * u; core.material.color.copy(dry).lerp(wet, u).multiplyScalar(.8); };
   set(0); return { g, set }; }
-function tortoise(c, s = 1) { const { THREE, M, sph, at } = c; const g = new THREE.Group(); const shell = new THREE.Mesh(new THREE.SphereGeometry(.32, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xffffff, { r: .7, map: c.ctex(128, 64, (gg, w, h) => { gg.fillStyle = '#8d6e3f'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#4e3a1e'; gg.lineWidth = 3; for (let y = 0; y < 3; y++) for (let x = 0; x < 8; x++) { gg.beginPath(); const cx = x * 16 + (y % 2) * 8, cy = 10 + y * 20; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28; gg.lineTo(cx + Math.cos(a) * 8, cy + Math.sin(a) * 9); } gg.closePath(); gg.stroke(); gg.fillStyle = '#b08a4e'; gg.fill(); } }) }));
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function tortoise(c, s = 1) { const m = c.MD && c.MD('tortoise'); if (!m) return tortoiseOld(c, s); const g = new c.THREE.Group(); g.add(m); g.scale.setScalar(s); return { g, head: c.byName(m, 'head') }; }
+function tortoiseOld(c, s = 1) { const { THREE, M, sph, at } = c; const g = new THREE.Group(); const shell = new THREE.Mesh(new THREE.SphereGeometry(.32, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xffffff, { r: .7, map: c.ctex(128, 64, (gg, w, h) => { gg.fillStyle = '#8d6e3f'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#4e3a1e'; gg.lineWidth = 3; for (let y = 0; y < 3; y++) for (let x = 0; x < 8; x++) { gg.beginPath(); const cx = x * 16 + (y % 2) * 8, cy = 10 + y * 20; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28; gg.lineTo(cx + Math.cos(a) * 8, cy + Math.sin(a) * 9); } gg.closePath(); gg.stroke(); gg.fillStyle = '#b08a4e'; gg.fill(); } }) }));
   shell.scale.set(1, .8, 1.25); shell.position.y = .1; g.add(shell); const skin = M(0x9e8a62, { r: .9 }); const head = new THREE.Group(); head.position.set(0, .14, .42); g.add(head); head.add(sph(.08, skin, 10)); head.add(at(sph(.012, M(0x111111), 6), .05, .03, .05)); head.add(at(sph(.012, M(0x111111), 6), -.05, .03, .05));
   for (const [x, z] of [[.22, .25], [-.22, .25], [.22, -.25], [-.22, -.25]]) g.add(at(c.cyl(.05, .06, .12, skin, 8), x, .05, z)); g.scale.setScalar(s); return { g, head }; }
 /* 열대 식물 */
@@ -282,7 +284,7 @@ const room1 = {
   bounds: { type: 'rect', hw: 6.0, hd: 4.0 },
   start: { x: -1.0, z: 2.1, yaw: .25 },
   backStart: { x: -1.0, z: 2.1, yaw: .25 },
-  bg: 0x16201e, exposure: 1.25, models: [], decoys: ['vault', 'growth', 'door'],
+  bg: 0x16201e, exposure: 1.25, models: ['tortoise'], decoys: ['vault', 'growth', 'door'],
   sparkY: { intercom: 1.9, board: 2.4, drawer: 1.1, fridge: 2.15, tubes: 1.3, chem: 2.2, sort: 1.35, dock: 1.5, note: 1.25, conv: 1.65, belt: 1.25, window: 2.75, clock: 3.0, tray: 1.25 },
   intro: '번쩍! 우르릉— 정전이 끝나고 불이 다시 들어왔는데… 실험대의 씨앗 상자가 사라지고 문이 잠겼어요! 벽의 인터폰이 지지직거려요.',
   hints: [
@@ -532,7 +534,7 @@ const room2 = {
   bounds: { type: 'rect', hw: 10.0, hd: 4.5 },
   start: { x: -6.4, z: 1.0, yaw: -Math.PI / 2 },
   backStart: { x: -6.4, z: 1.0, yaw: -Math.PI / 2 },
-  bg: 0x2a2620, exposure: 1.25, models: [], decoys: ['fox', 'turtle', 'pear'],
+  bg: 0x2a2620, exposure: 1.25, models: ['tortoise'], decoys: ['fox', 'turtle', 'pear'],
   sparkY: { memo: 1.4, cage: 1.9, barrel: 1.3, lith: 1.15, rose: 1.15, saguaro: 1.9, chart: 2.5, mono: 1.6, cart: 3.4, ddoor: 2.5, tracks: .35, pots: .9, vent: 1.8 },
   intro: '덜컹! 컨베이어가 사막 온실 화분 창고 쪽에 멈췄어요. 후끈한 공기, 모래 냄새… 비스듬한 유리 지붕 위로 소나기가 쏟아져요.',
   hints: [
@@ -789,7 +791,7 @@ const room3 = {
   id: 'dome', name: '열대 돔',
   bounds: { type: 'circle', r: 15.4 },
   start: { x: RB[0], z: RB[1], yaw: -.39 },
-  bg: 0x1d2824, exposure: 1.2, models: [], decoys: ['banana', 'orchid', 'mist'],
+  bg: 0x1d2824, exposure: 1.2, models: ['tortoise'], decoys: ['banana', 'orchid', 'mist'],
   sparkY: { thermo: 2.0, diary: 1.4, web: 2.2, shed: 2.4, hydB: 1.3, hydP: 1.3, lsign: 2.3, scale: .9, flood: 1.8, pier: 1.9, raft: .9, arum: 3.6, robot: 1.8, gate: 1.9, leafx: .9 },
   intro: '수레가 터널을 빠져나오자 지름 32 m 유리 돔이 펼쳐져요! 발아래로 정글과 물에 잠긴 연못… 맞은편 기슭에서 하얀 김이 피어올라요.',
   hints: [

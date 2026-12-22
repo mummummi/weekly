@@ -10,7 +10,7 @@
      시계탑(quiz 3시) → “비밀번호는 꽃밭 꽃을 모두 더한 수” → 꽃밭 빨강 3 + 노랑 4 = 7
      오르골 무대 문(정원 열쇠 + number 7) → 무대에 올라서면 오르골이 돌고 쑥쑥 커져요 → 아침 가게
    교과: 수학(9까지의 수 세기, 여러 가지 모양 ○, 몇 시, 덧셈 3 + 4) · 통합(장난감을 소중히) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, SV, railing, fader, fadeTo, flatten, hitBox, modalOn, starSkyTex, moonSprite, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=22';
+import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, plankTex, noiseTex, person, roundTree, skySphere, SV, railing, fader, fadeTo, flatten, hitBox, modalOn, starSkyTex, moonSprite, fence, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=23';
 
 const put = (p, o) => (p.add(o), o);
 /* ---------- 단서 그림 ---------- */
@@ -63,7 +63,9 @@ function teddy(c, s = 1) {
   return { g, arms, head, mouth };
 }
 function flower(c, col, h) { const { THREE, M, cyl, sph, at } = c; const g = new THREE.Group(); g.add(at(cyl(.06, .08, h, M(0x388e3c, { r: .8 }), 6), 0, h / 2, 0)); const lf = at(sph(.22, M(0x43a047, { r: .8 }), 8), .2, h * .4, 0); lf.scale.set(1.4, .3, .7); g.add(lf); const pm = M(col, { r: .6 }); for (let k = 0; k < 5; k++) { const a = k * 1.2566; const p = at(sph(.24, pm, 10), Math.cos(a) * .26, h, Math.sin(a) * .26); p.scale.set(1, .45, 1); g.add(p); } g.add(at(sph(.17, M(0xfff59d, { r: .5 }), 10), 0, h + .05, 0)); return g; }
-function duck(c) { const { THREE, M, sph, at, box } = c; const g = new THREE.Group(); const y = M(0xffeb3b, { r: .4 }); const b = at(sph(.35, y, 12), 0, .2, 0); b.scale.set(1.3, .8, 1); g.add(b); g.add(at(sph(.22, y, 12), .3, .55, 0)); g.add(at(box(.2, .06, .12, M(0xff7043)), .55, .52, 0)); for (const k of [-1, 1]) g.add(at(sph(.04, M(0x212121), 6), .43, .62, k * .1)); return g; }
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function duck(c) { const m = c.MD && c.MD('duck'); if (!m) return duckOld(c); const g = new c.THREE.Group(); g.add(m); return g; }
+function duckOld(c) { const { THREE, M, sph, at, box } = c; const g = new THREE.Group(); const y = M(0xffeb3b, { r: .4 }); const b = at(sph(.35, y, 12), 0, .2, 0); b.scale.set(1.3, .8, 1); g.add(b); g.add(at(sph(.22, y, 12), .3, .55, 0)); g.add(at(box(.2, .06, .12, M(0xff7043)), .55, .52, 0)); for (const k of [-1, 1]) g.add(at(sph(.04, M(0x212121), 6), .43, .62, k * .1)); return g; }
 const FADE_W = c => { const f = fader(c); f.material.color.setHex(0xffffff); return f; };
 
 /* ===================== 방 1: 장난감 가게 바닥 ===================== */
@@ -73,7 +75,7 @@ const room1 = {
   id: 'shop', name: '장난감 가게 바닥',
   bounds: { type: 'rect', hw: 12.6, hd: 8.6 },
   start: { x: -1.0, z: 8.0, yaw: .3 }, backStart: { x: 1.6, z: 7.9, yaw: 0 },
-  bg: 0x1a1430, exposure: 1.15, models: ['dino'], decoys: ['horse', 'dino', 'register', 'window'],
+  bg: 0x1a1430, exposure: 1.15, models: ['dino', 'duck'], decoys: ['horse', 'dino', 'register', 'window'],
   sparkY: { memo: 1.2, blocks: 4.2, robot: 4.2, shapes: 3.4, train: 3.0 },
   intro: '🧸 <b>장난감 가게 바닥</b><br>앗! 오르골 태엽을 감았더니 내가 장난감만큼 작아졌어요! 블록이 집채만 하고… 저쪽에서 <b>쿵… 쿵…</b> 무언가 걸어와요!',
   hints: [
@@ -233,7 +235,7 @@ const room2 = {
   id: 'garden', name: '진열대 위 놀이 정원',
   bounds: { type: 'rect', hw: 9.6, hd: 6.6 },
   start: { x: -5.2, z: 4.6, yaw: -.5 },
-  bg: 0x1a1430, exposure: 1.15, models: [], decoys: ['swing', 'slide', 'pond', 'mill'],
+  bg: 0x1a1430, exposure: 1.15, models: ['duck'], decoys: ['swing', 'slide', 'pond', 'mill'],
   sparkY: { teddy: 4.4, clock: 6.4, flowers: 2.4, stage: 3.2, train2: 2.8 },
   intro: '🌷 <b>진열대 위 놀이 정원</b><br>기차가 진열대 위에 도착했어요. 멀리 북쪽에 <b>오르골 무대</b>가 보여요! 그런데 무대 앞 작은 문이 잠겨 있어요. 커다란 곰 인형이 훌쩍훌쩍…',
   hints: [

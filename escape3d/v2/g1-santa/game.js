@@ -297,7 +297,7 @@ const room1 = {
   bounds: { type: 'rect', hw: 7.5, hd: 6 },
   start: { x: -4.3, z: 3.1, yaw: -.8 },
   backStart: { x: -5.6, z: -4.4, yaw: -2.3 },
-  bg: 0x0c1830, exposure: 1.22, models: [], decoys: ['gifts'],
+  bg: 0x0c1830, exposure: 1.22, models: ['snowman'], decoys: ['gifts'],
   sparkY: { elf: 1.85, basket: 1.25, pieces: .45, mailbox: 2.85, lockers: 2.35, notice: 2.55, sortwall: 2.6, mug: 1.95, pot: 1.15, snack: 2.6, backdoor: 2.75, frontdoor: 3.3 },
   intro: '쿵! 커다란 바구니 속으로 떨어졌어요. 여기는 눈 덮인 산타 마을 우체국! 요정 우체부 방울이가 덜덜 떨고 있어요. 말을 걸어 봐요.',
   hints: [
@@ -670,7 +670,9 @@ function stallSVG() { let s = '<svg viewBox="0 0 600 230" width="100%" style="ma
     s += `<g>${carrotSVG(x - 22, 212, .75)}<text x="${x + 8}" y="218" font-size="17" text-anchor="middle" fill="#3e2723">${cr}개</text></g>`; });
   return s + '</g></svg>'; }
 function pine2(c, h, m1, m2) { const { THREE, at } = c; const g = new THREE.Group(); const cn = new THREE.Mesh(new THREE.ConeGeometry(h * .32, h * .85, 8), m1); cn.position.y = h * .5; g.add(cn); const sn = new THREE.Mesh(new THREE.ConeGeometry(h * .2, h * .32, 8), m2); sn.position.y = h * .78; g.add(sn); return g; }
-function snowman(c, s = 1) { const { THREE, M, sph, cyl, at } = c; const g = new THREE.Group(); const sw = M(0xfbfdff, { r: .9 }), coal = M(0x1d1d1d, { r: .5 });
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function snowman(c, s = 1) { const m = c.MD && c.MD('snowman'); if (!m) return snowmanOld(c, s); const g = new c.THREE.Group(); m.scale.setScalar(s * .56); g.add(m); return g; }
+function snowmanOld(c, s = 1) { const { THREE, M, sph, cyl, at } = c; const g = new THREE.Group(); const sw = M(0xfbfdff, { r: .9 }), coal = M(0x1d1d1d, { r: .5 });
   for (const [r, y] of [[.42, .38], [.32, .95], [.23, 1.38]]) g.add(at(sph(r * s, sw, 16), 0, y * s, 0));
   for (const k of [-1, 1]) { g.add(at(sph(.03 * s, coal, 6), k * .08 * s, 1.43 * s, .2 * s)); g.add(rod(c, [k * .28 * s, 1.0 * s, 0], [k * .7 * s, 1.3 * s, .05 * s], .02 * s, M(0x5d4037), 5)); }
   const nose = new THREE.Mesh(new THREE.ConeGeometry(.04 * s, .22 * s, 8), M(0xff8f1f, { r: .6 })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.37 * s, .3 * s); g.add(nose);
@@ -689,7 +691,7 @@ const room2 = {
   bounds: { type: 'rect', hw: 9.5, hd: 7.5 },
   start: { x: 5.0, z: 3.6, yaw: 2.05 },
   backStart: { x: -5.0, z: 5.9, yaw: 0 },
-  bg: 0x0b1530, exposure: 1.25, models: [], decoys: ['bell', 'gate'],
+  bg: 0x0b1530, exposure: 1.25, models: ['snowman'], decoys: ['bell', 'gate'],
   sparkY: { sleigh: 2.5, stalls: 3.3, barrel: 1.4, bar: 2.9, map: 2.5, bell: 3.2, gate: 4.8 },
   intro: '슝~ 쿵! 우편 자루 더미 위로 떨어졌어요. 썰매 쪽에서 “드르렁~ 크르렁~” 무서운 소리가… 벽에는 커다란 괴물 그림자가 꿈틀거려요!',
   hints: [

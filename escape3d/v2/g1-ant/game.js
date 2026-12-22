@@ -26,12 +26,12 @@ function ant(c, o = {}) {
   const g = new THREE.Group(); const body = new THREE.Group(); body.scale.setScalar(o.s || 1); g.add(body);
   const bm = M(o.col ?? 0x8a3a1c, { r: .35 }), dm = M(o.dark ?? 0x4a1c0c, { r: .45 });
   const L = o.long || 1;
-  const ab = sph(.4, bm, 20); ab.scale.set(1, .85, 1.2 * L); ab.position.set(0, .62, -.62 - (L - 1) * .32); ab.rotation.x = .18; body.add(ab);
-  for (let i = 0; i < 2; i++) { const bd = new THREE.Mesh(new THREE.TorusGeometry(.3 - i * .04, .025, 6, 20), dm); bd.position.set(0, .6 + i * .02, -.5 - i * .22 - (L - 1) * .32); bd.scale.set(1, .85, 1); body.add(bd); }
+  const ab = sph(.4, bm, 20); ab.scale.set(1, .85, 1.2 * L); ab.position.set(0, .62, -.62 - (L - 1) * .32); ab.rotation.x = .18; body.add(ab); const am = c.MD && c.MD('ant'), vm = am ? bm.clone() : null, ag = k => c.byName(am, k).geometry; if (am) { vm.vertexColors = true; ab.geometry = ag('abd'); ab.material = vm; ab.scale.set(1.12, 1.12, 1.05 * L); ab.rotation.x = 0; }
+  if (!am) for (let i = 0; i < 2; i++) { const bd = new THREE.Mesh(new THREE.TorusGeometry(.3 - i * .04, .025, 6, 20), dm); bd.position.set(0, .6 + i * .02, -.5 - i * .22 - (L - 1) * .32); bd.scale.set(1, .85, 1); body.add(bd); }
   const pet = sph(.1, dm, 10); pet.position.set(0, .54, -.22); body.add(pet);
-  const th = sph(.2, bm, 16); th.scale.set(.85, .85, 1.45); th.position.set(0, .58, .06); th.rotation.x = -.3; body.add(th);
+  const th = sph(.2, bm, 16); th.scale.set(.85, .85, 1.45); th.position.set(0, .58, .06); th.rotation.x = -.3; body.add(th); if (am) { th.geometry = ag('thx'); th.material = vm; th.scale.setScalar(1.1); th.rotation.x = 0; }
   const head = new THREE.Group(); head.position.set(0, .82, .42); body.add(head);
-  const hs = sph(.32, bm, 20); hs.scale.set(1, .95, .92); head.add(hs);
+  const hs = sph(.32, bm, 20); hs.scale.set(1, .95, .92); head.add(hs); if (am) { hs.geometry = ag('headN'); hs.material = vm; hs.scale.setScalar(1); }
   const white = M(0xffffff, { r: .25 }), black = M(0x111111, { r: .2 });
   for (const k of [-1, 1]) { head.add(at(sph(.105, white, 14), k * .13, .07, .19)); head.add(at(sph(.062, black, 10), k * .13, .07, .275)); head.add(at(sph(.022, M(0xffffff, { e: 0xffffff, ei: .7 }), 6), k * .13 + .028, .1, .32)); head.add(at(sph(.045, M(0xff8a80, { r: .9 }), 8), k * .19, -.08, .19)); }
   const smile = new THREE.Mesh(new THREE.TorusGeometry(.065, .014, 6, 12, Math.PI), M(0x3a0f05)); smile.position.set(0, -.1, .255); smile.rotation.z = Math.PI; head.add(smile);
@@ -97,7 +97,7 @@ const room1 = {
   start: { x: 3.0, z: 2.0, yaw: 1.0 },
   backStart: { x: 0, z: 4.3, yaw: 0 },
   bg: 0x140b05, exposure: 1.1,
-  models: [],
+  models: ['ant', 'frogBig', 'snail', 'berry', 'beeB'],
   decoys: ['eggs'],
   sparkY: { titi: 1.7, queen: 2.2, store: 2.6, line: 1.8, mural: 2.4, bed: 1.3, feather: .8, lever: 1.4, exit: 2.0 },
   intro: '눈을 떠 보니 흙으로 된 둥근 방이에요. 내가 개미만큼 작아졌어요! 옆에 있는 개미 띠띠에게 말을 걸어 봐요.',
@@ -426,9 +426,11 @@ function bee(c) {
   const wMat = new THREE.MeshStandardMaterial({ map: wingT, transparent: true, side: THREE.DoubleSide, roughness: .2, depthWrite: false });
   const wings = []; for (const k of [-1, 1]) for (const [L, zz] of [[1.2, .45], [.8, .1]]) { const p = new THREE.Group(); p.position.set(k * .35, 1.95, zz); body.add(p); const wg = new THREE.Mesh(new THREE.PlaneGeometry(L, L * .45), wMat); wg.rotation.x = -Math.PI / 2; wg.rotation.z = k * -.35; wg.position.set(k * L * .48, .02, -L * .2); p.add(wg); p.userData.k = k; wings.push(p); }
   for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { const z0 = .45 - i * .3; body.add(rod(c, [k * .3, 1.0, z0], [k * .7, .6, z0 + .1], .05, bk)); body.add(rod(c, [k * .7, .6, z0 + .1], [k * .8, 0, z0 + .25], .04, bk)); if (i === 2) body.add(at(sph(.14, M(0xffa726, { r: .9 }), 10), k * .72, .55, z0 + .1)); }
-  return { g, body, wings, head };
+  { const bm3 = c.MD && c.MD('beeB'); if (bm3) { body.children.slice().forEach(o => { if (o.userData.k === undefined) o.visible = false; }); body.add(bm3); } } return { g, body, wings, head };
 }
-function frog(c) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function frog(c) { const m = c.MD && c.MD('frogBig'); if (!m) return frogOld(c); const g = new c.THREE.Group(); g.add(m); const th = c.byName(m, 'tailthroat'); return { g, throat: { scale: { set(x, y, z) { th.scale.set(x, y / .8, z / .6); } } } }; }
+function frogOld(c) {
   const { THREE, M, sph, at } = c; const g = new THREE.Group();
   const gr = M(0x6cc04a, { r: .45 }), pale = M(0xeef7c8, { r: .7 });
   const b = sph(1, gr, 24); b.scale.set(1.15, .85, 1.1); b.position.y = 1.0; g.add(b);
@@ -441,7 +443,9 @@ function frog(c) {
   const throat = sph(.48, pale, 14); throat.position.set(0, 1.12, .92); throat.scale.set(1, .8, .6); g.add(throat);
   return { g, throat };
 }
-function snail(c) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function snail(c) { const m = c.MD && c.MD('snail'); if (!m) return snailOld(c); const g = new c.THREE.Group(); g.add(m); return { g, bd: { scale: { set z(v) { m.scale.z = v / 2.4; }, get z() { return m.scale.z * 2.4; } } } }; }
+function snailOld(c) {
   const { THREE, M, sph, at, ctex } = c; const g = new THREE.Group(); const bm = M(0xd7ccc8, { r: .5 });
   const bd = sph(.5, bm, 16); bd.scale.set(.8, .5, 2.4); bd.position.set(0, .3, 0); g.add(bd); g.add(at(sph(.4, bm, 14), 0, .55, 1.0));
   for (const k of [-1, 1]) { g.add(rod(c, [k * .12, .8, 1.05], [k * .25, 1.4, 1.25], .05, bm)); g.add(at(sph(.09, M(0x222222), 8), k * .25, 1.43, 1.27)); }
@@ -449,7 +453,9 @@ function snail(c) {
   const sh = sph(.85, M(0xffffff, { r: .5, map: sT }), 24); sh.scale.set(.75, 1, 1); sh.rotation.y = Math.PI / 2; sh.position.set(0, 1.0, -.3); g.add(sh);
   return { g, bd };
 }
-function strawberry(c) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function strawberry(c) { const m = c.MD && c.MD('berry'); if (!m) return strawberryOld(c); const g = new c.THREE.Group(); g.add(m); return g; }
+function strawberryOld(c) {
   const { THREE, M, sph, at, ctex } = c; const g = new THREE.Group();
   const geo = new THREE.SphereGeometry(1, 26, 18); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0) { const f = 1 + y * .55; p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); p.setY(i, y * 1.25); } } geo.computeVertexNormals();
   const bT = ctex(128, 128, (q, w, h) => { q.fillStyle = '#e53935'; q.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = (i * 23 + Math.floor(i / 6) * 11) % w, y = (Math.floor(i / 6) * 9 + (i % 6) * 3 + (i % 2) * 4) % h; q.fillStyle = '#ffeb3b'; q.beginPath(); q.ellipse(x, y, 2.2, 3.2, 0, 0, 7); q.fill(); } });
@@ -630,7 +636,7 @@ const room2 = {
   start: { x: 0, z: 6.3, yaw: 0 },
   backStart: { x: .6, z: 6.4, yaw: 0 },
   bg: 0x9fd0f5, exposure: 1.05,
-  models: [],
+  models: ['ant', 'frogBig', 'snail', 'berry', 'beeB'],
   decoys: ['berry'],
   sparkY: { titi: 1.7, board: 3.0, bee: 3.4, clover: 4.2, frog: 3.4, boots: 1.0, rain: 1.0, hoe: 3.0, sunflower: 2.6 },
   intro: '굴 밖으로 나왔어요! 풀잎이 나무처럼, 해바라기는 탑처럼 커요. 저 멀리에서 쿵! 쿵! 소리가 들려요. 띠띠에게 말을 걸어 봐요.',

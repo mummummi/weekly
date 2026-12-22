@@ -158,7 +158,9 @@ function basketRig(c, o = {}) {
 /* 작은 열기구(멀리 있는 것) */
 function miniBalloon(c, tex, s, o = {}) { const { THREE, M, box, at } = c; const g = new THREE.Group(); const e = envelope(c, tex, s, 20); e.position.y = s * 3.2; g.add(e); g.add(at(box(s * 1.3, s * 1.1, s * 1.3, M(0x8d5a2b, { r: .9 })), 0, s * .55, 0)); if (o.glow) { const l = sprite(c, glowTex(c, '255,170,80'), s * 5, .7); l.position.y = s * 3.4; g.add(l); g.userData.glow = l; } return g; }
 /* ---------- 까치 (앞이 +z) ---------- */
-function magpie(c, s = 1) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function magpie(c, s = 1) { const m = c.MD && c.MD('magpie'); if (!m) return magpieOld(c, s); const g = new c.THREE.Group(), inner = new c.THREE.Group(); inner.scale.setScalar(s); g.add(inner); inner.add(m); const n = k => c.byName(m, k); return { g, wings: [n('wing0'), n('wing1')], head: n('head'), tail: n('tail'), inner }; }
+function magpieOld(c, s = 1) {
   const { THREE, M, box, sph, at } = c; const g = new THREE.Group(); const inner = new THREE.Group(); inner.scale.setScalar(s); g.add(inner);
   const bk = M(0x14161b, { r: .45 }), wt = M(0xf2f2f2, { r: .7 }), bl = M(0x23457e, { r: .35, m: .15 });
   const body = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), bk); body.scale.set(1, .85, 1.55); inner.add(body);
@@ -268,7 +270,7 @@ const room1 = {
   bounds: { type: 'rect', hw: 14.0, hd: 10.3 },
   start: { x: 1.4, z: 5.6, yaw: -1.75 },
   backStart: { x: -12.3, z: -5.0, yaw: -Math.PI / 2 },
-  bg: 0x1a2030, exposure: 1.3, models: [], decoys: ['trophy'],
+  bg: 0x1a2030, exposure: 1.3, models: ['magpie'], decoys: ['trophy'],
   sparkY: { radio: 1.25, board: 2.4, poster: 2.6, logbook: 1.2, locker: 2.25, sew: 1.25, cabinet: 1.75, env: 1.2, jacket: 1.35, badge: .45, window: 3.9, hook: 2.2, prints: .5, thermos: 1.35, tower: 2.6, bigdoor: 3.0, gas: 1.9, roofbox: 2.2, panel: 1.75, fan: 2.0, basket: 1.7 },
   intro: '치직— 무전기에서 이모 목소리가 들려요. “해 뜨기 전까지 한 시간이야! 책상 위 무전기를 눌러 봐!”',
   hints: [
@@ -663,7 +665,7 @@ const room2 = {
   bounds: { type: 'circle', r: 4.4 },
   start: { x: -.2, z: -.65, yaw: Math.PI },
   backStart: { x: -.2, z: -.65, yaw: Math.PI },
-  bg: 0x22304a, exposure: 1.3, models: [], decoys: ['heater'],
+  bg: 0x22304a, exposure: 1.3, models: ['magpie'], decoys: ['heater'],
   sparkY: { vane: 1.35, gdoor: 1.9, junho: 1.9, log: 1.25, glass: 2.0, scope: 1.6, pole: 1.3, nest: 3.1, heater: .9, back: .5 },
   intro: '헉헉… 탑 꼭대기에 올라왔어요! 동그란 유리방 밖으로 새벽 들판이 내려다보여요. 그런데 유리문 밖 난간에 누가 있어요!',
   hints: [
@@ -906,7 +908,7 @@ const room3 = {
   bounds: { type: 'rect', hw: 1.15, hd: .85 },
   start: { x: 0, z: .1, yaw: -Math.PI / 2 },
   backStart: { x: 0, z: .1, yaw: -Math.PI / 2 },
-  bg: 0xc4b7b8, exposure: 1.2, models: [], decoys: ['sand'],
+  bg: 0xc4b7b8, exposure: 1.2, models: ['magpie'], decoys: ['sand'],
   sparkY: { map: 1.45, alt: 1.45, radio3: 1.55, imo: 2.0, junho3: 1.8, sand: 1.25 },
   intro: '구름고래가 하늘로 떠올랐어요! 이모: “오늘은 네가 길잡이(항법사)야. 열기구는 운전대가 없어. 높이를 바꿔서 바람을 골라 타야 해!”',
   hints: [

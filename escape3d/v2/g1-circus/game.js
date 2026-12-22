@@ -188,7 +188,9 @@ function generatorModel(c) { const { THREE, M, box, cyl, at } = c; const g = new
   const lamp = c.sph(.06, M(0x550000, { e: 0xff1744, ei: 1.2 }), 10); lamp.position.set(0, .14, .05); pan.add(lamp); g.userData = { lamp, btns };
   return g; }
 /* 광대 자동차 */
-function clownCar(c) { const { THREE, M, box, cyl, sph, at } = c; const g = new THREE.Group(); const b = M(0xfdd835, { r: .45 }); g.add(at(box(1.3, .55, 2.0, b), 0, .62, 0)); const top = new THREE.Mesh(new THREE.SphereGeometry(.7, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), b); top.scale.set(.9, .75, 1.1); top.position.set(0, .88, -.1); g.add(top);
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function clownCar(c) { const m = c.MD && c.MD('clownCar'); if (!m) return clownCarOld(c); const g = new c.THREE.Group(); g.add(m); return g; }
+function clownCarOld(c) { const { THREE, M, box, cyl, sph, at } = c; const g = new THREE.Group(); const b = M(0xfdd835, { r: .45 }); g.add(at(box(1.3, .55, 2.0, b), 0, .62, 0)); const top = new THREE.Mesh(new THREE.SphereGeometry(.7, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), b); top.scale.set(.9, .75, 1.1); top.position.set(0, .88, -.1); g.add(top);
   for (const s of [-1, 1]) for (const t of [-1, 1]) { const wh = at(cyl(.36, .36, .22, M(0xe53935, { r: .5 }), 18), s * .7, .36, t * .68); wh.rotation.z = Math.PI / 2; g.add(wh); g.add(at(sph(.1, M(0xffffff), 8), s * .82, .36, t * .68)); }
   for (const s of [-1, 1]) g.add(at(sph(.11, M(0xffffff, { e: 0xfff59d, ei: .5 }), 10), s * .42, .7, 1.0)); g.add(at(sph(.13, M(0xe53935), 10), 0, .62, 1.05)); const ant = rod(c, [.4, 1.25, -.6], [.4, 2.0, -.6], .012, M(0x424242), 4); g.add(ant); const fl = at(sph(.12, M(0xff4081), 8), .4, 2.05, -.6); g.add(fl);
   const win = M(0x90caf9, { r: .2, m: .1, e: 0x203040, ei: .4 }); g.add(at(box(.9, .3, .04, win), 0, 1.02, .5)); return g; }
@@ -313,7 +315,7 @@ const room1 = {
   bounds: { type: 'rect', hw: 15, hd: 9.5 },
   start: { x: -3.0, z: 7.4, yaw: -1.8 },
   backStart: { x: 0, z: 8.4, yaw: 0 },
-  bg: 0x0b1024, exposure: 1.25, models: [], decoys: ['car', 'tramp', 'popcorn', 'gate'],
+  bg: 0x0b1024, exposure: 1.25, models: ['clownCar'], decoys: ['car', 'tramp', 'popcorn', 'gate'],
   sparkY: { gen: 1.9, flags: 3.2, trunk: 1.7, caravan: 2.4, wagon: 2.9, giant: 4.3, curtain: 3.6 },
   intro: '번쩍! 우르르 쾅! 서커스의 불이 모두 꺼졌어요. 어디선가 쿵! 쿵! 쿵!… 천막 벽에는 커다란 그림자 거인이 흔들흔들…',
   hints: [
@@ -441,7 +443,7 @@ const room2 = {
   id: 'bigtop', name: '큰 서커스 천막',
   bounds: { type: 'circle', r: 11.8 },
   start: { x: 2.8, z: -10.2, yaw: 2.87 },
-  bg: 0x120a08, exposure: 1.25, models: [], decoys: ['drum', 'vanish', 'unicycle', 'mainflap', 'ladder', 'hat'],
+  bg: 0x120a08, exposure: 1.25, models: ['clownCar'], decoys: ['drum', 'vanish', 'unicycle', 'mainflap', 'ladder', 'hat'],
   sparkY: { curtain: 3.2, program: 2.4, juggle: 1.5, panel: 1.8, cannon: 3.2 },
   intro: '우아! 불이 켜진 큰 천막 안이에요. 꼭대기까지 15 m! 둥근 무대 북쪽에서 빨간 사람 대포가 천막 꼭대기를 노려보고 있어요.',
   hints: [

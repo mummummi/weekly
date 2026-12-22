@@ -208,6 +208,7 @@ function subMarine(c) { const { THREE, M, box, cyl, sph, at } = c; const g = new
   const seats = []; for (const k of [-1, 1]) { const st = new THREE.Group(); st.position.set(k * .36, -.6, -.15); g.add(st); st.add(at(box(.5, .1, .5, M(0x455a64, { r: .8 })), 0, 0, 0)); st.add(at(box(.5, .6, .1, M(0x455a64, { r: .8 })), 0, .3, .25)); seats.push(st); }
   g.add(at(box(1.5, .5, .3, dk), 0, -.6, -.95));
   const dash = screen(c, .7, .22, 256, 80, (q, w, h) => { q.fillStyle = '#0b1e2b'; q.fillRect(0, 0, w, h); TXT(q, '수심 20 m', w / 2, 30, 26, '#80deea'); TXT(q, '배터리 ▮▮▮▯▯', w / 2, 62, 20, '#a5d6a7'); }); dash.position.set(0, -.33, -1.1); dash.rotation.x = -.6; g.add(dash); g.userData.dash = dash;
+  { const sm3 = c.MD('sub'); if (sm3) { const keep = new Set([dome, rim, lid, bask, dash, ...props, ...lights]); g.children.slice().forEach(o => { if (keep.has(o)) return; if (o.geometry && o.geometry.type === 'PlaneGeometry') { o.scale.setScalar(.6); o.position.set(Math.sign(o.position.x) * .965, -.02, .98); return; } g.remove(o); }); g.add(sm3); } }
   g.userData.props = props; g.userData.lights = lights; g.userData.dome = dome; return g; }
 /* ---------- 사람 무리(부두) ---------- */
 function crowd(c, list) { const g = new c.THREE.Group(); for (const p of list) { const q = person(c, p.o); q.g.position.set(p.x, p.y || 0, p.z); q.g.rotation.y = p.ry || 0; if (p.arm) { q.arms[p.arm > 0 ? 1 : 0].rotation.z = p.arm > 0 ? 2.6 : -2.6; } g.add(q.g); } return g; }
@@ -257,7 +258,7 @@ const room1 = {
   bounds: { type: 'rect', hw: T1.L - .45, hd: T1.W - .3 },
   start: { x: -15.2, z: .4, yaw: -Math.PI / 2 },
   backStart: { x: 15.4, z: .2, yaw: Math.PI / 2 },
-  bg: 0x0c3d5c, exposure: 1.25, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC'], decoys: ['walkway', 'wc', 'whale'],
+  bg: 0x0c3d5c, exposure: 1.25, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub'], decoys: ['walkway', 'wc', 'whale'],
   intro: '화장실에서 나오자 “팟!” 불이 꺼졌어요. 파란 비상등만 켜진 바닷속 터널, 친구들 침낭은 모두 텅 비었어요. 방송: “누수 감지 — 수밀문 잠금.” 머리 위에서 “끼익… 끼익…”',
   hints: [
     '가운데 <b>칠판(활동지)</b>을 읽고 터널 유리 가까이에서 모래·바위에 숨은 바다 친구 셋을 찾아요. 동쪽 끝 <b>당직 책상</b>과 <b>먹이 시간표</b>도 살펴봐요.',
@@ -437,7 +438,7 @@ const room2 = {
   bounds: { type: 'rect', hw: H2.W - .4, hd: H2.D - .4 },
   start: { x: -6, z: 9.6, yaw: 0 },
   backStart: { x: 14.6, z: -8.4, yaw: Math.PI / 2 },
-  bg: 0x03111c, exposure: 1.3, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC'], decoys: ['jelly', 'touch', 'sci', 'bluewhale', 'entry'],
+  bg: 0x03111c, exposure: 1.3, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub'], decoys: ['jelly', 'touch', 'sci', 'bluewhale', 'entry'],
   intro: '수밀문을 지나자 뒤에서 “쿵!” 다시 잠겼어요. 천장 높은 대형 수조관, 북쪽 큰 창 밖은 깜깜한 진짜 바다… 저 멀리 불빛 두 개가 깜빡여요.',
   hints: [
     '동쪽을 살펴봐요: 빈 <b>문어 수조</b>, 바닥의 <b>물 자국</b>, <b>사육사 준비대</b> 서랍, 벽의 <b>배전반</b>. 서랍을 열려면 남쪽 벽 <b>먹이 그물 포스터</b>를 자외선 손전등으로 비춰 봐요.',
@@ -692,7 +693,7 @@ const room3 = {
   bounds: { type: 'rect', hw: L3.W - .4, hd: L3.D - .4 },
   start: { x: -6.4, z: 4.0, yaw: -.96 },
   backStart: { x: -6.4, z: 4.0, yaw: -.96 },
-  bg: 0x1b2430, exposure: 1.15, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC'], decoys: ['gear', 'tools', 'ladder', 'charger'],
+  bg: 0x1b2430, exposure: 1.15, models: ['shark', 'whaleshark', 'ray', 'turtle', 'octoBody', 'octoSeg', 'blueWhale', 'fishA', 'fishB', 'kelp', 'coralA', 'coralB', 'coralC', 'sub'], decoys: ['gear', 'tools', 'ladder', 'charger'],
   intro: '직원 문 너머는 노란 크레인이 매달린 문풀 연구실. 바닥 한가운데 바닷물이 찰랑이는 커다란 웅덩이가 있어요. 동쪽 상자 속에서 “끼익… 탁탁” 소리가!',
   hints: [
     '문풀 <b>제어판</b>에 세 가지를 맞춰요: ① 공기 압력(북쪽 벽 표 + 터널의 수심) ② 받침대 깊이(크레인 옆 안내판 + 대형 수조관의 해콩호 안내판) ③ 유도등 개수(바닥의 문풀 크기 + 방송에서 들은 간격). 동쪽 <b>거름망 상자</b>도 살펴봐요.',

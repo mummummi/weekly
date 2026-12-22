@@ -114,7 +114,9 @@ function crystalCluster(c, col, n, s) {
 function stalag(c, h, r, m, down = false) { const { THREE } = c; const g = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9, 3), m); const p = g.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = 1 + .18 * Math.sin(y * 7 + i); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.geometry.computeVertexNormals(); if (down) g.rotation.x = Math.PI; return g; }
 function boulder(c, s, m, seed = 1) { if (c.nat) return c.nat.rock(s, m, seed); const { THREE } = c; const geo = new THREE.IcosahedronGeometry(s, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 1 + .22 * nz3(x * 3 + seed, y * 3, z * 3 - seed); p.setXYZ(i, x * k, y * k * .75, z * k); } geo.computeVertexNormals(); return new THREE.Mesh(geo, m); }
 /* ---------- 고양이 (검은 털 + 흰 양말) ---------- */
-function cat(c, o = {}) {
+/* 블렌더 모델 (파일이 없으면 예전 도형) */
+function cat(c, o = {}) { const m = c.MD && c.MD('catB'); if (!m) return catOld(c, o); const g = new c.THREE.Group(); g.add(m); const n = k => c.byName(m, k);  return { g, head: n('head'), legs: [0, 1, 2, 3].map(k => n('leg' + k)), tail: n('tail'), segs: [0, 1, 2, 3, 4, 5].map(() => new c.THREE.Group()) }; }
+function catOld(c, o = {}) {
   const { THREE, M, cyl, sph, at } = c; const g = new THREE.Group(); const fur = M(o.fur ?? 0x1f1c24, { r: .85 }), white = M(0xf4f4f4, { r: .8 });
   const body = new THREE.Mesh(new THREE.SphereGeometry(.15, 14, 10), fur); body.scale.set(1, .92, 1.7); body.position.set(0, .27, 0); g.add(body);
   g.add(at(sph(.08, white, 10), 0, .25, .17));
@@ -201,7 +203,7 @@ const room1 = {
   start: { x: .6, z: 2.4, yaw: .3 },
   backStart: { x: 0, z: -2.3, yaw: Math.PI },
   bg: 0x2a2622, exposure: 1.25,
-  models: [],
+  models: ['catB'],
   decoys: ['lunch'],
   sparkY: { radio: 1.25, rack: 2.55, locker: 2.2, drawer: 1.0, exhibit: 1.75, brake: 2.0, fan: 2.95, cat: .8, photo: 2.35, poster: 2.25, wallphone: 2.05, door: 2.6, window: 2.4, scrib: .75, shelf: 1.95 },
   intro: '쾅! 소나기 바람에 쇠문이 닫히고 밖에서 철컥 잠겼어요. 그때 책상 위 낡은 녹음기가 “지지직…” 저절로 돌아가기 시작했어요!',
@@ -488,7 +490,7 @@ const room2 = {
   start: { x: 0, z: 9.0, yaw: 0 },
   backStart: { x: -8.7, z: 1.0, yaw: -Math.PI / 2 },
   bg: 0x07080c, exposure: 1.3,
-  models: [],
+  models: ['catB'],
   decoys: ['cart'],
   sparkY: { spk: 2.9, chalk: 2.2, bdoor: 2.6, lake: .9, bats: 2.6, wrock: 1.1, sluice: 1.9, falls: 2.3, cat2: .9 },
   intro: '날개 사이를 지나자… 와! 천장 가득 별처럼 빛나는 벌레들, 반짝이는 수정, 지하 호수와 폭포! 시원한 바람이 불어오고, 기둥 위 스피커에서 또 지지직 소리가 나요.',
@@ -748,7 +750,7 @@ const room3 = {
   start: { x: 2.1, z: .3, yaw: Math.PI / 2 },
   backStart: { x: 2.1, z: .3, yaw: Math.PI / 2 },
   bg: 0x1d1a17, exposure: 1.3,
-  models: [],
+  models: ['catB'],
   decoys: ['mic'],
   sparkY: { deck: 1.9, tapebox: 1.85, map3: 2.15, girldesk: 1.2, basket: .6, cabinet: 1.95 },
   intro: '방송실 문을 열자… 아무도 없어요! 먼지 쌓인 방송 장치와 낡은 책상뿐이에요. 그럼 그 목소리는 어디서 들려온 걸까요?',

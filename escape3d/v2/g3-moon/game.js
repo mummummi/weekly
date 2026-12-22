@@ -11,7 +11,7 @@
    방 3 귀환 캡슐(조종석 세 개, 둥근 창): 엔진 배분판(number 24 ÷ 4 = 6) → 발사 조종판(💎 🔷 → 38)
      발사! 반전 ② 외계 신호 = 지구의 가족이 보낸 응원 메시지 · 달이 멀어지고 지구가 다가와요
    교과: 과학(지구와 달, 물질의 상태 – 고체) · 수학(시각과 시간, 길이 km와 m, 나눗셈) */
-import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, noiseTex, person, skySphere, SV, fader, fadeTo, flatten, hitBox, modalOn, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=22';
+import { TXT, label, screen, plane, sm, clamp, rod, glowTex, sprite, noiseTex, person, skySphere, SV, fader, fadeTo, flatten, hitBox, modalOn, confetti, confBurst, confStep, camApply, rr, setSeed } from '../engine/kit2.js?v=23';
 const put = (p, o) => (p.add(o), o);
 
 /* ---------- 공통 ---------- */
