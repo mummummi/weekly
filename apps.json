@@ -576,49 +576,5 @@
     ],
     "url": "https://mummummi.github.io/weekly/play/?g=arcade",
     "teacherUrl": ""
-  },
-  {
-    "id": "classmaker",
-    "emoji": "🧩",
-    "name": "포스트잇 반편성판",
-    "desc": "엑셀 명단을 올리고 포스트잇을 끌어 반편성 · 남녀 수 자동 세기 · 자동 배정 · 떨어뜨리기 조건과 학생 메모",
-    "cats": [
-      "work"
-    ],
-    "url": "https://mummummi.github.io/weekly/classes/",
-    "teacherUrl": ""
-  },
-  {
-    "id": "paintlab",
-    "emoji": "🎨",
-    "name": "물감 연구소",
-    "desc": "추천 1~6학년 · 물감을 꾹 짜서 손님이 주문한 색 만들기! 색 섞기·밝기·비율 (4단계·학년별 안내)",
-    "cats": [
-      "game"
-    ],
-    "url": "https://mummummi.github.io/weekly/paint/",
-    "teacherUrl": ""
-  },
-  {
-    "id": "fakeart",
-    "emoji": "🕵️",
-    "name": "가짜 그림을 찾아라",
-    "desc": "추천 1~6학년 · 돋보기로 위작을 찾고 단서를 모아 도둑 잡기! 빛과 그림자·규칙·멀고 가까움 (4단계·학년별 안내)",
-    "cats": [
-      "game"
-    ],
-    "url": "https://mummummi.github.io/weekly/fake/",
-    "teacherUrl": ""
-  },
-  {
-    "id": "namemask",
-    "emoji": "🏷️",
-    "name": "학생 이름 가리개",
-    "desc": "한글·엑셀·워드 파일을 놓으면 학생 이름을 번호로 바꿔 줘요 · 파일은 내 컴퓨터 안에서만 처리",
-    "cats": [
-      "work"
-    ],
-    "url": "https://mummummi.github.io/weekly/mask/",
-    "teacherUrl": ""
   }
 ]
