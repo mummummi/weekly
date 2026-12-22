@@ -74,12 +74,12 @@ function person(c, o = {}) {
   if (o.cap) { const cm = M(o.cap, { r: .6 }); const crown = at(cyl(.2, .18, .1, cm, 20), 0, .17, -.01); head.add(crown); const top2 = at(cyl(.215, .2, .03, cm, 20), 0, .23, -.01); head.add(top2); const band = at(cyl(.182, .182, .035, M(0xffc107, { r: .3, m: .3 }), 20), 0, .14, -.01); head.add(band); const brim = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .015, 16, 1, false, -Math.PI / 2, Math.PI), M(0x111111, { r: .3 })); brim.position.set(0, .13, .1); brim.rotation.x = .18; head.add(brim); head.add(at(sph(.025, M(0xffd54f, { r: .3, m: .4 }), 8), 0, .19, .19)); }
   const party = null;
   const arms = [-1, 1].map(k => { const p = new THREE.Group(); p.position.set(k * .23, hip + .56, 0); inner.add(p); p.add(at(box(.1, .5, .11, top), 0, -.24, 0)); p.add(at(sph(.055, skin, 10), 0, -.51, 0)); return p; });
-  return { g, arms, head, mouth, inner, eyeOpen, party };
+  if (c.dress) c.dress(inner); return { g, arms, head, mouth, inner, eyeOpen, party };
 }
 function grassTuft(c, col = 0x7c8f3a) { const { THREE, M } = c; const g = new THREE.Group(); const m = M(col, { r: .9, side: THREE.DoubleSide }); for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.06, .35 + rr() * .2), m); p.position.set((rr() - .5) * .2, .17, (rr() - .5) * .2); p.rotation.set((rr() - .5) * .4, rr() * 3, (rr() - .5) * .5); g.add(p); } return g; }
 const nz3 = (x, y, z) => Math.sin(x * 1.7 + y * .3) * Math.cos(z * 1.3 - x * .4) * .5 + Math.sin(y * 2.3 + z * .9) * .3 + Math.sin(x * 3.1 - z * 2.7 + y) * .2;
-function boulder(c, s, m, seed = 1) { const { THREE } = c; const geo = new THREE.IcosahedronGeometry(s, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 1 + .22 * nz3(x * 3 + seed, y * 3, z * 3 - seed); p.setXYZ(i, x * k, y * k * .75, z * k); } geo.computeVertexNormals(); return new THREE.Mesh(geo, m); }
-function roundTree(c, h, rad, col, trunkCol = 0x5d4037) { const { THREE, M, cyl, at } = c; const g = new THREE.Group(); g.add(at(cyl(rad * .12, rad * .16, h * .45, M(trunkCol, { r: .9 }), 7), 0, h * .22, 0)); const lm = M(col, { r: .85 }); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * (.62 + rr() * .3), 1), lm); b.position.set((rr() - .5) * rad * .8, h * .55 + rr() * h * .3, (rr() - .5) * rad * .8); g.add(b); } return g; }
+function boulder(c, s, m, seed = 1) { if (c.nat) return c.nat.rock(s, m, seed); const { THREE } = c; const geo = new THREE.IcosahedronGeometry(s, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 1 + .22 * nz3(x * 3 + seed, y * 3, z * 3 - seed); p.setXYZ(i, x * k, y * k * .75, z * k); } geo.computeVertexNormals(); return new THREE.Mesh(geo, m); }
+function roundTree(c, h, rad, col, trunkCol = 0x5d4037) { const { THREE, M, cyl, at } = c; if (c.nat) return c.nat.tree(h, rad, M(col, { r: .85 }), M(trunkCol, { r: .9 }), rr); const g = new THREE.Group(); g.add(at(cyl(rad * .12, rad * .16, h * .45, M(trunkCol, { r: .9 }), 7), 0, h * .22, 0)); const lm = M(col, { r: .85 }); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * (.62 + rr() * .3), 1), lm); b.position.set((rr() - .5) * rad * .8, h * .55 + rr() * h * .3, (rr() - .5) * rad * .8); g.add(b); } return g; }
 const HITM = { m: null }; function hit(c, g, w, h, d, x = 0, y = 0, z = 0) { if (!HITM.m) HITM.m = new c.THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }); const m = new c.THREE.Mesh(new c.THREE.BoxGeometry(w, h, d), HITM.m); m.position.set(x, y, z); g.add(m); return m; }
 function skySphere(c, tex, r = 56) { const { THREE } = c; const m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 24), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })); m.renderOrder = -2; return m; }
 const SV = (vb, w, inner, bg = '#fffdf6') => `<svg viewBox="${vb}" width="${w}" style="max-width:100%;display:block;margin:6px auto;background:${bg};border-radius:10px">${inner}</svg>`;
@@ -190,9 +190,9 @@ function setCloth(W, k) { if (!W) return; W.cloth.forEach(cl => { cl.scale.y = M
 function canopyTex(c, cols) { return c.ctex(1024, 128, (g, w, h) => { const n = 24; for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect(i * w / n, 0, w / n + 1, h); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(i * w / n, 0, 2, h); } const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.25)'); gr.addColorStop(.3, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); }
 const CANOPY_COLS = ['#ff7043', '#ffca28', '#ff7043', '#ffffff', '#29b6f6', '#ffffff'];
 function paraglider(c, o = {}) { const { THREE, M } = c; const g = new THREE.Group(); const R = o.R || 5.2, span = o.span || 2.1, chord = o.chord || 2.6;
-  const tex = canopyTex(c, o.cols || CANOPY_COLS); const mat = M(0xffffff, { r: .7, map: tex, side: THREE.DoubleSide, e: 0x442211, ei: .15 });
-  const geo = new THREE.CylinderGeometry(R, R, chord, 40, 1, true, -span / 2, span); const can = new THREE.Mesh(geo, mat); can.rotation.x = -Math.PI / 2; can.position.y = -R + (o.lift ?? 7.4); g.add(can);
-  const geo2 = new THREE.CylinderGeometry(R - .28, R - .28, chord * .92, 40, 1, true, -span / 2, span); const can2 = new THREE.Mesh(geo2, M(0xffffff, { r: .8, map: tex, side: THREE.DoubleSide })); can2.rotation.copy(can.rotation); can2.position.copy(can.position); g.add(can2);
+  const cm = !o.cols && c.MD ? c.MD('canopy') : null; const tex = canopyTex(c, o.cols || CANOPY_COLS); const mat = M(0xffffff, { r: .7, map: tex, side: THREE.DoubleSide, e: 0x442211, ei: .15 });
+  const geo = new THREE.CylinderGeometry(R, R, chord, 40, 1, true, -span / 2, span); const can = new THREE.Mesh(geo, mat); can.rotation.x = -Math.PI / 2; can.position.y = -R + (o.lift ?? 7.4); g.add(can); if (cm) { const k = R / 5.2; cm.scale.setScalar(k); cm.position.y = R; const cg = new THREE.Group(); cg.rotation.x = Math.PI / 2; cg.add(cm); cm.position.set(0, R, 0); can.geometry = new THREE.BoxGeometry(.001, .001, .001); cg.children[0].rotation.set(0, 0, 0); can.add(cg); }
+  const geo2 = new THREE.CylinderGeometry(R - .28, R - .28, chord * .92, 40, 1, true, -span / 2, span); const can2 = new THREE.Mesh(geo2, M(0xffffff, { r: .8, map: tex, side: THREE.DoubleSide })); can2.rotation.copy(can.rotation); can2.position.copy(can.position); if (!cm) g.add(can2);
   const top = (o.lift ?? 7.4), pts = []; for (let i = 0; i <= 8; i++) { const a = -span / 2 + span * i / 8; const x = Math.sin(a) * (R - .3), y = top - R + Math.cos(a) * (R - .3); for (const zz of [-chord * .35, chord * .2]) pts.push(0, .9, 0, x, y, zz); }
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: .7 })));
   let pilot = null; if (o.pilot !== false) { pilot = person(c, { sit: true, top: o.suit ?? 0x1565c0, bot: 0x263238, hair: 0x3e2723, s: .9 }); pilot.g.position.set(0, -.2, 0); g.add(pilot.g); const hel = new THREE.Mesh(new THREE.SphereGeometry(.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(o.helm ?? 0xffffff, { r: .4 })); hel.position.y = .02; pilot.head.add(hel); for (const k of [-1, 1]) pilot.arms[k < 0 ? 0 : 1].rotation.z = k * -2.6; }
@@ -263,7 +263,7 @@ const room1 = {
   bounds: { type: 'circle', r: 5.55 },
   start: { x: .9, z: 3.9, yaw: .25 },
   backStart: { x: 0, z: 4.0, yaw: 0 },
-  bg: 0x2a1e18, exposure: 1.25, models: [], decoys: ['mill', 'shop', 'ladder', 'sacks'],
+  bg: 0x2a1e18, exposure: 1.25, models: ['canopy'], decoys: ['mill', 'shop', 'ladder', 'sacks'],
   intro: '쾅! 등 뒤에서 박물관 문이 닫히고 철컥, 잠겼어요. 불도 모두 꺼졌어요… 창밖에서 커다란 날개가 휙— 지나가요!',
   hints: [
     '문은 정전이라 열리지 않아요. 동쪽 <b>풍차 발전기</b> 안내를 읽고 풍차를 돌려 전기를 만들어요. 북동쪽 <b>풍속계 계수기</b>와 북쪽 <b>바람 세기 표</b>를 보고 돛천을 얼마나 펼칠지 정해요. 브레이크 자물쇠 번호는 서쪽 <b>연 전시벽</b>의 지네연에 숨어 있어요.',
@@ -536,7 +536,7 @@ const room2 = {
   bounds: { type: 'rect', hw: 18.4, hd: 11.6 },
   start: { x: -6, z: -9.6, yaw: Math.PI },
   backStart: { x: 16.2, z: -2, yaw: Math.PI / 2 },
-  bg: 0x2a2f55, exposure: 1.12, models: [], decoys: ['stairs', 'bench', 'sign', 'drying'],
+  bg: 0x2a2f55, exposure: 1.12, models: ['canopy'], decoys: ['stairs', 'bench', 'sign', 'drying'],
   intro: '노을빛 바람곶 꼭대기! 바닷바람이 얼굴을 세게 때려요. 절벽 아래 솔개 해변에서 축제 음악이 들려요.',
   hints: [
     '<b>한바람 선생님</b>을 누르면 남은 일을 알려 줘요. 동쪽 <b>날개 창고</b>는 창고 열쇠를 골라 문을 눌러요. 해변에 신호를 보내는 방법은 풍차 안 <b>일기</b>와 가운데 <b>기념비</b>에 적혀 있어요.',
@@ -722,7 +722,7 @@ const room3 = {
   id: 'shed', name: '하늘 학교 날개 창고',
   bounds: { type: 'rect', hw: SHW - .2, hd: SHD - .2 },
   start: { x: -7.1, z: 0, yaw: -Math.PI / 2 },
-  bg: 0x1d2a38, exposure: 1.2, models: [], decoys: ['tunnel', 'motor', 'lockers'],
+  bg: 0x1d2a38, exposure: 1.2, models: ['canopy'], decoys: ['tunnel', 'motor', 'lockers'],
   intro: '하늘 학교 날개 창고! 천장에 알록달록 접힌 날개들이 주렁주렁 매달려 있어요.',
   hints: [
     '한바람 선생님이 준 <b>구멍 본뜬 종이</b>를 골라 남쪽 <b>수선 상자</b>에 써요. 북쪽 <b>어린이 비행 장비함</b>은 책상 위 <b>신청서</b>의 내 몸 치수로 맞춰요. <b>축제 준비물 상자</b>와 동쪽 벽 <b>착륙장 지도</b>도 꼭 살펴봐요.',

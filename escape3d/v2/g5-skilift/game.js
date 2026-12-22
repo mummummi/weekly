@@ -69,12 +69,12 @@ function person(c, o = {}) {
   if (o.cap) { const cm = M(o.cap, { r: .6 }); const crown = at(cyl(.2, .18, .1, cm, 20), 0, .17, -.01); head.add(crown); const top2 = at(cyl(.215, .2, .03, cm, 20), 0, .23, -.01); head.add(top2); const band = at(cyl(.182, .182, .035, M(0xffc107, { r: .3, m: .3 }), 20), 0, .14, -.01); head.add(band); const brim = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .015, 16, 1, false, -Math.PI / 2, Math.PI), M(0x111111, { r: .3 })); brim.position.set(0, .13, .1); brim.rotation.x = .18; head.add(brim); head.add(at(sph(.025, M(0xffd54f, { r: .3, m: .4 }), 8), 0, .19, .19)); }
   const party = null;
   const arms = [-1, 1].map(k => { const p = new THREE.Group(); p.position.set(k * .23, hip + .56, 0); inner.add(p); p.add(at(box(.1, .5, .11, top), 0, -.24, 0)); p.add(at(sph(.055, skin, 10), 0, -.51, 0)); return p; });
-  return { g, arms, head, mouth, inner, eyeOpen, party };
+  if (c.dress) c.dress(inner); return { g, arms, head, mouth, inner, eyeOpen, party };
 }
 function grassTuft(c, col = 0x7c8f3a) { const { THREE, M } = c; const g = new THREE.Group(); const m = M(col, { r: .9, side: THREE.DoubleSide }); for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.06, .35 + rr() * .2), m); p.position.set((rr() - .5) * .2, .17, (rr() - .5) * .2); p.rotation.set((rr() - .5) * .4, rr() * 3, (rr() - .5) * .5); g.add(p); } return g; }
 const nz3 = (x, y, z) => Math.sin(x * 1.7 + y * .3) * Math.cos(z * 1.3 - x * .4) * .5 + Math.sin(y * 2.3 + z * .9) * .3 + Math.sin(x * 3.1 - z * 2.7 + y) * .2;
-function boulder(c, s, m, seed = 1) { const { THREE } = c; const geo = new THREE.IcosahedronGeometry(s, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 1 + .22 * nz3(x * 3 + seed, y * 3, z * 3 - seed); p.setXYZ(i, x * k, y * k * .75, z * k); } geo.computeVertexNormals(); return new THREE.Mesh(geo, m); }
-function roundTree(c, h, rad, col, trunkCol = 0x5d4037) { const { THREE, M, cyl, at } = c; const g = new THREE.Group(); g.add(at(cyl(rad * .12, rad * .16, h * .45, M(trunkCol, { r: .9 }), 7), 0, h * .22, 0)); const lm = M(col, { r: .85 }); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * (.62 + rr() * .3), 1), lm); b.position.set((rr() - .5) * rad * .8, h * .55 + rr() * h * .3, (rr() - .5) * rad * .8); g.add(b); } return g; }
+function boulder(c, s, m, seed = 1) { if (c.nat) return c.nat.rock(s, m, seed); const { THREE } = c; const geo = new THREE.IcosahedronGeometry(s, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 1 + .22 * nz3(x * 3 + seed, y * 3, z * 3 - seed); p.setXYZ(i, x * k, y * k * .75, z * k); } geo.computeVertexNormals(); return new THREE.Mesh(geo, m); }
+function roundTree(c, h, rad, col, trunkCol = 0x5d4037) { const { THREE, M, cyl, at } = c; if (c.nat) return c.nat.tree(h, rad, M(col, { r: .85 }), M(trunkCol, { r: .9 }), rr); const g = new THREE.Group(); g.add(at(cyl(rad * .12, rad * .16, h * .45, M(trunkCol, { r: .9 }), 7), 0, h * .22, 0)); const lm = M(col, { r: .85 }); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * (.62 + rr() * .3), 1), lm); b.position.set((rr() - .5) * rad * .8, h * .55 + rr() * h * .3, (rr() - .5) * rad * .8); g.add(b); } return g; }
 const HITM = { m: null }; function hit(c, g, w, h, d, x = 0, y = 0, z = 0) { if (!HITM.m) HITM.m = new c.THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }); const m = new c.THREE.Mesh(new c.THREE.BoxGeometry(w, h, d), HITM.m); m.position.set(x, y, z); g.add(m); return m; }
 function skySphere(c, tex, r = 56) { const { THREE } = c; const m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 24), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })); m.renderOrder = -2; return m; }
 const SV = (vb, w, inner, bg = '#fffdf6') => `<svg viewBox="${vb}" width="${w}" style="max-width:100%;display:block;margin:6px auto;background:${bg};border-radius:10px">${inner}</svg>`;
@@ -153,7 +153,7 @@ function snowStep(pts, dt, cam, amount = 1, skip) { if (!pts) return; const { R,
   for (let i = 0; i < n; i++) { let x = Lp[i * 3], y = Lp[i * 3 + 1], z = Lp[i * 3 + 2]; y -= dt * (.9 + (i % 7) * .08); x += Math.sin(y * 1.3 + i) * dt * .25; if (y < cy - 3) y += H; if (y > cy - 3 + H) y -= H; if (x < cx - R) x += 2 * R; if (x > cx + R) x -= 2 * R; if (z < cz - R) z += 2 * R; if (z > cz + R) z -= 2 * R; Lp[i * 3] = x; Lp[i * 3 + 1] = y; Lp[i * 3 + 2] = z;
     const hide = skip && x > skip[0] && x < skip[1] && z > skip[2] && z < skip[3]; arr[i * 3] = x; arr[i * 3 + 1] = hide ? -999 : y; arr[i * 3 + 2] = z; } a.needsUpdate = true; }
 /* ---------- 나무·가로등·사람 ---------- */
-function pine(c, h = 6, snow = true) { const { THREE, M, cyl, at } = c; const g = new THREE.Group(); g.add(at(cyl(.12, .18, h * .25, M(0x4e342e, { r: .9 }), 6), 0, h * .12, 0)); const gm = M(0x1f4a3a, { r: .9 }), sw = M(0xf2f6fb, { r: .8 });
+function pine(c, h = 6, snow = true) { const { THREE, M, cyl, at } = c; if (c.nat) return c.nat.pine(h, M(0x1f4a3a, { r: .9 }), snow ? M(0xf2f6fb, { r: .8 }) : null, M(0x4e342e, { r: .9 })); const g = new THREE.Group(); g.add(at(cyl(.12, .18, h * .25, M(0x4e342e, { r: .9 }), 6), 0, h * .12, 0)); const gm = M(0x1f4a3a, { r: .9 }), sw = M(0xf2f6fb, { r: .8 });
   for (let i = 0; i < 4; i++) { const r = h * (.34 - i * .065), y = h * (.28 + i * .17); const cn = new THREE.Mesh(new THREE.ConeGeometry(r, h * .3, 8), gm); cn.position.y = y; g.add(cn); if (snow) { const sc = new THREE.Mesh(new THREE.ConeGeometry(r * .78, h * .12, 8), sw); sc.position.y = y + h * .1; g.add(sc); } } return g; }
 function lampPost(c, h = 5.5) { const { THREE, M, cyl, box, at } = c; const g = new THREE.Group(); g.add(at(cyl(.07, .1, h, M(0x37474f, { m: .5, r: .5 }), 8), 0, h / 2, 0)); g.add(at(box(.5, .16, .3, M(0x263238)), .2, h, 0)); const bulb = at(box(.36, .04, .2, M(0xfff1c4, { e: 0xffcc80, ei: 2.2 })), .2, h - .1, 0); g.add(bulb); const gl = sprite(c, glowTex(c, '255,205,140'), 3.2, .6); gl.position.set(.2, h - .2, 0); g.add(gl); g.userData.glow = gl; return g; }
 /* ---------- 리프트: 줄·의자·기둥 ---------- */
@@ -204,7 +204,9 @@ function footprints(c, path, gap = 1.05) { const { THREE } = c; const g = new TH
   for (let i = 0; i < path.length - 1; i++) { const [x0, z0] = path[i], [x1, z1] = path[i + 1]; const L = Math.hypot(x1 - x0, z1 - z0), n = Math.floor(L / gap); const yaw = Math.atan2(x1 - x0, z1 - z0); for (let k = 0; k < n; k++) { const u = k / n; const px = x0 + (x1 - x0) * u + Math.cos(yaw) * .32 * side, pz = z0 + (z1 - z0) * u - Math.sin(yaw) * .32 * side; const p = new THREE.Mesh(geo, m); p.rotation.set(-Math.PI / 2, 0, yaw + Math.PI); p.position.set(px, slopeY(px, pz) + .03, pz); g.add(p); side = -side; } } return g; }
 function seolpi(c, s = 1) { const { THREE, M } = c; const g = new THREE.Group(); const wm = M(0x8d6e63, { r: .8 }); const rim = new THREE.Mesh(new THREE.TorusGeometry(.26 * s, .025 * s, 6, 20), wm); rim.scale.set(1, 1.5, 1); g.add(rim); for (let i = -2; i <= 2; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.012 * s, .7 * s, .012 * s), M(0xbcaaa4)); b.position.x = i * .08 * s; b.rotation.z = .5; g.add(b); const b2 = b.clone(); b2.rotation.z = -.5; g.add(b2); } return g; }
 /* ---------- 사모예드 솜사탕 ---------- */
-function samoyed(c, s = 1) { const { THREE, M, sph, at, cyl } = c; const g = new THREE.Group(); const fur = M(0xfbfbf7, { r: 1 }); const body = new THREE.Group(); body.scale.setScalar(s); g.add(body);
+/* 블렌더 모델 (없으면 예전 도형) */
+function samoyed(c, s = 1) { const m = c.MD && c.MD('samoyed'); if (!m) return samoyedOld(c, s); const g = new c.THREE.Group(), body = new c.THREE.Group(); body.scale.setScalar(s); g.add(body); body.add(m); const n = k => c.byName(m, k); g.userData = { head: n('head'), legs: [0, 1, 2, 3].map(k => n('leg' + k)), tail: n('tail'), body }; return g; }
+function samoyedOld(c, s = 1) { const { THREE, M, sph, at, cyl } = c; const g = new THREE.Group(); const fur = M(0xfbfbf7, { r: 1 }); const body = new THREE.Group(); body.scale.setScalar(s); g.add(body);
   const b = sph(.32, fur, 14); b.scale.set(1, .9, 1.45); b.position.set(0, .5, 0); body.add(b); const chest = sph(.27, fur, 12); chest.position.set(0, .58, .32); body.add(chest);
   const head = new THREE.Group(); head.position.set(0, .86, .45); body.add(head); head.add(sph(.2, fur, 14)); const mz = sph(.1, fur, 10); mz.scale.set(1, .8, 1.3); mz.position.set(0, -.05, .17); head.add(mz); head.add(at(sph(.035, M(0x212121, { r: .3 }), 8), 0, -.02, .3));
   for (const k of [-1, 1]) { head.add(at(sph(.025, M(0x1a1a1a, { r: .3 }), 8), k * .08, .04, .17)); const ear = new THREE.Mesh(new THREE.ConeGeometry(.07, .15, 6), fur); ear.position.set(k * .11, .17, -.02); ear.rotation.z = -k * .3; head.add(ear); }
@@ -239,9 +241,11 @@ function patrolHut(c, noDoor) { const { THREE, M, box, cyl, at } = c; const g = 
   const lb = label(c, 2.0, .4, '스키 구조대', '#d32f2f', '#ffffff', 26); lb.position.set(W / 2 + .2, 2.4, .6); lb.rotation.y = Math.PI / 2; g.add(lb);
   /* 설피 걸이: 두 켤레 + 빈 고리 */ for (let i = 0; i < 3; i++) { const z = -1.7 + i * .55; g.add(at(cyl(.02, .02, .2, M(0x9e9e9e), 6).rotateZ(Math.PI / 2), W / 2 + .3, 1.95, z)); if (i < 2) { const sp = seolpi(c, 1); sp.position.set(W / 2 + .32, 1.55, z); sp.rotation.y = Math.PI / 2; g.add(sp); } }
   const tb = new THREE.Group(); tb.position.set(W / 2 + 1.5, 0, -1.2); g.add(tb); tb.add(at(box(.7, .25, 2.2, M(0xe53935)), 0, .15, 0)); tb.add(at(box(.75, .05, 2.25, M(0xffeb3b)), 0, .3, 0)); return g; }
-function snowcat(c) { const { THREE, M, box, cyl, at } = c; const g = new THREE.Group(); const red = M(0xd32f2f, { r: .5 }); for (const s of [-1, 1]) { g.add(at(box(.9, .9, 4.6, M(0x263238, { r: .8 })), s * 1.35, .45, 0)); for (let i = 0; i < 5; i++) g.add(at(cyl(.36, .36, .92, M(0x455a64), 12).rotateZ(Math.PI / 2), s * 1.35, .45, -1.8 + i * .9)); }
+function snowcat(c) { const m = c.MD && c.MD('snowcat'); if (!m) return snowcatOld(c); const g = new c.THREE.Group(); g.add(m); const lb = label(c, 1.5, .32, '정설차', '#d32f2f', '#ffffff', 22); lb.position.set(1.06, 1.28, .9); lb.rotation.y = Math.PI / 2; g.add(lb); return g; }
+function snowcatOld(c) { const { THREE, M, box, cyl, at } = c; const g = new THREE.Group(); const red = M(0xd32f2f, { r: .5 }); for (const s of [-1, 1]) { g.add(at(box(.9, .9, 4.6, M(0x263238, { r: .8 })), s * 1.35, .45, 0)); for (let i = 0; i < 5; i++) g.add(at(cyl(.36, .36, .92, M(0x455a64), 12).rotateZ(Math.PI / 2), s * 1.35, .45, -1.8 + i * .9)); }
   g.add(at(box(2.2, 1.0, 3.6, red), 0, 1.3, -.1)); g.add(at(box(1.9, 1.2, 1.7, red), 0, 2.4, .5)); g.add(at(box(1.7, .8, .05, M(0x90caf9, { r: .1, m: .3 })), 0, 2.55, -.36)); g.add(at(box(3.8, 1.0, .25, M(0xffc107, { m: .3 })), 0, .6, -2.9)); for (const s of [-1, 1]) { g.add(at(box(.16, .1, .1, M(0xfff8e1, { e: 0xfff3c4, ei: 1.5 })), s * .7, 3.1, -.35)); } const lb = label(c, 1.6, .3, '정설차', '#d32f2f', '#ffffff', 22); lb.position.set(1.12, 1.4, 0); lb.rotation.y = Math.PI / 2; g.add(lb); return g; }
-function snowman(c) { const { THREE, M, sph, cyl, at } = c; const g = new THREE.Group(); const sw = M(0xf7f9fd, { r: .9 }); g.add(at(sph(.75, sw, 16), 0, .7, 0)); g.add(at(sph(.55, sw, 16), 0, 1.7, 0)); g.add(at(sph(.4, sw, 16), 0, 2.45, 0));
+function snowman(c) { const m = c.MD && c.MD('snowman'); if (!m) return snowmanOld(c); const g = new c.THREE.Group(); g.add(m); return g; }
+function snowmanOld(c) { const { THREE, M, sph, cyl, at } = c; const g = new THREE.Group(); const sw = M(0xf7f9fd, { r: .9 }); g.add(at(sph(.75, sw, 16), 0, .7, 0)); g.add(at(sph(.55, sw, 16), 0, 1.7, 0)); g.add(at(sph(.4, sw, 16), 0, 2.45, 0));
   const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .35, 8), M(0xff7043)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.45, .5); g.add(nose); for (const k of [-1, 1]) g.add(at(sph(.05, M(0x212121), 8), k * .14, 2.58, .34)); for (let i = 0; i < 3; i++) g.add(at(sph(.06, M(0x5d4037), 8), 0, 1.45 + i * .22, .52 - i * .03));
   g.add(at(cyl(.42, .42, .16, M(0xe53935), 16), 0, 2.07, 0)); g.add(at(cyl(.3, .32, .4, M(0x263238), 16), 0, 2.95, 0)); g.add(at(cyl(.45, .45, .04, M(0x263238), 16), 0, 2.76, 0));
   for (const k of [-1, 1]) { g.add(rod(c, [k * .5, 1.8, 0], [k * 1.2, 2.3, .1], .03, M(0x5d4037), 5)); } return g; }
@@ -354,7 +358,7 @@ const room1 = {
   bounds: { type: 'rect', hw: RW - .15, hd: RD - .15 },
   start: { x: -.6, z: -1.2, yaw: .15 },
   backStart: { x: HDOOR, z: -4.6, yaw: Math.PI },
-  bg: 0x161c34, exposure: 1.18, models: [], decoys: ['skis', 'backdoor', 'lost', 'clock', 'sofa'],
+  bg: 0x161c34, exposure: 1.18, models: ['samoyed', 'snowcat', 'snowman'], decoys: ['skis', 'backdoor', 'lost', 'clock', 'sofa'],
   intro: '탕! 바람에 직원 뒷문이 닫히며 철컥, 잠겼어요. 유리문 밖, 멈춰 선 리프트 의자에 우리 반 친구들이 매달려 있어요. 그리고 눈밭에… 커다란 둥근 발자국이!',
   hints: [
     '북쪽 <b>유리문</b> 비밀번호는 계산대의 <b>직원 쪽지</b>가 알려 줘요. 서쪽 <b>폴 꽂이</b>에서는 계산대의 <b>대여 카드</b>를 보고 내 폴을 골라요. 동쪽 <b>과학 놀이터</b>의 열 이야기는 이 방의 벽난로·코코아·유리창에서 찾아요.',
@@ -515,7 +519,7 @@ const room2 = {
   bounds: { type: 'rect', hw: 20.4, hd: 13.3 },
   start: { x: HDOOR + HOUSE.x, z: 12.6, yaw: 0 },
   backStart: { x: BOOTH.x + 1.6, z: -4.7, yaw: Math.PI * .6 },
-  bg: 0x1a2140, exposure: 1.15, models: [], decoys: ['snowman', 'snowcat', 'tube', 'summit', 'dog'],
+  bg: 0x1a2140, exposure: 1.15, models: ['samoyed', 'snowcat', 'snowman'], decoys: ['snowman', 'snowcat', 'tube', 'summit', 'dog'],
   intro: '찬 바람과 함박눈! 리프트는 멈췄고 광장엔 아무도 없어요. 눈밭에 둥근 발자국이 줄줄이… 그리고 동쪽 운전실 창에 하얀 털북숭이가 붙어 있어요!',
   hints: [
     '동쪽 유리 부스가 <b>리프트 운전실</b>이에요. 문이 잠겼으니 열쇠가 필요해요. 큰 <b>둥근 발자국</b>과 작은 <b>신발 자국</b>을 따라가 보고, 서쪽 <b>구조대 오두막</b>도 살펴봐요. 리프트 <b>타는 곳 앞 바닥</b>도 잘 봐요.',
@@ -698,7 +702,7 @@ const room3 = {
   bounds: { type: 'rect', hw: BW - .1, hd: BD - .1 },
   start: { x: 1.6, z: 1.7, yaw: .35 },
   backStart: { x: 1.6, z: 1.7, yaw: .35 },
-  bg: 0x161c34, exposure: 1.15, models: [], decoys: ['heater', 'view', 'cctv'],
+  bg: 0x161c34, exposure: 1.15, models: ['samoyed', 'snowcat', 'snowman'], decoys: ['heater', 'view', 'cctv'],
   intro: '문을 열자 하얀 털북숭이가 와락 달려들었어요! …그리고 내 얼굴을 할짝할짝. 눈털보 괴물의 정체는 커다란 하얀 개였어요!',
   hints: [
     '<b>무전기</b>를 눌러 할아버지 말을 들어요. 솜사탕이 <b>탑승 기록부</b> 위에 엎드려 있으니 오두막에서 가져온 <b>공</b>을 솜사탕에게 써요. 왼쪽 <b>풍속 화면</b>, 남쪽 벽 <b>시계</b>, 기록부를 보고 <b>운전대</b>를 맞춰요.',

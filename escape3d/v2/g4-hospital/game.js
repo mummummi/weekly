@@ -27,7 +27,7 @@ function person(c, o = {}) {
   for (const k of [-1, 1]) { head.add(at(sph(.024, M(0x212121, { r: .4 }), 8), k * .06, 0, .155)); head.add(at(sph(.026, M(0xff8a80, { r: .9 }), 8), k * .1, -.05, .13)); }
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(.04, .011, 6, 10, Math.PI), M(0xc62828)); mouth.position.set(0, -.07, .155); mouth.rotation.z = Math.PI; head.add(mouth);
   const arms = [-1, 1].map(k => { const p = new THREE.Group(); p.position.set(k * .22, hip + .56, 0); inner.add(p); p.add(at(box(.1, .48, .11, top), 0, -.24, 0)); p.add(at(sph(.055, skin, 10), 0, -.5, 0)); return p; });
-  return { g, arms, head, mouth };
+  if (c.dress) c.dress(inner); return { g, arms, head, mouth };
 }
 /* 토끼 인형 콩이 */
 function bunny(c, band) {
