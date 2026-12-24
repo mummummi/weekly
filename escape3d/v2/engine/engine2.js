@@ -84,7 +84,7 @@ export async function runGame(cfg) {
   /* 상태 (이어하기 저장) */
   const fresh = () => ({ v: cfg.saveVer || 1, room: 0, flags: {}, items: [], notes: [], hints: cfg.rooms.map(() => 0), ph: 0, phl: {}, t: 0, started: false, won: false, x: null, z: null, yaw: 0 });
   let S = fresh(); let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } if (saved && (saved.v || 1) !== (cfg.saveVer || 1)) saved = null;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  const save = () => { try { S.y = footY; localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   let sel = null;
 
   /* 소리 */
@@ -355,7 +355,7 @@ export async function runGame(cfg) {
   if (saved && saved.started && !saved.won) $('introActs').insertAdjacentHTML('afterbegin', `<button class="big" id="contBtn" type="button">이어하기 (${esc(cfg.rooms[saved.room]?.name || '')} · ${fmt(saved.t)})</button>`);
   const begin = () => { if (window.__pickChar) { const id = window.__pickChar(); applyChar(id); if (id !== 'hero' && !third) toggleView(); } $('intro').classList.remove('on'); S.started = true; save(); enter(S.room, false); if (S.x != null && saved && S === saved) { } paused = false; drawInv(); $('hintN').textContent = hintTotal(); beep(660, .08); };
   sb.onclick = () => { S = fresh(); try { localStorage.removeItem(KEY); } catch (e) { } begin(); toast(cfg.firstToast || '방 안의 물건을 조사해 단서를 찾아요!', 3600); };
-  const cb = $('contBtn'); if (cb) cb.onclick = () => { const keep = { x: saved.x, z: saved.z, yaw: saved.yaw }; S = saved; begin(); if (keep.x != null) { S.x = keep.x; S.z = keep.z; S.yaw = keep.yaw; } toast('이어서 해요! 📒 수첩에 모은 단서가 있어요.', 3000); };
+  const cb = $('contBtn'); if (cb) cb.onclick = () => { const keep = { x: saved.x, z: saved.z, yaw: saved.yaw, y: saved.y }; S = saved; begin(); if (keep.x != null) { S.x = keep.x; S.z = keep.z; S.yaw = keep.yaw; if (keep.y > 0) footY = keep.y + .02; /* 계단·발판 위에서 저장했으면 그 높이에서 이어서 시작해요 (바닥 높이로 두면 물건 속에 끼어요) */ } toast('이어서 해요! 📒 수첩에 모은 단서가 있어요.', 3000); };
   { let rk = null; try { rk = sessionStorage.getItem('esc3d2-resume'); sessionStorage.removeItem('esc3d2-resume'); } catch (e) { } if (rk === KEY && cb) setTimeout(() => cb.click(), 150); }
 
   /* 움직임 */
@@ -383,7 +383,9 @@ export async function runGame(cfg) {
     if (top !== null) iv.push([-99, top]); if (!iv.length) iv.push([-99, 0]); if (colCache.size > 8000) colCache.clear(); colCache.set(k, { t: now, iv }); return iv; }
   function standAt(x, z, fy, step) { let g = -99; for (const [b, t, fl] of column(x, z)) { if (t <= fy + step) { if (t > g) g = t; } else if (!fl && b < fy + 1.5) return null; } return g === -99 ? 0 : g; }
   function footAt(x, z, fy) { const step = swimming ? .65 : .32; let g = -99; for (const [ox, oz] of FP) { const v = standAt(x + ox, z + oz, fy, step); if (v === null) return null; if (v > g) g = v; } const W = waterAt(x, z); if (W) g = Math.max(g, W.surface - 1.15); for (const c of cur.colliders) if (c.top != null && fy >= c.top - .12 && Math.hypot(x - c.x, z - c.z) < c.r + .05) g = Math.max(g, c.top); return g; }
-  function groundAt(x, z, fy) { if (!hmOn()) return groundOld(x, z, fy); const g = footAt(x, z, fy); return g === null ? groundOld(x, z, fy) : g; }
+  function groundAt(x, z, fy) { if (!hmOn()) return groundOld(x, z, fy); const g = footAt(x, z, fy); if (g !== null) return g;
+    /* 의자 같은 물건에 몸이 걸친 자리: 맨바닥(0)으로 꺼지지 않게, 발밑에 있는 가장 높은 바닥을 찾아 서요 */
+    let h = groundOld(x, z, fy); for (const [ox, oz] of FP) for (const [, t] of column(x + ox, z + oz)) if (t <= fy + .32 && t > h) h = t; return h; }
   function move(dt) { let f = 0, s = 0; if (keys.has('w') || keys.has('arrowup')) f++; if (keys.has('s') || keys.has('arrowdown')) f--; if (keys.has('d') || keys.has('arrowright')) s++; if (keys.has('a') || keys.has('arrowleft')) s--; f -= mv.y; s += mv.x; const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; } const sy = Math.sin(S.yaw), cy = Math.cos(S.yaw), sp = (cfg.speed ?? 2.5) * (swimming ? .62 : 1); let nx = S.x + (-sy * f + cy * s) * sp * dt, nz = S.z + (-cy * f - sy * s) * sp * dt; for (const c of cur.colliders) { if (c.top != null && footY >= c.top - .12) continue; const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + PR; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } } [nx, nz] = clampIn(nx, nz, .5);
     if (hmOn() && ghostT <= 0) { if (footAt(S.x, S.z, footY) !== null) { const ok = (x, z) => footAt(x, z, footY) !== null; if (!ok(nx, nz)) { if (ok(nx, S.z)) nz = S.z; else if (ok(S.x, nz)) nx = S.x; else { nx = S.x; nz = S.z; } } } }
     else if (cur.room.water) { const hi = (x, z) => groundAt(x, z, footY) - footY > .55; if (hi(nx, nz)) { if (!hi(nx, S.z)) nz = S.z; else if (!hi(S.x, nz)) nx = S.x; else { nx = S.x; nz = S.z; } } }
