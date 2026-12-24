@@ -565,16 +565,5 @@
     ],
     "url": "https://mummummi.github.io/weekly/play/?g=village",
     "teacherUrl": ""
-  },
-  {
-    "id": "play-arcade",
-    "emoji": "🎡",
-    "name": "놀이공원 미니게임",
-    "desc": "추천 1~2학년 · 정답 풍선·뛰어 세기·규칙 잇기 미니게임",
-    "cats": [
-      "game"
-    ],
-    "url": "https://mummummi.github.io/weekly/play/?g=arcade",
-    "teacherUrl": ""
   }
 ]

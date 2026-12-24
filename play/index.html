@@ -88,7 +88,7 @@ const SECS = [
   ['sim', '🏪 시뮬레이션', '가게·농장·놀이공원을 운영하며 계산하고 전략을 세워요. 혼자 또는 짝·모둠으로 해요.', '#CFF3E2'],
   ['new', '🎲 새로운 장르', '이야기 모험, 보드게임, 코딩처럼 색다른 방식으로 문제를 풀어요.', '#CFEAFF'],
   ['coop', '🤝 함께하는 협동 게임', '여러 명이 각자 기기로 말을 주고받거나 학교를 돌아다니며 함께 풀어요.', '#FFD6E7'],
-  ['kid', '🌱 쉬운 놀이터', '1~4학년 친구들이 손가락으로 끌고 누르며 쉽게 즐기는 놀이예요.', '#E4F6C8']
+  ['kid', '🌱 쉬운 놀이터', '1~2학년 친구들이 손가락으로 끌고 누르며 쉽게 즐기는 놀이예요.', '#E4F6C8']
 ];
 /* topic: math = 학년별 계산 / quiz = 학년별 여러 과목 / grade = 학년 수준 문제 */
 const GAMES = [
@@ -118,12 +118,7 @@ const GAMES = [
   { id: 'robot', sec: 'coop', e: '🤖', n: '폭주 로봇 정지 작전', f: 'robot.html', topic: 'grade', d: '로봇 담당 1명과 설명서 담당 친구들이 말로만 힘을 합쳐 고장 난 청소 로봇을 멈춰요!', tags: ['협동·말하기', '2~5명'], tips: ['2~5명이 각자 기기로 해요.', '서로 화면을 보여 주지 않고 말로만 설명하는 게 핵심이에요.'] },
   { id: 'hunt', sec: 'coop', e: '🗺️', n: '학교 퍼즐 헌트', f: 'hunt.html', topic: 'grade', d: '학교 곳곳의 QR 미션을 찾아가 몸풀기와 문제를 해결하고 보물 조각을 모아 최종 암호를 풀어요!', tags: ['교실 밖 탐험', 'QR'], tips: ['선생님이 먼저 QR 포스터를 인쇄해서 학교 곳곳에 붙여 두어요.', '교실 밖으로 나가는 활동이라 안전 약속을 먼저 정해요.'] },
   { id: 'dragplay', sec: 'kid', e: '🧩', n: '끌어 놓기 놀이터', f: 'dragplay.html', topic: 'grade', grades: [1, 2], d: '분류하기, 짝꿍 카드 뒤집기, 차례대로 줄 세우기를 손가락으로 끌어다 놓으며 해요.', tags: ['끌어 놓기', '분류·기억·순서'], tips: ['태블릿처럼 손가락으로 끌 수 있는 기기에서 하기 좋아요.'] },
-  { id: 'village', sec: 'kid', e: '🏘️', n: '꼬마 마을의 하루', f: 'village.html', topic: 'grade', grades: [1, 2], d: '시곗바늘을 돌려 약속 시각을 맞추고, 가게에서 동전을 내고 물건을 사요.', tags: ['시계 보기', '돈 계산'], tips: ['시계 보기와 돈 세기 단원 복습에 알맞아요.'] },
-  { id: 'arcade', sec: 'kid', e: '🎡', n: '놀이공원 미니게임', f: 'arcade.html', topic: 'grade', grades: [1, 2], d: '정답 풍선 터뜨리기, 뛰어 세며 길 찾기, 규칙 잇기! 움직이며 즐기는 놀이예요.', tags: ['풍선 터뜨리기', '길 찾기·규칙'], tips: ['짧은 미니게임이 여러 개라 쉬는 시간처럼 가볍게 하기 좋아요.'] },
-  { id: 'toyland', sec: 'kid', e: '🧸', n: '장난감 나라 탈출', f: 'toyland.html', topic: 'grade', grades: [1, 2], d: '밤이 된 장난감 가게에서 물건을 살펴보고 숫자 열쇠를 모아 탈출해요.', tags: ['쉬운 방탈출', '살펴보기'], tips: ['방탈출을 처음 해 보는 친구에게 알맞아요.'] },
-  { id: 'cook', sec: 'kid', e: '🍳', n: '꼬마 요리사 대회', f: 'cook.html', topic: 'grade', grades: [3, 4], d: '재료 창고부터 심사대까지! 문제를 풀어 비밀 요리를 완성해요.', tags: ['쉬운 방탈출', '3단계'], tips: ['3단계로 짧게 끝나요.'] },
-  { id: 'zoo', sec: 'kid', e: '🦁', n: '한밤의 동물원 탈출', f: 'zoo.html', topic: 'grade', grades: [3, 4], d: '펭귄관, 초원 사파리, 곤충관을 지나 동물원을 빠져나가요.', tags: ['쉬운 방탈출', '동물'], tips: ['3단계로 짧게 끝나요.'] },
-  { id: 'town', sec: 'kid', e: '🗺️', n: '우리 고장 탐험대', f: 'town.html', topic: 'grade', grades: [3, 4], d: '시청, 고장 박물관, 전통 시장을 돌며 우리 고장의 비밀을 풀어요.', tags: ['쉬운 방탈출', '우리 고장'], tips: ['3학년 사회 우리 고장 단원과 잘 어울려요.'] }
+  { id: 'village', sec: 'kid', e: '🏘️', n: '꼬마 마을의 하루', f: 'village.html', topic: 'grade', grades: [1, 2], d: '시곗바늘을 돌려 약속 시각을 맞추고, 가게에서 동전을 내고 물건을 사요.', tags: ['시계 보기', '돈 계산'], tips: ['시계 보기와 돈 세기 단원 복습에 알맞아요.'] }
 ];
 const ESC = [1, 2, 3, 4, 5, 6];
 const COVER = 'sort tug race defense story idle code landgame island city tteok farm shelter park memory ox balloon survivor tteokrush'.split(' ');
