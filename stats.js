@@ -4,7 +4,7 @@
    - 학생 명단을 다루는 grade·classes·mask 페이지에는 이 파일을 넣지 않아요.
      그 도구들과 다른 저장소의 도구는 메인 화면에서 '열기'를 누른 횟수로만 세요. */
 (() => {
-  const CODE = ""; // GoatCounter 사이트 코드 (https://코드.goatcounter.com). 비어 있으면 아무것도 세지 않아요.
+  const CODE = "mummummi"; // GoatCounter 사이트 코드 (https://코드.goatcounter.com). 비어 있으면 아무것도 세지 않아요.
   const HOME = "/weekly/";
   const UNCOUNTED = /^\/weekly\/(grade|classes|mask)\//;
 
