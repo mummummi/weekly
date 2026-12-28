@@ -3,7 +3,8 @@
  *
  * · 누구나: 목록 읽기(doGet)만 할 수 있어요. 이 목록은 공개 페이지에 그대로 보여요.
  * · 관리자: 관리 비밀번호(EDIT_KEY)가 있어야 목록을 고칠 수 있어요.
- *   - 처음 한 번은 setup()을 실행한 뒤 24시간 안에, 사이트의 🔧 관리 버튼에서 비밀번호를 정해요.
+ *   - 처음 한 번은 setup()을 실행하면 실행 로그에 '설정 코드' 6자리가 나와요.
+ *     24시간 안에 사이트의 🔧 관리 버튼에서 그 코드와 함께 비밀번호를 정해요. (코드를 모르는 사람은 먼저 정할 수 없어요)
  *   - 비밀번호를 바꾸려면: 프로젝트 설정 → 스크립트 속성 → EDIT_KEY 값을 고치거나 지운 뒤 setup()을 다시 실행해요.
  * · 시트(도구목록)를 직접 고쳐도 사이트에 반영돼요. 머리글 줄과 열 순서는 바꾸지 마세요.
  * · 제안함: 누구나 '멈뭄미쌤에게 엽서 보내기'로 만들어 줬으면 하는 도구를 보낼 수 있어요.
@@ -35,7 +36,15 @@ function setup() {
   sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#FFD23F');
   const first = ss.getSheetByName('시트1') || ss.getSheetByName('Sheet1');
   if (first && first.getName() !== SHEET_NAME && first.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(first);
-  PropertiesService.getScriptProperties().setProperty('SETUP_AT', String(Date.now()));
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('SETUP_AT', String(Date.now()));
+  if (!props.getProperty('EDIT_KEY')) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    props.setProperty('SETUP_CODE', code);
+    console.log('주간 멈뭄미 설정 코드: ' + code + ' — 24시간 안에 사이트의 🔧 관리에서 이 코드와 함께 관리 비밀번호를 정해 주세요.');
+  } else {
+    console.log('관리 비밀번호가 이미 있어요. 바꾸려면 프로젝트 설정 → 스크립트 속성에서 EDIT_KEY를 지운 뒤 setup을 다시 실행해 주세요.');
+  }
 }
 
 function doGet() {
@@ -56,11 +65,13 @@ function doPost(e) {
 
   if (b.action === 'init') {
     if (key) return out_({ ok: false, error: 'already' });
-    const at = Number(props.getProperty('SETUP_AT') || 0);
-    if (!at || Date.now() - at > 24 * 3600 * 1000) return out_({ ok: false, error: 'expired' });
+    const at = Number(props.getProperty('SETUP_AT') || 0), code = props.getProperty('SETUP_CODE');
+    if (!at || !code || Date.now() - at > 24 * 3600 * 1000) return out_({ ok: false, error: 'expired' });
+    if (tooMany_()) return out_({ ok: false, error: 'locked' });
+    if (String(b.code || '') !== code) { fail_(); return out_({ ok: false, error: 'bad_code' }); }
     if (typeof b.key !== 'string' || b.key.length < 6) return out_({ ok: false, error: 'short' });
     props.setProperty('EDIT_KEY', b.key);
-    props.deleteProperty('SETUP_AT');
+    props.deleteProperty('SETUP_AT'); props.deleteProperty('SETUP_CODE');
     return out_({ ok: true });
   }
 
