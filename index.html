@@ -1206,7 +1206,10 @@ $("#keyForm").addEventListener("submit", async e => {
       if (!r.ok){ $("#kErr").textContent = r.error==="expired" ? "정할 수 있는 시간이 지났어요. 앱스스크립트에서 setup을 다시 실행해 주세요" : r.error==="bad_code" ? "설정 코드가 맞지 않아요. 앱스스크립트 실행 로그의 6자리를 확인해 주세요" : r.error==="locked" ? "너무 많이 틀렸어요. 15분 뒤에 다시 해 주세요" : r.error==="already" ? "이미 관리 비밀번호가 있어요" : "정하지 못했어요"; return; }
       editKey = key; closeAll(); toast("관리 비밀번호를 정했어요"); startEdit(); return;
     }
-    const r = await api({ action:"check", key });
+    /* 비밀번호 확인과 접속 수 받기를 한 번에 해요. 접속 수에 문제가 있으면 비밀번호만 확인해요 */
+    let r = await api({ action:"hitStats", key }).catch(() => ({}));
+    if (r.ok) visits = r;
+    else if (!["wrong_key", "no_key", "locked"].includes(r.error)) r = await api({ action:"check", key });
     if (r.ok){ editKey = key; closeAll(); startEdit(); return; }
     if (r.error === "no_key"){ setKeyMode("init"); $("#kErr").textContent = ""; $("#kPw2").focus(); return; }
     $("#kErr").textContent = r.error === "locked" ? "너무 많이 틀렸어요. 15분 뒤에 다시 해 주세요" : "관리 비밀번호가 맞지 않아요";
@@ -1360,16 +1363,24 @@ function countVisit(){
   const first = getLS(KEY.visit, "") !== today;
   api({ action:"hit", first }).then(r => { if (r.ok) setLS(KEY.visit, today); }).catch(() => {});
 }
+let visits = null, visitsShown = false;
 async function fetchVisits(){
-  const el = $("#visitLine"); el.textContent = "👀 접속 수를 불러오는 중…";
+  /* 가진 숫자가 있으면 바로 보여 주고, 로그인하면서 막 받은 게 아니면 뒤에서 새로 받아요 */
+  const fresh = visits && !visitsShown;
+  if (visits) showVisits(visits); else $("#visitLine").textContent = "👀 접속 수를 불러오는 중…";
+  visitsShown = true;
+  if (fresh) return;
   try{
     const r = await api({ action:"hitStats", key: editKey });
     if (!r.ok) throw r.error;
-    const part = (name, x) => `<span>${name} <b>${(+x.v).toLocaleString()}</b>명 (${(+x.h).toLocaleString()}번)</span>`;
-    el.innerHTML = `<span>👀 사이트 접속</span>${part("오늘", r.today)}${part("최근 7일", r.week)}${part("누적", r.total)}`
+    visits = r; showVisits(r);
+  }catch(e){ if (!visits) $("#visitLine").textContent = "👀 접속 수를 불러오지 못했어요"; }
+}
+function showVisits(r){
+  const part = (name, x) => `<span>${name} <b>${(+x.v).toLocaleString()}</b>명 (${(+x.h).toLocaleString()}번)</span>`;
+  $("#visitLine").innerHTML = `<span>👀 사이트 접속</span>${part("오늘", r.today)}${part("최근 7일", r.week)}${part("누적", r.total)}`
       + (r.since ? `<small>${esc(r.since)}부터 · 같은 기기는 하루에 한 명으로 세요</small>` : "")
       + `<a href="https://mummummi.goatcounter.com" target="_blank" rel="noopener">도구별 보기 ↗</a>`;
-  }catch(e){ el.textContent = "👀 접속 수를 불러오지 못했어요"; }
 }
 
 /* 받은 엽서 (관리 비밀번호가 있을 때만) */
