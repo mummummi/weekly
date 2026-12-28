@@ -3,13 +3,16 @@
  *
  * · 누구나: 목록 읽기(doGet)만 할 수 있어요. 이 목록은 공개 페이지에 그대로 보여요.
  * · 관리자: 관리 비밀번호(EDIT_KEY)가 있어야 목록을 고칠 수 있어요.
- *   - 처음 한 번은 setup()을 실행한 뒤 24시간 안에, 사이트의 🔧 관리 버튼에서 비밀번호를 정해요.
+ *   - 처음 한 번은 setup()을 실행하면 실행 로그에 '설정 코드' 6자리가 나와요.
+ *     24시간 안에 사이트의 🔧 관리 버튼에서 그 코드와 함께 비밀번호를 정해요. (코드를 모르는 사람은 먼저 정할 수 없어요)
  *   - 비밀번호를 바꾸려면: 프로젝트 설정 → 스크립트 속성 → EDIT_KEY 값을 고치거나 지운 뒤 setup()을 다시 실행해요.
  * · 시트(도구목록)를 직접 고쳐도 사이트에 반영돼요. 머리글 줄과 열 순서는 바꾸지 마세요.
  * · 제안함: 누구나 '멈뭄미쌤에게 엽서 보내기'로 만들어 줬으면 하는 도구를 보낼 수 있어요.
  *   - 받은 엽서는 '제안함' 시트에 쌓이고, 관리 비밀번호가 있어야만 사이트에서 읽을 수 있어요.
  *   - 보낸 사람은 자기 기기에 남은 표(토큰)로 자기 엽서의 상태와 답장만 볼 수 있어요.
  *   - 상태 열에는 새 엽서 / 살펴보는 중 / 만드는 중 / 만들었어요 / 보류 중 하나를 적어요.
+ * · 접속기록: 메인 화면이 열릴 때마다 날짜별 숫자만 1씩 늘려요. 누가 왔는지는 적지 않아요.
+ *   - 숫자는 관리 비밀번호가 있어야만 사이트에서 볼 수 있어요.
  */
 const SHEET_NAME = '도구목록';
 const HEAD = ['id', 'emoji', 'name', 'desc', 'cats', 'url', 'teacherUrl', 'pick'];
@@ -21,6 +24,9 @@ const SUG_CATS = ['class', 'game', 'event', 'kiosk', 'work', 'etc'];
 const SUG_MAX_ROWS = 3000;      // 시트가 너무 커지지 않게
 const SUG_PER_10MIN = 40;       // 10분에 받을 수 있는 엽서 수 (장난 방지)
 const SUG_PER_DAY = 300;
+const HIT_SHEET = '접속기록';
+const HIT_HEAD = ['날짜', '방문자', '접속'];
+const HIT_PER_MIN = 300;        // 1분에 셀 수 있는 접속 수 (장난 방지)
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
@@ -30,7 +36,15 @@ function setup() {
   sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#FFD23F');
   const first = ss.getSheetByName('시트1') || ss.getSheetByName('Sheet1');
   if (first && first.getName() !== SHEET_NAME && first.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(first);
-  PropertiesService.getScriptProperties().setProperty('SETUP_AT', String(Date.now()));
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('SETUP_AT', String(Date.now()));
+  if (!props.getProperty('EDIT_KEY')) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    props.setProperty('SETUP_CODE', code);
+    console.log('주간 멈뭄미 설정 코드: ' + code + ' — 24시간 안에 사이트의 🔧 관리에서 이 코드와 함께 관리 비밀번호를 정해 주세요.');
+  } else {
+    console.log('관리 비밀번호가 이미 있어요. 바꾸려면 프로젝트 설정 → 스크립트 속성에서 EDIT_KEY를 지운 뒤 setup을 다시 실행해 주세요.');
+  }
 }
 
 function doGet() {
@@ -47,14 +61,17 @@ function doPost(e) {
   // 누구나 쓸 수 있는 것: 엽서 보내기, 내가 보낸 엽서 상태 보기
   if (b.action === 'suggest') return out_(suggest_(b));
   if (b.action === 'mine') return out_(mine_(b));
+  if (b.action === 'hit') return out_(hit_(b));
 
   if (b.action === 'init') {
     if (key) return out_({ ok: false, error: 'already' });
-    const at = Number(props.getProperty('SETUP_AT') || 0);
-    if (!at || Date.now() - at > 24 * 3600 * 1000) return out_({ ok: false, error: 'expired' });
+    const at = Number(props.getProperty('SETUP_AT') || 0), code = props.getProperty('SETUP_CODE');
+    if (!at || !code || Date.now() - at > 24 * 3600 * 1000) return out_({ ok: false, error: 'expired' });
+    if (tooMany_()) return out_({ ok: false, error: 'locked' });
+    if (String(b.code || '') !== code) { fail_(); return out_({ ok: false, error: 'bad_code' }); }
     if (typeof b.key !== 'string' || b.key.length < 6) return out_({ ok: false, error: 'short' });
     props.setProperty('EDIT_KEY', b.key);
-    props.deleteProperty('SETUP_AT');
+    props.deleteProperty('SETUP_AT'); props.deleteProperty('SETUP_CODE');
     return out_({ ok: true });
   }
 
@@ -69,6 +86,7 @@ function doPost(e) {
     props.setProperty('UPDATED', new Date().toISOString());
     return out_({ ok: true });
   }
+  if (b.action === 'hitStats') return out_(hitStats_());
   if (b.action === 'sugList') return out_({ ok: true, items: readSug_(), sheetUrl: SpreadsheetApp.getActive().getUrl() });
   if (b.action === 'sugUpdate') return out_(sugUpdate_(b));
   if (b.action === 'sugDelete') return out_(sugDelete_(b));
@@ -207,6 +225,45 @@ function sugDelete_(b) {
     f.sh.deleteRow(f.row);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+/* ── 접속기록 (하루 한 줄) ── */
+function hitSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(HIT_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(HIT_SHEET);
+    sh.getRange('A:A').setNumberFormat('@');                                  // 날짜를 글자 그대로 둬요
+    sh.appendRow(HIT_HEAD);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HIT_HEAD.length).setFontWeight('bold').setBackground('#A9EBD9');
+  }
+  return sh;
+}
+const day_ = d => d instanceof Date ? Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd') : String(d || '');
+function hit_(b) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: false, error: 'busy' };
+  try {
+    if (!count_('hit' + Math.floor(Date.now() / 60000), HIT_PER_MIN, 120)) return { ok: false, error: 'busy' };
+    const sh = hitSheet_(), today = day_(new Date()), last = sh.getLastRow(), first = b.first === true ? 1 : 0;
+    if (last > 1) {
+      const r = sh.getRange(last, 1, 1, 3).getValues()[0];
+      if (day_(r[0]) === today) {
+        sh.getRange(last, 2, 1, 2).setValues([[Number(r[1] || 0) + first, Number(r[2] || 0) + 1]]);
+        return { ok: true };
+      }
+    }
+    sh.getRange(last + 1, 1, 1, 3).setValues([[today, first, 1]]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function hitStats_() {
+  const sh = hitSheet_(), n = sh.getLastRow() - 1;
+  const days = n < 1 ? [] : sh.getRange(2, 1, n, 3).getValues().map(r => ({ d: day_(r[0]), v: Number(r[1] || 0), h: Number(r[2] || 0) }));
+  const sum = list => list.reduce((a, x) => ({ v: a.v + x.v, h: a.h + x.h }), { v: 0, h: 0 });
+  const now = Date.now(), today = day_(new Date(now)), from = day_(new Date(now - 6 * 86400000));
+  return { ok: true, today: sum(days.filter(x => x.d === today)), week: sum(days.filter(x => x.d >= from)), total: sum(days), since: days.length ? days[0].d : '' };
 }
 
 /* ── 비밀번호 여러 번 틀리면 15분 잠금 ── */
