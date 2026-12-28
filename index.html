@@ -1377,9 +1377,9 @@ async function fetchVisits(){
   }catch(e){ if (!visits) $("#visitLine").textContent = "👀 접속 수를 불러오지 못했어요"; }
 }
 function showVisits(r){
-  const part = (name, x) => `<span>${name} <b>${(+x.v).toLocaleString()}</b>명 (${(+x.h).toLocaleString()}번)</span>`;
+  const part = (name, x) => `<span>${name} <b>${(+x.h).toLocaleString()}</b>번</span>`;
   $("#visitLine").innerHTML = `<span>👀 사이트 접속</span>${part("오늘", r.today)}${part("최근 7일", r.week)}${part("누적", r.total)}`
-      + (r.since ? `<small>${esc(r.since)}부터 · 같은 기기는 하루에 한 명으로 세요</small>` : "")
+      + (r.since ? `<small>${esc(r.since)}부터</small>` : "")
       + `<a href="https://mummummi.goatcounter.com" target="_blank" rel="noopener">도구별 보기 ↗</a>`;
 }
 
