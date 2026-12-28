@@ -504,6 +504,8 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
 .tbtn.mail{ background:#FF8FB1; border-color:#FF8FB1; color:var(--ink); }
 .tbtn.mail:hover{ background:#FFB3CB; }
 .binder [data-go=mail]{ --bc:#FFC6D9; }
+.eb-visit{ flex-basis:100%; order:3; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+.eb-visit b{ font-size:1.15em; }
 .badge{ background:var(--red); color:#fff; border:1.5px solid var(--ink); border-radius:999px; padding:0 7px; font-size:.74rem; margin-left:3px; }
 .mailbox{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:26px; align-items:start; }
 .postcard{ padding:10px; border:var(--bw) solid var(--ink); border-radius:18px; box-shadow:var(--sh); transform:rotate(-1deg);
@@ -625,6 +627,7 @@ body.tv .actions a, body.tv .actions button{ font-size:1rem; padding:8px 15px; }
 
 <div class="editbar" id="editBanner" style="display:none">
   <span>🔧 <b>관리 중</b> — 타일의 ⚙️로 고치고, 저장하면 구글 시트에 바로 반영돼요.</span>
+  <span class="eb-visit" id="visitLine" role="status"></span>
   <span class="eb-btns">
     <button class="btn" id="inboxBtn">📬 받은 엽서<b class="badge" id="inboxBadge" hidden></b></button>
     <button class="btn primary" id="addBtn">＋ 새 도구</button>
@@ -929,7 +932,7 @@ const HINTS = ["점수판", "학년 자료", "QR", "키오스크", "품의", "�
 /* 시도교육청: [이름, 나이스 코드, 업무포털 코드] */
 const REGIONS = [["서울","B10","sen"],["부산","C10","pen"],["대구","D10","dge"],["인천","E10","ice"],["광주","F10","gen"],["대전","G10","dje"],["울산","H10","use"],["세종","I10","sje"],["경기","J10","goe"],["강원","K10","gwe"],["충북","M10","cbe"],["충남","N10","cne"],["전북","P10","jbe"],["전남","Q10","jne"],["경북","R10","gbe"],["경남","S10","gne"],["제주","T10","jje"]];
 const PUBS = [["아이스크림","https://www.i-scream.co.kr"],["T셀파","https://tsherpa.co.kr"],["엠티처","https://www.m-teacher.co.kr"],["비바샘","https://vivasam.com"],["티솔루션","https://tsol.jihak.co.kr"],["두클래스","https://douclass.com"],["창비교육","https://changbiedu.com"],["초등 티칭허브","https://thub.kumsung.co.kr/elementary/main.do"],["YBM클라우드","https://ybmcloud.com"]];
-const KEY = { apps:"weekly.apps.v1", pins:"weekly.pins.v1", ui:"weekly.ui.v1", memo:"weekly.memo.v1", sent:"weekly.sent.v1" };
+const KEY = { apps:"weekly.apps.v1", pins:"weekly.pins.v1", ui:"weekly.ui.v1", memo:"weekly.memo.v1", sent:"weekly.sent.v1", visit:"weekly.visit.v1" };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1182,7 +1185,7 @@ function setKeyMode(m){
   $("#kTitle").textContent = m === "init" ? "관리 비밀번호 정하기" : "관리 비밀번호";
   $("#kGo").textContent = m === "init" ? "이 비밀번호로 정하기" : "관리 시작";
 }
-function startEdit(){ editMode = true; render(); if (serverEmpty) persist("저장본 목록을 구글 시트에 올렸어요"); fetchInbox(); }
+function startEdit(){ editMode = true; render(); if (serverEmpty) persist("저장본 목록을 구글 시트에 올렸어요"); fetchInbox(); fetchVisits(); }
 $("#editBtn").onclick = () => {
   if (editMode){ editMode = false; render(); loadApps(true); return; }
   if (editKey) return startEdit();
@@ -1349,6 +1352,25 @@ $("#sentList").addEventListener("click", e => {
   const x = e.target.closest("[data-sent-del]"); if (!x) return;
   sent = sent.filter(s => s.id !== x.dataset.sentDel); setLS(KEY.sent, sent); renderSent();
 });
+
+/* 접속 수: 메인 화면이 열릴 때 숫자만 1 늘려요. 보는 건 관리 비밀번호가 있을 때만 */
+function countVisit(){
+  if (!useServer || location.hostname !== "mummummi.github.io" || navigator.webdriver) return;
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone:"Asia/Seoul" });
+  const first = getLS(KEY.visit, "") !== today;
+  api({ action:"hit", first }).then(r => { if (r.ok) setLS(KEY.visit, today); }).catch(() => {});
+}
+async function fetchVisits(){
+  const el = $("#visitLine"); el.textContent = "👀 접속 수를 불러오는 중…";
+  try{
+    const r = await api({ action:"hitStats", key: editKey });
+    if (!r.ok) throw r.error;
+    const part = (name, x) => `<span>${name} <b>${(+x.v).toLocaleString()}</b>명 (${(+x.h).toLocaleString()}번)</span>`;
+    el.innerHTML = `<span>👀 사이트 접속</span>${part("오늘", r.today)}${part("최근 7일", r.week)}${part("누적", r.total)}`
+      + (r.since ? `<small>${esc(r.since)}부터 · 같은 기기는 하루에 한 명으로 세요</small>` : "")
+      + `<a href="https://mummummi.goatcounter.com" target="_blank" rel="noopener">도구별 보기 ↗</a>`;
+  }catch(e){ el.textContent = "👀 접속 수를 불러오지 못했어요"; }
+}
 
 /* 받은 엽서 (관리 비밀번호가 있을 때만) */
 let inbox = [], ibFilter = "";
@@ -1615,6 +1637,8 @@ tickClock(); setInterval(tickClock, 1000);
 loadMeal(0);
 render();
 loadApps();
+if (document.visibilityState === "visible") countVisit();
+else document.addEventListener("visibilitychange", countVisit, { once:true });
 refreshSent(true);
 setInterval(() => { if (!editMode) loadApps(true); }, 10 * 60 * 1000);
 }

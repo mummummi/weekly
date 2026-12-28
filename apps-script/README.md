@@ -3,12 +3,13 @@
 사이트의 도구 목록을 읽고 저장하는 구글 Apps Script 서버 코드의 **백업본**이에요.
 실제로 돌아가는 코드는 구글 Apps Script 편집기에 있고, 이 폴더는 날아갔을 때 되살리기 위한 복사본이에요.
 
-- `Code.gs` : 시트 「주간 멈뭄미 도구 목록 (공개 사이트 연결)」에 딸린 Apps Script의 `Code.gs` 내용 그대로 (2026-12-10 백업)
+- `Code.gs` : 시트 「주간 멈뭄미 도구 목록 (공개 사이트 연결)」에 딸린 Apps Script의 `Code.gs` 내용 그대로 (2026-12-28 접속기록 추가)
 - 사이트(`index.html`)는 `API_URL`(…/exec 주소)로 이 코드를 불러요.
   - GET → 도구 목록 읽기 (누구나)
   - POST `suggest` · `mine` → 엽서 보내기 · 내 엽서 상태 보기 (누구나)
+  - POST `hit` → 메인 화면 접속 수 1 늘리기 (누구나, 숫자는 돌려주지 않아요)
   - POST `init` → 관리 비밀번호 처음 정하기 (setup 실행 뒤 24시간 안)
-  - POST `check` · `save` · `sugList` · `sugUpdate` · `sugDelete` → 관리 비밀번호가 있어야 해요
+  - POST `check` · `save` · `hitStats` · `sugList` · `sugUpdate` · `sugDelete` → 관리 비밀번호가 있어야 해요
 - 관리 비밀번호는 코드가 아니라 스크립트 속성 `EDIT_KEY`에 저장돼요. 그래서 이 백업에는 들어 있지 않아요.
 
 ## 코드를 고쳤을 때
