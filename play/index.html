@@ -72,10 +72,11 @@ header .back{ margin-left:auto; }
   <div id="gbar" class="gbar"></div>
   <p class="lead" id="lead"></p>
   <div id="pick"></div>
+  <div class="sec"><h3>⭐ 추천 게임</h3><p>멈뭄미쌤이 추천하는 게임이에요. 방탈출을 깨면 코인이 쌓이고, 모음집에서 캐릭터 뽑기도 할 수 있어요.</p></div>
+  <div class="esc" id="esc" style="margin-bottom:14px"></div>
+  <div class="cards" id="rec"></div>
   <div id="list"></div>
   <div id="free"></div>
-  <div class="sec"><h3>🔐 학년별 방탈출 모음집</h3><p>방탈출을 깨면 코인이 쌓이고, 모음집에서 캐릭터 뽑기도 할 수 있어요.</p></div>
-  <div class="esc" id="esc"></div>
   <p class="foot">멈뭄미쌤이 만든 게임 · 학년을 누르면 그 학년 모음집 사이트의 게임이 열려요<br>여기서 깬 게임도 그 학년 모음집의 레벨·코인에 함께 쌓여요</p>
 </div>
 <script>
@@ -138,10 +139,25 @@ const setGrade = n => { G = n; if (n) { last = n; try { localStorage.setItem('pl
 /* 주간 멈뭄미에 올린 다른 게임들: 메인 목록에서 자동으로 가져와요 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxTHMWwmVLGiXDrYIjYMYhMich0aPuUfZrFDcxLlrP1GjX5w2hymugjb7Le1ckDmpLh/exec';
 const catsOf = a => Array.isArray(a.cats) ? a.cats : String(a.cats || '').split(',').map(x => x.trim());
+/* 추천 게임: 이 순서대로 맨 위에 나와요 (defense는 위 GAMES의 계산 디펜스) */
+const REC = ['/weekly/escape3d/', '/swordgame/', '/weekly/shop/', 'defense', '/weekly/planets/', '/weekly/fishing/', '/weekly/snake/', '/weekly/paint/', '/weekly/guess/'];
+const isRec = a => REC.some(k => k[0] === '/' && a.url.includes(k));
+let freeApps = [];
+const freeCard = a => `<a class="card" href="${esc(a.url)}" style="--c:#FFD9B8"><span class="th small"><i>${esc(a.emoji || '🎮')}</i></span><span class="tx"><h4>${esc(a.name)}</h4><p>${esc(a.desc)}</p></span></a>`;
+const gameCard = (g, id) => `<a class="card${g.id === id ? ' on' : ''}" style="--c:${secOf(g.sec)[3]}" href="${G ? url(g, G) : `?g=${g.id}`}">${thumb(g, G || gradesOf(g)[gradesOf(g).length - 1])}<span class="tx"><h4>${esc(g.n)}</h4><span class="r">${G ? esc(topicTxt(g, G)) : `추천 ${rangeTxt(gradesOf(g))}`}</span><p>${esc(g.d)}</p></span></a>`;
+function renderRec() {
+  const id = new URLSearchParams(location.search).get('g');
+  $('#rec').innerHTML = REC.map(k => {
+    if (k[0] !== '/') { const g = GAMES.find(x => x.id === k); return g ? gameCard(g, id) : ''; }
+    const a = freeApps.find(x => x.url.includes(k)); return a ? freeCard(a) : '';
+  }).join('');
+}
 function renderFree(apps) {
   const L = (apps || []).filter(a => a && catsOf(a).includes('game') && /^https:\/\//.test(a.url || '') && !/\/weekly\/play\/|\/game\dgrade\/?/.test(a.url));
   if (!L.some(x => /escape3d/.test(x.url))) L.unshift({ emoji: '🧊', name: '3D 방탈출', desc: '1~6학년 3D 방탈출 · 직접 걸어 다니며 단서를 찾아 탈출해요', url: 'https://mummummi.github.io/weekly/escape3d/' });
-  $('#free').innerHTML = `<div class="sec"><h3>🕹️ 멈뭄미 게임방</h3><p>주간 멈뭄미에 있는 다른 게임들이에요. 학년에 상관없이 바로 할 수 있어요.</p></div><div class="cards">${L.map(a => `<a class="card" href="${esc(a.url)}" style="--c:#FFD9B8"><span class="th small"><i>${esc(a.emoji || '🎮')}</i></span><span class="tx"><h4>${esc(a.name)}</h4><p>${esc(a.desc)}</p></span></a>`).join('')}</div>`;
+  freeApps = L; renderRec();
+  const rest = L.filter(a => !isRec(a));
+  $('#free').innerHTML = rest.length ? `<div class="sec"><h3>🕹️ 멈뭄미 게임방</h3><p>주간 멈뭄미에 있는 다른 게임들이에요. 학년에 상관없이 바로 할 수 있어요.</p></div><div class="cards">${rest.map(freeCard).join('')}</div>` : '';
 }
 async function loadFree() {
   let shown = false;
@@ -170,10 +186,11 @@ function renderList(id) {
   $('#back').innerHTML = G ? `<a class="btn" href="/game${G}grade/">🔐 ${G}학년 모음집</a> <a class="btn" href="../">🏠 주간 멈뭄미</a>` : `<a class="btn" href="../">🏠 주간 멈뭄미</a>`;
   $('#lead').innerHTML = G ? `<b>${G}학년</b> 게임이에요. 게임을 누르면 바로 시작해요!` : `위에서 <b>학년</b>을 고르면 게임을 누르자마자 바로 시작해요. 모든 게임은 로그인 없이 이 기기에 기록돼요.`;
   $('#list').innerHTML = SECS.map(([k, name, about, col]) => {
-    const items = GAMES.filter(g => g.sec === k && (!G || gradesOf(g).includes(G)));
+    const items = GAMES.filter(g => g.sec === k && !REC.includes(g.id) && (!G || gradesOf(g).includes(G)));
     if (!items.length) return '';
-    return `<div class="sec"><h3>${name}</h3><p>${about}</p></div><div class="cards">${items.map(g => `<a class="card${g.id === id ? ' on' : ''}" style="--c:${col}" href="${G ? url(g, G) : `?g=${g.id}`}">${thumb(g, G || gradesOf(g)[gradesOf(g).length - 1])}<span class="tx"><h4>${esc(g.n)}</h4><span class="r">${G ? esc(topicTxt(g, G)) : `추천 ${rangeTxt(gradesOf(g))}`}</span><p>${esc(g.d)}</p></span></a>`).join('')}</div>`;
+    return `<div class="sec"><h3>${name}</h3><p>${about}</p></div><div class="cards">${items.map(g => gameCard(g, id)).join('')}</div>`;
   }).join('');
+  renderRec();
   $('#esc').innerHTML = ESC.map(n => `<a href="/game${n}grade/"><b>${n}학년</b>방탈출 모음집</a>`).join('');
 }
 function route() { const id = new URLSearchParams(location.search).get('g'); renderPick(id); renderList(id); if (id && GAMES.some(g => g.id === id)) scrollTo(0, 0); }

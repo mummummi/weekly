@@ -927,6 +927,11 @@ const CATS = [
   { key:"kiosk", label:"키오스크", icon:"🖥️", desc:"학생이 직접 신청·접수하는 화면" },
   { key:"work",  label:"업무용",   icon:"💼", desc:"복잡한 업무를 줄여 주는 행정 도구" },
 ];
+/* 추천 게임: 이 순서대로 '추천 게임' 칸에 나오고, 나머지 게임은 선반 맨 아래 '그 밖의 게임' 칸으로 가요 */
+const REC_GAMES = ["app3descape","appmwd489t1","appmwd48qf3","appmwd498mc","appmwd49pjc","appmwd4aoxq","appmwd4b44i","appmwhacc9u","animalshop","play-defense","planetmerge","fishing","snake","paintlab","guess"];
+const MORE = { key:"moregame", label:"그 밖의 게임", icon:"🕹️", desc:"추천 게임 말고도 골라 쓸 수 있는 게임들" };
+const REC = { label:"추천 게임", icon:"⭐", desc:"멈뭄미쌤이 추천하는 학습 게임 · 다른 게임은 맨 아래 ‘그 밖의 게임’에 있어요" };
+const isMore = a => a.cats.includes("game") && !REC_GAMES.includes(a.id);
 const NEW_COUNT = 3;
 const HINTS = ["점수판", "학년 자료", "QR", "키오스크", "품의", "게임"];
 /* 시도교육청: [이름, 나이스 코드, 업무포털 코드] */
@@ -1055,21 +1060,26 @@ function renderPens(){
 }
 
 /* ── 도구 선반 ── */
-const TC = { class:"#B9D2FF", game:"#FFC0DD", event:"#FFC6AE", kiosk:"#A9EBD9", work:"#D3C6FF", none:"#E1E5EE" };
+const TC = { class:"#B9D2FF", game:"#FFC0DD", event:"#FFC6AE", kiosk:"#A9EBD9", work:"#D3C6FF", moregame:"#FFE0EE", none:"#E1E5EE" };
 function renderShelf(){
   if (!loaded && !apps.length){ $("#shelf").innerHTML = `<div class="empty" style="margin-top:40px">도구를 불러오는 중이에요… 🐶</div>`; return; }
   const q = query;
   const match = a => !q || (a.name+" "+a.desc).toLowerCase().includes(q);
   const groups = CATS.map(c => ({ ...c, list: apps.filter(a => a.cats.includes(c.key)) }));
   const etc = apps.filter(a => !a.cats.some(c => CATS.some(x=>x.key===c)));
+  const gg = groups.find(g => g.key === "game");
+  Object.assign(gg, REC);
+  const more = gg.list.filter(isMore);
+  gg.list = gg.list.filter(a => !isMore(a)).sort((a,b) => REC_GAMES.indexOf(a.id) - REC_GAMES.indexOf(b.id));
   if (etc.length) groups.push({ key:"none", label:"기타", icon:"🧩", desc:"분류를 아직 정하지 않은 도구", list:etc });
+  if (more.length) groups.push({ ...MORE, list:more });
   const html = groups.map(g => {
     const list = g.list.filter(match);
     if (!list.length && !(editMode && !q)) return "";
     return `<section class="shelf-sec" id="sec-${g.key}">
       <div class="tape" style="--tc:${TC[g.key]}"><h2>${g.icon} ${g.label}</h2><span class="cnt">${list.length}</span></div>
       <p class="sec-sub">${g.desc}</p>
-      <div class="tiles">${list.map(tile).join("") || `<div class="empty">이 분류에 아직 도구가 없어요.</div>`}${editMode && !q ? `<button class="addtile" data-add="${g.key}">＋ ${g.label} 도구 추가</button>` : ""}</div>
+      <div class="tiles">${list.map(tile).join("") || `<div class="empty">이 분류에 아직 도구가 없어요.</div>`}${editMode && !q && g.key !== "moregame" ? `<button class="addtile" data-add="${g.key}">＋ ${g.label} 도구 추가</button>` : ""}</div>
     </section>`;
   }).join("");
   $("#shelf").innerHTML = html || `<div class="empty" style="margin-top:30px">찾는 도구가 없어요. 다른 말로 찾아볼까요? 🐶</div>`;
@@ -1078,10 +1088,10 @@ function renderShelf(){
 
 /* ── 바인더 탭 ── */
 function renderBinder(){
-  const cnt = k => apps.filter(a=>a.cats.includes(k)).length;
+  const cnt = k => k === "moregame" ? apps.filter(isMore).length : apps.filter(a=>a.cats.includes(k) && !(k === "game" && isMore(a))).length;
   $("#binder").innerHTML =
     `<button data-go="top">🏠 처음<small>표지</small></button>` +
-    CATS.filter(c => cnt(c.key)).map(c => `<button data-go="${c.key}">${c.icon} ${c.label}<small>${cnt(c.key)}개</small></button>`).join("") +
+    [...CATS.map(c => c.key === "game" ? { ...c, ...REC } : c), MORE].filter(c => cnt(c.key)).map(c => `<button data-go="${c.key}">${c.icon} ${c.label}<small>${cnt(c.key)}개</small></button>`).join("") +
     `<button data-go="desk">✏️ 필통<small>${pins.filter(id=>apps.some(a=>a.id===id)).length}자루</small></button>` +
     `<button data-go="mail">📮 엽서<small>제안하기</small></button>`;
 }
@@ -1264,7 +1274,7 @@ function observeSections(){
       document.querySelectorAll("#binder button").forEach(b => b.classList.toggle("on", b.dataset.go === k));
     });
   }, { rootMargin:"-45% 0px -50% 0px" });
-  ["#top", "#desk", "#mailSec", ...CATS.map(c => "#sec-" + c.key)].forEach(s => { const el = $(s); if (el) io.observe(el); });
+  ["#top", "#desk", "#mailSec", ...[...CATS, MORE].map(c => "#sec-" + c.key)].forEach(s => { const el = $(s); if (el) io.observe(el); });
 }
 
 /* ─────────────────────────────────────────────
