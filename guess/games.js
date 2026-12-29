@@ -91,7 +91,7 @@ const GAMES=[
 {id:'hill',a:'rnd',g:[5,6],n:'반올림 언덕',d:'공은 어느 쪽으로 구를까',s:'[6수01-03]',choice:1,
  tip:'바로 아래 자리 숫자가 0~4면 버리고, 5~9면 올려요. 한가운데 5는 올려요!',ico:`<path d="M6 42q12 0 22-20 10 20 22 20" stroke-width="5"/><circle cx="28" cy="13" r="7"/>`,
  make(l){const p=[10,pick([100,1000]),pick([.1,1])][l];let k,v;do{k=rnd(l===2?11:3,l===2?98:97);const u=pick([rnd(1,9),4,5,6]);v=l===2?Math.round((k*p+u*p/10)*1000)/1000:k*p+u*p/10+(p>10?rnd(0,p/10-1):0)}while(v%p===0);const lo=rd(v,p,'버림'),hi=rd(v,p,'올림');return{v,p,lo,hi,t:rd(v,p,'반올림'),q:`반올림하여 ${PL[p]}까지`}},
- play(c,q){const w=Math.min(c.W-40,760),x=(c.W-w)/2,b=c.H*.8,h=Math.min(c.H*.38,200);c.add(`<path d="M${x-400} ${c.H+300}V${b}H${x}C${x+w*.25} ${b} ${x+w*.35} ${b-h} ${x+w/2} ${b-h}S${x+w*.75} ${b} ${x+w} ${b}H${x+w+400}V${c.H+300}Z" fill="#fff"/>`);
+ play(c,q){const w=Math.min(c.W-40,760),x=(c.W-w)/2,b=c.H*.8,h=Math.min(c.H*.38,200);c.add(`<path d="M${x-3000} ${c.H+300}V${b}H${x}C${x+w*.25} ${b} ${x+w*.35} ${b-h} ${x+w/2} ${b-h}S${x+w*.75} ${b} ${x+w} ${b}H${x+w+3000}V${c.H+300}Z" fill="#fff"/>`);
   c.pt=c.add(`<path d="M${x+20} ${b}C${x+w*.25} ${b} ${x+w*.35} ${b-h} ${x+w/2} ${b-h}S${x+w*.75} ${b} ${x+w-20} ${b}" fill="none" stroke="${INK}" stroke-width="7"/>`);
   c.add(`<text x="${x+20}" y="${b+36}" font-size="27">${nf(q.lo)}</text><text x="${x+w-20}" y="${b+36}" font-size="27" text-anchor="end">${nf(q.hi)}</text>`);
   c.R=clamp(h*.24,18,40);c.ball=c.add(`<g transform="translate(${x+w/2} ${b-h-c.R-4})"><circle r="${c.R}" fill="${RED}" stroke="${INK}" stroke-width="5"/></g><g></g>`);c.ball=c.svg.querySelector('circle').parentNode;c.lab=c.add(`<text x="${c.W/2}" y="${Math.max(30,b-h-c.R*2-16)}" font-size="38" text-anchor="middle">${nf(q.v)}</text>`);
