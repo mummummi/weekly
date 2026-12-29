@@ -1,0 +1,14 @@
+# 무료 Supabase는 일주일 동안 아무도 안 쓰면 잠들어요. 방학에도 깨어 있게 이틀에 한 번 신호를 보내요.
+name: 학급 서버 깨워 두기
+on:
+  schedule:
+    - cron: "17 20 */2 * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS --fail --retry 3 -X POST -H 'Content-Type: text/plain' -d '{"a":"check","c":"PING"}' \
+            'https://uvikvcarmmgwfpozyiuc.supabase.co/rest/v1/rpc/class_hub?apikey=sb_publishable_tDX54KOnJmTtVW1HaURZEA_5om8ZP8x' | grep -q '"ok" : true'
