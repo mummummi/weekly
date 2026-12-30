@@ -19,6 +19,17 @@ h1,h2,b.j{font-family:Jua,sans-serif;font-weight:400;line-height:1.1;margin:0;te
 a{color:inherit}:focus-visible{outline:3px solid #ffd54f;outline-offset:3px}
 .wrap{max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,48px) 16px 56px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 공포 게임: 누가 봐도 무섭다는 걸 알 수 있게 빨간 리본 + 경고 */
+.card.horror,.room.horror{border-color:#e02a3c!important;background:linear-gradient(160deg,#3a0b12,#160608)!important;box-shadow:0 0 0 2px #e02a3c66,0 0 26px #e02a3c66;overflow:hidden;animation:hglow 2.4s ease-in-out infinite}
+@keyframes hglow{50%{box-shadow:0 0 0 2px #ff3b4e,0 0 38px #ff3b4e99}}
+.hrib{position:absolute;top:22px;right:-44px;z-index:3;transform:rotate(45deg);background:repeating-linear-gradient(45deg,#e02a3c 0 12px,#b3101f 12px 24px);color:#fff;font-weight:900;font-size:17px;letter-spacing:3px;padding:5px 52px;box-shadow:0 3px 8px #000a;text-shadow:0 2px 0 #6a0610;pointer-events:none}
+.hwarn{display:block;margin:10px 0 4px;background:#e02a3c;color:#fff;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;line-height:1.45;border:2px dashed #ffd0d5}
+.hmodal{position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}
+.hmodal .box{max-width:420px;width:100%;background:#1c0709;border:3px solid #e02a3c;border-radius:20px;padding:26px 22px;text-align:center;color:#fff;box-shadow:0 0 50px #e02a3c88}
+.hmodal .big{font-size:64px;line-height:1}.hmodal h3{margin:10px 0 8px;font-size:26px;color:#ff5a6a}.hmodal p{margin:0 0 18px;font-size:16px;line-height:1.6}
+.hmodal .row{display:flex;gap:10px}.hmodal button{flex:1;font:inherit;font-weight:800;font-size:17px;border-radius:14px;padding:13px 8px;border:0;cursor:pointer}
+.hmodal .no{background:#5fd39a;color:#0d2a1c}.hmodal .yes{background:#3a1216;color:#ffb3bb;border:2px solid #e02a3c}
 </style>
 <script defer src="../stats.js"></script>
 </head>
@@ -128,8 +139,11 @@ const ROOMS=[
  {href:'observatory/',e:'🔭',g:'6학년 · 이전 버전(방 1개)',t:'한밤의 천문대',d:'별지기 할머니의 둥근 천문대. 달 카드, 잠긴 서랍, 숨은 별자리 지도, 큰 망원경의 비밀을 풀어요.',k:['달의 위상','비례배분','원의 넓이','계절의 변화'],c:'#ffc85a',bg:'linear-gradient(135deg,#0b1026,#2c3a8a)'},
  {href:'inventor/',e:'💡',g:'6학년 · 이전 버전(방 1개)',t:'비밀 발명가 연구실',d:'정전된 발명가의 연구실에 갇혔어요! 회로판을 고쳐 불을 켜고, 연소 실험대, 각기둥 진열대, 발명 금고의 비밀을 풀어요.',k:['전기의 이용','연소와 소화','각기둥','비와 비율'],c:'#facc15',bg:'linear-gradient(135deg,#1e3a4f,#f97316)'}
 ];
-document.getElementById('rooms').innerHTML=ROOMS.map(r=>`<a class="room" href="${r.href}" style="--c:${r.c};--g:${r.bg}"><div class="pic" aria-hidden="true">${r.e}</div><div class="body"><span class="tag">${r.g}</span><h2>${r.t}</h2><p>${r.d}</p><ul>${r.k.map(k=>`<li>${k}</li>`).join('')}</ul><span class="go">탈출하러 가기 →</span></div></a>`).join('');
+document.getElementById('rooms').innerHTML=ROOMS.map(r=>{const H=/공포/.test(r.g);return `<a class="room${H?' horror':''}" href="${r.href}" style="--c:${r.c};--g:${r.bg}${H?';position:relative':''}">${H?'<span class="hrib">공포!</span>':''}<div class="pic" aria-hidden="true">${r.e}</div><div class="body"><span class="tag">${r.g}</span><h2>${r.t}</h2><p>${r.d}</p>${H?'<span class="hwarn">⚠️ 무서운 게임이에요! 어둡고 깜짝 놀라는 장면이 있어요. 무서운 걸 싫어하면 누르지 마세요.</span>':''}<ul>${r.k.map(k=>`<li>${k}</li>`).join('')}</ul><span class="go">${H?'😱 각오하고 들어가기 →':'탈출하러 가기 →'}</span></div></a>`}).join('');
 }
+</script>
+<script>/* 공포 게임 누르면 한 번 더 물어봐요 */
+document.addEventListener('click',e=>{const a=e.target.closest('.horror a,a.horror');if(!a||e.target.closest('.chk'))return;e.preventDefault();const href=a.getAttribute('href');const m=document.createElement('div');m.className='hmodal';m.innerHTML='<div class="box"><div class="big">😱</div><h3>공포 게임이에요!</h3><p>어둡고 깜짝 놀라는 장면, 무서운 소리가 나와요.<br><b>무서운 걸 싫어하면 하지 마세요.</b><br>다른 재미있는 게임이 많아요!</p><div class="row"><button class="no">😌 안 할래요</button><button class="yes">👻 그래도 할래요</button></div></div>';document.body.appendChild(m);m.querySelector('.no').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()};m.querySelector('.yes').onclick=()=>{location.href=href}},true);
 </script>
 </body>
 </html>
