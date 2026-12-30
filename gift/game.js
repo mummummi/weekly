@@ -35,6 +35,35 @@ function big(t,s,c=''){document.querySelectorAll('.big').forEach(e=>e.remove());
 const panel=h=>$('#mid').innerHTML=h?`<div class="panel">${h}</div>`:'';
 const talk=a=>`<div class="talk">${a.map(t=>`<button data-say="${t}">${t}</button>`).join('')}</div>`;
 const cd=(v,i,on)=>`${on==null?'<div':`<button data-c="${i}"`} class="cd ${v>0?'g':'b'} ${on?'on':''}" aria-label="${CN[v]} ${sg(v)}">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b>${on==null?'</div>':'</button>'}`;
+/* ───── 카드 나누기·뽑기 모션 ───── */
+const spot=e=>{const a=app.getBoundingClientRect(),b=e.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}};
+const EASE='cubic-bezier(.25,.9,.35,1)';
+/* 카드 한 장이 from에서 to로 휘어 날아가요. v가 있으면 뒤집을 수 있는 앞면이 붙어요 */
+function flyCard(from,to,v,ms=520){
+  const e=document.createElement('div');e.className='card3';e.style.cssText=`left:${to.x}px;top:${to.y}px;width:${to.w}px`;
+  e.innerHTML=`<div><img src="${A('back')}" alt="">${v==null?'':`<div class="face ${v>0?'g':'b'}">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b></div>`}</div>`;$('#play').append(e);
+  const dx=from.x-to.x,dy=from.y-to.y,s=from.w/to.w,t=(x,y,k,d)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${k}) rotate(${d}deg)`;
+  e.animate([{transform:t(dx,dy,s,-12)},{transform:t(dx*.45,dy*.45-60,(s+1)/2*1.12,190),offset:.5},{transform:t(0,0,1,360)}],{duration:ms,easing:EASE,fill:'both'});SFX.flip();return e}
+const count=n=>$('#deck span').textContent=n+'장';
+function deal(S,done){
+  const D=spot($('#deck img')),W=app.clientWidth,H=app.clientHeight,w=Math.min(136,W*.26),O=spot($('#opp .bd')),mineC=[],all=[];panel('');count(S.left+6);big('카드를 나눠요!','손에 3장씩');
+  for(let i=0;i<6;i++)later(()=>{count(S.left+5-i);const k=i>>1;
+    if(i%2==0){const e=flyCard(D,{x:W/2+(k-1)*(w+14),y:H*.77,w},S.hand[me][k]);mineC.push(e);all.push(e)}
+    else{const e=flyCard(D,{x:O.x+(k-1)*w*.36,y:O.y+O.w*.42,w:w*.42},null);e.classList.add('op');e.style.rotate=(k-1)*12+'deg';all.push(e)}},900+i*330);
+  for(let k=0;k<3;k++)later(()=>{mineC[k].classList.add('on');const v=S.hand[me][k];v>0?SFX.get(3+k*2):tone(210,0,.2,'sawtooth',.09,120)},3350+k*420);
+  later(()=>all.forEach(e=>e.animate([{opacity:1},{opacity:0,scale:.7}],{duration:280,fill:'forwards'})),5700);
+  later(()=>{all.forEach(e=>e.remove());done()},6000);
+}
+/* 한 장을 건넨 사람이 더미에서 한 장 뽑아요 */
+function drawOne(S){
+  if(calm)return;const D=spot($('#deck img'));
+  if(S.giver==me){const c=$('#mid .hand.small .cd:last-child');if(!c)return;c.style.visibility='hidden';count(S.left+1);
+    later(()=>{if(!c.isConnected)return;count(S.left);const T=spot(c),W=app.clientWidth,e=flyCard(D,{x:W/2,y:app.clientHeight*.62,w:Math.min(120,W*.25)},S.hand[me].at(-1),620);
+      later(()=>{e.classList.add('on');S.hand[me].at(-1)>0?SFX.get(6):tone(210,0,.2,'sawtooth',.09,120)},700);
+      later(()=>{const B=spot(e);e.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(-50%,-50%) translate(${T.x-B.x}px,${T.y-B.y}px) scale(.3)`,opacity:.6}],{duration:380,easing:'ease-in',fill:'both'})},1900);
+      later(()=>{e.remove();c.style.visibility='';c.classList.add('newc')},2260)},1500)}
+  else{const O=spot($('#opp .bd'));count(S.left+1);later(()=>{count(S.left);const e=flyCard(D,{x:O.x,y:O.y+O.w*.3,w:46},null,620);later(()=>e.animate([{opacity:1},{opacity:0}],{duration:250,fill:'both'}),640);later(()=>e.remove(),920)},1500)}
+}
 const mine3=()=>`<div class="hand small"><em>내 카드</em>${V.hand[me].map((v,i)=>cd(v,i)).join('')}</div>`;
 let talkAt=0;
 function act(a){a={...a,t:V.t,id:++actId};if(eng)return eng.act(me,a);pend=a;net.send({t:'a',a})}
@@ -49,8 +78,8 @@ function render(){
   const S=V,k=S.t+S.ph,fresh=k!=key;
   if(fresh){key=k;clr();$('#play').innerHTML='';document.querySelectorAll('.say').forEach(x=>x.remove());$('#home').hidden=$('#end').hidden=true;$('#tbl').hidden=false;sel=null}
   else{if(!pend&&(S.ph=='take'||S.ph=='give'))document.querySelectorAll('#mid button:not([data-need])').forEach(b=>b.disabled=false);return}
-  if(S.ph=='give'){hud();face='idle';pose(me,'idle');pose(opp(),'idle');$('#box').className='';
-    const mine=S.giver==me;big(mine?'내가 줄 차례!':ga(opp())+' 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${ga(opp())} 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)}
+  if(S.ph=='give'){hud();face='idle';pose(me,'idle');pose(opp(),'idle');$('#box').className='';count(S.left);
+    const go=()=>{const mine=S.giver==me;big(mine?'내가 줄 차례!':ga(opp())+' 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${ga(opp())} 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)};S.log.length||calm?go():deal(S,go)}
   if(S.ph=='take')rTake(S);if(S.ph=='open')rOpen(S);if(S.ph=='end')rEnd(S);
 }
 function rGive(S){
@@ -61,8 +90,8 @@ function rGive(S){
 function rTake(S){
   hud();const b=S.box,mine=S.giver==me,bx=$('#box');pose(S.giver,b.face);pose(1-S.giver,'idle');bx.className=mine?'fly up':'fly down';bx.innerHTML=pic('box');SFX.get(4);
   later(()=>{const s=document.createElement('div');s.className='claim '+(b.good?'g':'b');s.textContent=b.good?'좋은 거야!':'안 좋은 거야…';bx.append(s);SFX.msg()},650);
-  if(mine)panel(`<h2>${ga(opp())} 고민하는 중<span class="dots"></span></h2><p>상자 속에는 ${CN[b.v]} (${sg(b.v)})</p>${talk(['진짜야!','믿어 봐!','받지 마!','글쎄~','후회할걸?'])}`);
-  else panel(`<h2>받을까요, 말까요?</h2><div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`)}
+  if(mine)panel(`<h2>${ga(opp())} 고민하는 중<span class="dots"></span></h2><p>상자 속에는 ${CN[b.v]} (${sg(b.v)})</p>${mine3()}${talk(['진짜야!','믿어 봐!','받지 마!','글쎄~','후회할걸?'])}`);
+  else panel(`<h2>받을까요, 말까요?</h2><div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`);drawOne(S)}
 function rOpen(S){
   const b=S.box,d=[0,0],o=opp(),mine=S.giver==me,rc=1-S.giver;d[b.to]=b.v;hud(d);panel('');pose(S.giver,b.face);const bx=$('#box');bx.className='shake';bx.innerHTML=pic('box');
   big(rc==me?(b.yes?'받을래!':'안 받을래!'):`${NM[rc]}: ${b.yes?'받을래!':'안 받을래!'}`);SFX.lock();
@@ -126,6 +155,6 @@ function home(){
   $('#h6').onclick=()=>dlg('<h2>선생님께</h2><ul><li>한 판에 4~5분쯤 걸려요. 짝끼리 각자 태블릿으로 해요.</li><li>시작 전에 “거짓말은 게임 규칙 안에서만”이라고 약속해 주세요.</li><li>끝나면 기록과 질문 3개가 나와요. 게임 속 거짓말과 생활 속 거짓말이 어떻게 다른지, 믿음이 왜 필요한지 이야기해 보세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름과 기록은 서버에 저장하지 않아요. 이름은 짝 화면에만 보여요. 실명 대신 별명을 쓰게 해 주세요.</li></ul>')}
 function dlg(h){const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="btn">닫기</button></div>';d.querySelector('.row .btn').onclick=()=>d.close();d.showModal()}
 let outAt=0;$('#out').onclick=()=>{if(!V||V.ph=='end'||Date.now()-outAt<3000)return home();outAt=Date.now();big('한 번 더 누르면 나가요')};
-[...DECK.map(CARD),'boxo','box',...Object.keys(PET).flatMap(c=>['idle','happy','sad','sly','sweat'].map(p=>c+'_'+p))].forEach(im);
+[...DECK.map(CARD),'back','deck','boxo','box',...Object.keys(PET).flatMap(c=>['idle','happy','sad','sly','sweat'].map(p=>c+'_'+p))].forEach(im);
 home();
 try{const s=JSON.parse(resume||'null');if(s&&Date.now()-s.at<12e5){code=s.code;if(s.g)join();else if(s.S.ph!='end'){me=0;net=mk(code,onMsg);lastHeard=Date.now();hostStart(s.S)}}}catch{}
