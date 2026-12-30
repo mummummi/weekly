@@ -2,7 +2,7 @@ let resume=null;try{resume=sessionStorage.isle}catch{}
 const $=q=>document.querySelector(q),A=n=>`art/${n}.webp`,pic=n=>`<img src="${A(n)}" alt="">`;
 const app=$('#app'),HOSTED=/github\.io$|^localhost$|^127\./.test(location.hostname),MODE=location.hash.slice(1);
 const CH=['dog','bun'],NM=['몽이','소라'],EVI={chest:'it_chest',storm:'it_crate',fog:'it_star',guest:'it_heart',star:'it_star',last:'it_heart'};
-const EVT={chest:['보물 상자가 떠내려왔어요!','챙기면 조개가 세 배! 둘 다 나누면 섬이 더 크게 자라요.'],storm:['태풍이 와요!',''],fog:['안개가 짙어요','오늘은 서로 말을 걸 수 없어요.'],guest:['손님 배가 지나가요','둘 다 나누면 이웃이 찾아와 섬이 크게 자라요.'],star:['별똥별이 떨어져요','둘 다 나누면 갈라진 금 하나가 아물어요.'],last:['마지막 밤이에요','내일은 없어요. 그래도 나눌까요?']};
+const EVT={chest:['보물 상자가 떠내려왔어요!','오늘은 조개가 세 배! 둘 다 나누면 섬도 더 크게 자라요.'],storm:['태풍이 와요!',''],fog:['안개가 짙어요','오늘은 서로 말을 걸 수 없어요.'],guest:['손님 배가 지나가요','둘 다 나누면 이웃이 찾아와 섬이 크게 자라요.'],star:['별똥별이 떨어져요','둘 다 나누면 갈라진 금 하나가 아물어요.'],last:['마지막 밤이에요','내일은 없어요. 그래도 나눌까요?']};
 let me=0,V=null,eng=null,bot=null,net=null,code='',key='',shown={},lastHeard=0,solo=false,timers=[],actId=0,pendAct=null,sayT={},peerIn=false;
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t},clr=()=>{timers.splice(0).forEach(clearTimeout)};
 /* ───── 소리 ───── */
@@ -86,11 +86,11 @@ function rChoose(S,fresh){
   who(me,'idle');who(other(),'idle');
   if(mine){const s='w'+pr+po;if($('#mid').dataset.s!=s||fresh){$('#mid').dataset.s=s;panel(`<h2>친구가 고르는 중<span class="dots"></span></h2><p>둘 다 골라야 한꺼번에 공개돼요.</p>`)}return}
   const s=S.day+'c'+pr+po;if(!fresh&&$('#mid').dataset.s==s)return;$('#mid').dataset.s=s;
-  const g=S.got[me],mul=ev=='chest'?3:1;let e=ev?EVT[ev].slice():null;if(ev=='storm')e[1]=`밤에 창고가 ${NEED[S.day]}개는 있어야 버텨요. 지금은 ${S.store}개예요.`;
+  const mul=ev=='chest'?3:1,pot=(S.got[0]+S.got[1]),half=Math.ceil(pot*mul/2);let e=ev?EVT[ev].slice():null;if(ev=='storm')e[1]=`밤에 창고가 ${NEED[S.day]}개는 있어야 버텨요. 지금은 ${S.store}개예요.`;
   const nm=NM[other()];
   panel(`${e?`<div class="ev ${ev=='storm'||ev=='fog'?'bad':''}">${pic(EVI[ev])}<div><b style="font-weight:400;font-size:1.12em">${e[0]}</b><br>${e[1]}</div></div>`:''}
-  <h2>오늘 모은 ${g}개, 어떻게 할까요?</h2>${both?'<p>🤙 둘이 약속했어요. 지키는 건 내 마음에 달렸어요.</p>':S.day==1&&!pr&&!po?'<p>친구는 내가 고른 것을 나중에야 알아요.</p>':''}
-  <div class="two"><button class="card" data-a="pick:s">${pic('it_crate')}나눌래요<small>창고에 ${g}개</small></button><button class="card k" data-a="pick:k">${pic('it_shell')}챙길래요<small>나만 챙기면 조개 ${g*2*mul}개</small></button></div>
+  <h2>오늘 둘이 모은 ${pot}개, 어떻게 할까요?</h2>${both?'<p>🤙 둘이 약속했어요. 지키는 건 내 마음에 달렸어요.</p>':S.day==1&&!pr&&!po?'<p>친구는 내가 고른 것을 나중에야 알아요.</p>':''}
+  <div class="two"><button class="card" data-a="pick:s">${pic('it_crate')}나눌래요<small>둘 다 나누면 조개 ${half}개씩</small></button><button class="card k" data-a="pick:k">${pic('it_shell')}챙길래요<small>나만 챙기면 ${pot*mul}개 전부, 둘 다면 0개</small></button></div>
   ${ev=='fog'?'':`<div class="talk">${both?'':`<button class="pr ${pr?'on':''}" ${pr?'disabled':''} data-a="prom">🤙 ${pr?'약속 기다리는 중':po?nm+'의 약속 받기':'나누기로 약속하자'}</button>`}${['오늘 같이 나누자!','믿을게!','고마워!'].map(t=>`<button data-say="${t}">${t}</button>`).join('')}</div>`}`);
   if(po&&!pr&&!fresh)say(other(),'나누기로 약속하자!');
 }
@@ -99,10 +99,10 @@ function rReveal(S,fresh){
   who(me,'idle');who(o,'idle');
   const card=p=>`<div class="fc"><div><b class="q">?</b><b class="a ${S.pick[p]=='k'?'k':''}">${pic(CH[p]+'_'+(S.pick[p]=='k'?'keep':'give'))}${S.pick[p]=='k'?'챙겼어요':'나눴어요'}<small>${p==me?'나':nm}</small></b></div></div>`;
   let m;
-  if(r.t=='both')m=r.kept?['둘 다 약속을 지켰어요!','믿음만큼 섬이 더 자라요.']:['둘 다 나눴어요!','섬이 자라요.'];
-  else if(r.t=='none')m=[r.broke?'둘 다 약속을 어겼어요…':'둘 다 챙겼어요…','아무도 돌보지 않은 섬에 금이 갔어요.'];
-  else if(r.by==me)m=[r.broke?'약속했는데, 나만 챙겼어요.':'나만 챙겼어요.',`조개 ${r.add[me]}개를 얻었어요. 그런데 섬에 금이 갔어요.`];
-  else m=[r.broke?`${nm}가 약속을 어기고 챙겼어요.`:`${nm}만 챙겼어요.`,'내가 나눈 재료는 창고에 남았지만, 섬에 금이 갔어요.'];
+  if(r.t=='both')m=r.kept?['둘 다 약속을 지켰어요!',`조개 ${r.add[me]}개씩! 믿음만큼 섬이 더 자라요.`]:['둘 다 나눴어요!',`조개를 ${r.add[me]}개씩 얻고, 섬도 자라요.`];
+  else if(r.t=='none')m=[r.broke?'둘 다 약속을 어겼어요…':'둘 다 챙겼어요…','서로 가지려다 모두 바다에 빠졌어요. 아무도 못 얻고 섬에 금이 갔어요.'];
+  else if(r.by==me)m=[r.broke?'약속했는데, 나만 챙겼어요.':'나만 챙겼어요.',`조개 ${r.add[me]}개를 혼자 다 가졌어요. 그런데 섬에 금이 갔어요.`];
+  else m=[r.broke?`${nm}가 약속을 어기고 챙겼어요.`:`${nm}만 챙겼어요.`,`${nm}가 다 가져가서 나는 하나도 못 얻었어요. 섬에 금이 갔어요.`];
   $('#play').innerHTML=`<div id="rev"><div class="fl">${card(me)}${card(o)}</div><div id="rmsg">${m[0]}<small>${m[1]}</small></div></div>`;
   const F=document.querySelectorAll('.fc');later(()=>{F[0].classList.add('on');SFX.flip()},500);later(()=>{F[1].classList.add('on');SFX.flip()},1300);
   later(()=>{$('#rmsg').classList.add('on');r.t=='both'?SFX.good():SFX.sad();if(r.t=='both')burst(...mid(.4),16,'it_heart',8)},2000);
@@ -186,7 +186,7 @@ function home(){
   $('#home').innerHTML=`<h1>너랑 <span>나랑</span> 섬</h1><div class="hs">${pic('dog_happy')}${pic('bun_happy')}</div><div class="panel" id="hpn"></div>`;
   hp(`<h2>둘이서 열흘 동안 섬 하나를 키워요</h2><p>나눌까, 챙길까? 친구의 선택은 둘 다 골라야 알 수 있어요.</p><div class="row"><button class="btn g" id="h1">혼자 하기</button>${HOSTED?'<button class="btn" id="h2">방 만들기</button><button class="btn" id="h3">방 들어가기</button>':'<button class="btn" id="h4">두 명 화면 나란히 체험</button>'}</div><div class="row"><button class="btn w" id="h5">하는 방법</button><button class="btn w" id="h6">선생님께</button></div>`);
   $('#h1').onclick=startSolo;if($('#h2')){$('#h2').onclick=makeRoom;$('#h3').onclick=()=>joinUI()}if($('#h4'))$('#h4').onclick=duo;
-  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('it_apple')}<span><b>아침</b> 떠다니는 재료를 눌러 모아요. 꽃게를 누르면 하나를 놓쳐요.</span></div><div>${pic('it_crate')}<span><b>저녁</b> 섬 창고에 나눌지, 내 조개로 챙길지 몰래 골라요.</span></div><div>${pic('it_heart')}<span><b>밤</b> 둘의 선택이 한꺼번에 나와요. 둘 다 나누면 섬이 자라고, 누군가 챙기면 금이 가요.</span></div><div>${pic('it_shell')}<span>혼자 챙기면 조개를 두 배로 얻고, 조개가 많이 모이면 모자가 생겨요.</span></div><div>${pic('it_star')}<span>4일째와 8일째 밤에는 태풍이 와요. 창고가 차 있어야 버텨요.</span></div></div>`);
+  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('it_apple')}<span><b>아침</b> 떠다니는 재료를 눌러 모아요. 꽃게를 누르면 하나를 놓쳐요.</span></div><div>${pic('it_crate')}<span><b>저녁</b> 둘이 모은 것을 나눌지, 혼자 챙길지 몰래 골라요.</span></div><div>${pic('it_heart')}<span><b>밤</b> 둘의 선택이 한꺼번에 나와요. 둘 다 나누면 반씩 얻고 창고와 섬도 커져요. 누군가 챙기면 금이 가요.</span></div><div>${pic('it_shell')}<span>나만 챙기면 내가 다 가져요. 하지만 둘 다 챙기면 아무도 못 얻어요. 조개가 많이 모이면 모자가 생겨요.</span></div><div>${pic('it_star')}<span>4일째와 8일째 밤에는 태풍이 와요. 창고가 차 있어야 버텨요.</span></div></div>`);
   $('#h6').onclick=()=>dlg(`<h2>선생님께</h2><h3>수업 흐름 (40분)</h3><ul><li>짝과 한 판 (6분 안팎)</li><li>끝 화면의 10일 기록을 보며 질문 3개로 짝 대화 (10분)</li><li>전체 나눔: 약속이 깨졌을 때와 다시 믿게 된 때 (10분)</li><li>깨달은 점을 살려 한 판 더 하고 첫 판과 비교 (10분)</li></ul><h3>알아 두세요</h3><ul><li>누가 이겼는지는 나오지 않아요. 섬의 모습만 남아요.</li><li>“시간이 필요해요”도 괜찮은 선택이에요. 용서를 억지로 시키지 않아요.</li><li>짝과 하기 전에 “게임 속 선택으로 친구를 놀리지 않기”를 먼저 약속해 주세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름이나 기록은 서버에 저장하지 않아요.</li></ul>`);
 }
 function dlg(h){const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="btn">닫기</button></div>';d.querySelector('.row .btn').onclick=()=>d.close();d.showModal()}
