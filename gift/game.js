@@ -7,9 +7,11 @@ const clean=w=>{const c=Object.hasOwn(PET,w?.c)?w.c:'dog';return{c,n:String(w?.n
 const ga=p=>{const n=NM[p],k=n.charCodeAt(n.length-1)-0xAC00;return n+(k>=0&&k<11172&&k%28?'이':'가')};
 let mine={c:'dog',n:''};try{const m=JSON.parse(localStorage.giftWho||'null');if(m&&Object.hasOwn(PET,m.c))mine={c:m.c,n:String(m.n||'').slice(0,6)}}catch{}
 const keep=()=>{try{localStorage.giftWho=JSON.stringify(mine)}catch{}};
-const CARD=v=>(v>0?'p':'m')+Math.abs(v),CN={5:'보석',3:'케이크',2:'아이스크림',1:'사탕','-1':'냄새 양말','-2':'거미','-3':'똥','-5':'폭탄'},sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const CARD=v=>(v>0?'p':'m')+Math.abs(v),CN={1:'사탕',2:'아이스크림',3:'케이크',4:'도넛',5:'보석',6:'게임기',7:'트로피',8:'왕관',9:'로켓',10:'보물 상자','-1':'냄새 양말','-2':'거미','-3':'똥','-4':'생선 가시','-5':'폭탄','-6':'유령','-7':'번개 구름','-8':'선인장','-9':'독버섯','-10':'블랙홀'},sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const ITEM={double:['두 배 요술봉','내 카드 한 장의 점수를 두 배로 만들어요.','두 배로 만들 카드를 눌러요!'],trash:['쓰레기통','내 카드 한 장을 버리고 새로 뽑아요.','버릴 카드를 눌러요!'],flip:['뒤집기','내 카드 한 장의 +와 −를 바꿔요.','뒤집을 카드를 눌러요!'],peek:['돋보기','상자 속이 좋은지 나쁜지 몰래 봐요.'],shield:['방패','이번에 나쁜 카드를 가져도 0점이에요.']};
+const face3=c=>`${pic(CARD(c.v))}<span>${CN[c.v]}</span><b>${sg(val(c))}</b>${c.d?'<u>×2</u>':''}`,gb=c=>val(c)>0?'g':'b',nm3=c=>`${CN[c.v]} (${sg(val(c))})`;
 const FACE={idle:'무표정',happy:'싱글벙글',sly:'씨익',sweat:'땀 뻘뻘'};
-let me=0,V=null,eng=null,bot=null,net=null,code='',key='',lastHeard=0,solo=false,timers=[],actId=0,pend=null,sayT={},peerIn=false,guest=null,sel=null,face='idle';
+let me=0,V=null,eng=null,bot=null,net=null,code='',key='',lastHeard=0,solo=false,timers=[],actId=0,pend=null,sayT={},peerIn=false,guest=null,sel=null,face='idle',aim=null,useKey=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t},clr=()=>timers.splice(0).forEach(clearTimeout),opp=()=>1-me;
 /* ───── 소리 ───── */
 let AC,mute=false;try{mute=localStorage.isleMute=='1'}catch{}
@@ -34,14 +36,13 @@ function hud(b=[0,0]){$('#hud').hidden=false;$('#hud').innerHTML=`<div class="ch
 function big(t,s,c=''){document.querySelectorAll('.big').forEach(e=>e.remove());const d=document.createElement('div');d.className='big '+c;d.style.animationDuration=c.includes('res')?'2.7s':'';d.innerHTML=t+(s?`<small>${s}</small>`:'');$('#play').append(d);later(()=>d.remove(),c.includes('res')?2700:1900)}
 const panel=h=>$('#mid').innerHTML=h?`<div class="panel">${h}</div>`:'';
 const talk=a=>`<div class="talk">${a.map(t=>`<button data-say="${t}">${t}</button>`).join('')}</div>`;
-const cd=(v,i,on)=>`${on==null?'<div':`<button data-c="${i}"`} class="cd ${v>0?'g':'b'} ${on?'on':''}" aria-label="${CN[v]} ${sg(v)}">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b>${on==null?'</div>':'</button>'}`;
 /* ───── 카드 나누기·뽑기 모션 ───── */
 const spot=e=>{const a=app.getBoundingClientRect(),b=e.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}};
 const EASE='cubic-bezier(.25,.9,.35,1)';
 /* 카드 한 장이 from에서 to로 휘어 날아가요. v가 있으면 뒤집을 수 있는 앞면이 붙어요 */
 function flyCard(from,to,v,ms=520){
   const e=document.createElement('div');e.className='card3';e.style.cssText=`left:${to.x}px;top:${to.y}px;width:${to.w}px`;
-  e.innerHTML=`<div><img src="${A('back')}" alt="">${v==null?'':`<div class="face ${v>0?'g':'b'}">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b></div>`}</div>`;$('#play').append(e);
+  e.innerHTML=`<div><img src="${A('back')}" alt="">${v==null?'':`<div class="face ${gb(v)}">${face3(v)}</div>`}</div>`;$('#play').append(e);
   const dx=from.x-to.x,dy=from.y-to.y,s=from.w/to.w,t=(x,y,k,d)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${k}) rotate(${d}deg)`;
   e.animate([{transform:t(dx,dy,s,-12)},{transform:t(dx*.45,dy*.45-60,(s+1)/2*1.12,190),offset:.5},{transform:t(0,0,1,360)}],{duration:ms,easing:EASE,fill:'both'});SFX.flip();return e}
 const count=n=>$('#deck span').textContent=n+'장';
@@ -50,7 +51,7 @@ function deal(S,done){
   for(let i=0;i<6;i++)later(()=>{count(S.left+5-i);const k=i>>1;
     if(i%2==0){const e=flyCard(D,{x:W/2+(k-1)*(w+14),y:H*.77,w},S.hand[me][k]);mineC.push(e);all.push(e)}
     else{const e=flyCard(D,{x:O.x+(k-1)*w*.36,y:O.y+O.w*.42,w:w*.42},null);e.classList.add('op');e.style.rotate=(k-1)*12+'deg';all.push(e)}},900+i*330);
-  for(let k=0;k<3;k++)later(()=>{mineC[k].classList.add('on');const v=S.hand[me][k];v>0?SFX.get(3+k*2):tone(210,0,.2,'sawtooth',.09,120)},3350+k*420);
+  for(let k=0;k<3;k++)later(()=>{mineC[k].classList.add('on');const v=val(S.hand[me][k]);v>0?SFX.get(3+k*2):tone(210,0,.2,'sawtooth',.09,120)},3350+k*420);
   later(()=>all.filter(e=>S.giver!=me||e.classList.contains('op')).forEach(e=>e.animate([{opacity:1},{opacity:0,scale:.7}],{duration:280,fill:'forwards'})),5700);
   later(()=>{all.forEach(e=>e.remove());done()},6000);
 }
@@ -59,38 +60,52 @@ function drawOne(S){
   if(calm)return;const D=spot($('#deck img'));
   if(S.giver==me){const c=$('#mid .hand.small .cd:last-child');if(!c)return;c.style.visibility='hidden';count(S.left+1);
     later(()=>{if(!c.isConnected)return;count(S.left);const T=spot(c),W=app.clientWidth,e=flyCard(D,{x:W/2,y:app.clientHeight*.62,w:Math.min(120,W*.25)},S.hand[me].at(-1),620);
-      later(()=>{e.classList.add('on');S.hand[me].at(-1)>0?SFX.get(6):tone(210,0,.2,'sawtooth',.09,120)},700);
+      later(()=>{e.classList.add('on');val(S.hand[me].at(-1))>0?SFX.get(6):tone(210,0,.2,'sawtooth',.09,120)},700);
       later(()=>{const B=spot(e);e.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(-50%,-50%) translate(${T.x-B.x}px,${T.y-B.y}px) scale(.3)`,opacity:.6}],{duration:380,easing:'ease-in',fill:'both'})},1900);
       later(()=>{e.remove();c.style.visibility='';c.classList.add('newc')},2260)},1500)}
   else{const O=spot($('#opp .bd'));count(S.left+1);later(()=>{count(S.left);const e=flyCard(D,{x:O.x,y:O.y+O.w*.3,w:46},null,620);later(()=>e.animate([{opacity:1},{opacity:0}],{duration:250,fill:'both'}),640);later(()=>e.remove(),920)},1500)}
 }
-const mine3=()=>`<div class="hand small"><em>내 카드</em>${V.hand[me].map((v,i)=>cd(v,i)).join('')}</div>`;
+const mine3=()=>`<div class="hand small"><em>내 카드</em>${V.hand[me].map(c=>`<div class="cd ${gb(c)}" aria-label="${nm3(c)}">${pic(CARD(c.v))}<b>${sg(val(c))}</b></div>`).join('')}</div>`;
 let talkAt=0;
 function act(a){a={...a,t:V.t,id:++actId};if(eng)return eng.act(me,a);pend=a;net.send({t:'a',a})}
 setInterval(()=>{if(pend&&net&&!eng)net.send({t:'a',a:pend})},1500);
-app.addEventListener('click',e=>{const b=e.target.closest('[data-say],[data-c],[data-back],[data-f],[data-good],[data-yes]');if(!b||!V)return;const D=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-say],[data-c],[data-it],[data-usei],[data-close],[data-back],[data-f],[data-good],[data-yes]');if(!b||!V)return;const D=b.dataset;
   if(D.say){if(Date.now()-talkAt<1200)return;talkAt=Date.now();say(me,D.say);if(bot)bot.hear();else net?.send({t:'s',p:me,s:D.say});return}
-  if(D.c){if(b.closest('.pick'))putIn(b);return}
+  if(D.c){if(b.closest('.pick')){if(aim){if(pend)return;if(aim=='double'&&V.hand[me][+D.c].d)return big('이미 두 배예요');const it=aim;act({k:'item',it,i:+D.c})}else putIn(b)}return}
+  if(D.it){aim==D.it?(aim=null,tray(),rGive(V)):askItem(D.it);return}
+  if(D.usei){useItem(D.usei);return}
+  if(D.close){$('#ask')?.remove();return}
   if(D.back){sel=null;SFX.tap();rGive(V);return}
   if(D.f){face=D.f;SFX.tap();pose(me,face);rGive(V);return}
   document.querySelectorAll('#mid button').forEach(x=>x.disabled=true);SFX.lock();
-  if(D.good!=null)act({k:'give',v:V.hand[me][sel],good:D.good=='1',face});else act({k:'take',yes:D.yes=='1'})});
+  if(D.good!=null)act({k:'give',i:sel,good:D.good=='1',face});else act({k:'take',yes:D.yes=='1'})});
 function render(){
   const S=V,k=S.t+S.ph,fresh=k!=key;
-  if(fresh){key=k;clr();$('#play').innerHTML='';document.querySelectorAll('.say').forEach(x=>x.remove());$('#home').hidden=$('#end').hidden=true;$('#tbl').hidden=false;sel=null}
+  if(fresh){key=k;clr();$('#play').innerHTML='';document.querySelectorAll('.say').forEach(x=>x.remove());$('#home').hidden=$('#end').hidden=true;$('#tbl').hidden=false;sel=null;aim=null;useKey=S.use;$('#ask')?.remove();tray()}
+  else if(S.use!=useKey){useKey=S.use;onItem(S);return}
   else{if(!pend&&(S.ph=='take'||S.ph=='give'))document.querySelectorAll('#mid button:not([data-need])').forEach(b=>b.disabled=false);return}
   if(S.ph=='give'){hud();face='idle';pose(me,'idle');pose(opp(),'idle');$('#box').className='';count(S.left);
-    const go=()=>{const mine=S.giver==me;if(!mine||S.log.length)big(mine?'내가 줄 차례!':ga(opp())+' 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${ga(opp())} 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)};S.log.length||calm?go():deal(S,go)}
+    const go=()=>{const mine=S.giver==me;if(!mine||S.log.length)big(mine?'내가 줄 차례!':ga(opp())+' 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':S.got?`둘 다 아이템 선물! 나는 ${ITEM[S.got[me]][0]}`:'');mine?rGive(S):panel(`<h2>${ga(opp())} 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)};S.log.length||calm?go():deal(S,go)}
   if(S.ph=='take')rTake(S);if(S.ph=='open')rOpen(S);if(S.ph=='end')rEnd(S);
 }
+/* ───── 아이템 ───── */
+const usable=it=>{const S=V;return it=='peek'?S.ph=='take'&&S.giver!=me&&!S.peek:it=='shield'?!S.sh[me]&&((S.ph=='give'&&S.giver==me)||(S.ph=='take'&&S.giver!=me)):S.ph=='give'&&S.giver==me};
+function tray(){const T=$('#tray');T.innerHTML=V.ph=='end'?'':V.items[me].map(i=>`<button data-it="${i}" class="${aim==i?'on':''} ${usable(i)?'':'no'}" aria-label="${ITEM[i][0]}">${pic('i_'+i)}<span>${ITEM[i][0]}</span></button>`).join('');$('#opi').innerHTML=V.items[opp()].map(i=>pic('i_'+i)).join('')+(V.sh[opp()]?'<b>방패!</b>':'');$('#me').classList.toggle('sh',!!V.sh[me]);$('#opp').classList.toggle('sh',!!V.sh[opp()])}
+function askItem(it){$('#ask')?.remove();const ok=usable(it),d=document.createElement('div');d.id='ask';d.className='panel';d.innerHTML=`${pic('i_'+it)}<h2>${ITEM[it][0]}</h2><p>${ITEM[it][1]}</p>${ok?'':`<p class="nt">${it=='peek'?'선물을 받을 때':it=='shield'?'내가 줄 때나 받을 때':'내가 줄 차례에'} 쓸 수 있어요.</p>`}<div class="row">${ok?`<button class="btn g" data-usei="${it}">쓰기</button>`:''}<button class="btn w" data-close="1">닫기</button></div>`;app.append(d);SFX.tap()}
+function useItem(it){$('#ask')?.remove();if(!usable(it)||pend)return;if(['peek','shield'].includes(it)){act({k:'item',it});return}aim=it;sel=null;tray();rGive(V)}
+/* 누가 아이템을 썼을 때: 무엇을 썼는지는 둘 다 알지만, 어떤 카드인지는 쓴 사람만 알아요 */
+function onItem(S){const n=S.note;aim=null;tray();const h=$('#hud');if(!n)return;SFX.win();
+  if(S.ph=='give'&&S.giver==me){sel=null;rGive(S);const b=$(`.pick [data-c="${n.i}"]`);if(b){b.classList.add('magic');const q=spot(b);burst(q.x,q.y,26);burst(q.x,q.y,5,'i_'+n.it,5)}}
+  if(S.ph=='take'&&S.giver!=me)takePanel(S);
+  big(`${n.p==me?'내가':ga(n.p)} ${ITEM[n.it][0]} 사용!`,n.p==me?(n.it=='peek'?(S.box.see>0?'상자 속은 좋은 거예요!':'상자 속은 나쁜 거예요!'):n.it=='shield'?'이번엔 나쁜 카드도 0점!':''):n.it=='peek'?'상자 속을 몰래 봤어요!':n.it=='shield'?'이번엔 나쁜 카드가 안 통해요!':'어떤 카드에 썼을까요?')}
 /* 내 차례: 테이블 위 큰 카드를 눌러 상자에 넣고 → 표정과 말을 골라요 */
 const bigW=()=>Math.min(136,app.clientWidth*.26);
 function rGive(S){
   $('#play .pick')?.remove();const bx=$('#box');
   if(sel==null){bx.className='';bx.innerHTML='';panel('');const w=bigW(),d=document.createElement('div');d.className='pick';
-    d.innerHTML=`<p>낼 카드를 눌러요!</p>`+S.hand[me].map((v,i)=>`<button data-c="${i}" class="tc ${v>0?'g':'b'}" style="width:${w}px;left:calc(50% + ${(i-1)*(w+14)}px);animation-delay:${i*.25}s" aria-label="${CN[v]} ${sg(v)} 내기">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b></button>`).join('');$('#play').append(d);return}
+    d.innerHTML=`<p>${aim?ITEM[aim][2]:'낼 카드를 눌러요!'}</p>`+S.hand[me].map((v,i)=>`<button data-c="${i}" class="tc ${gb(v)} ${aim?'aim':''}" style="width:${w}px;left:calc(50% + ${(i-1)*(w+14)}px);animation-delay:${i*.25}s" aria-label="${nm3(v)}">${face3(v)}</button>`).join('');$('#play').append(d);return}
   const v=S.hand[me][sel];bx.className='sit';if(!bx.firstChild)bx.innerHTML=pic('box');
-  panel(`<h2>${CN[v]} (${sg(v)}), 뭐라고 말하며 줄까요?</h2><div class="faces">${Object.keys(FACE).map(f=>`<button data-f="${f}" class="${face==f?'on':''}">${pic(CH[me]+'_'+f)}<span>${FACE[f]}</span></button>`).join('')}</div><div class="two"><button class="btn g" data-good="1">“좋은 거야!”</button><button class="btn r" data-good="0">“안 좋은 거야…”</button></div><div class="talk"><button data-back="1">다른 카드로 바꾸기</button></div>`)}
+  panel(`<h2>${nm3(v)}, 뭐라고 말하며 줄까요?</h2><div class="faces">${Object.keys(FACE).map(f=>`<button data-f="${f}" class="${face==f?'on':''}">${pic(CH[me]+'_'+f)}<span>${FACE[f]}</span></button>`).join('')}</div><div class="two"><button class="btn g" data-good="1">“좋은 거야!”</button><button class="btn r" data-good="0">“안 좋은 거야…”</button></div><div class="talk"><button data-back="1">다른 카드로 바꾸기</button></div>`)}
 function putIn(b){
   if(sel!=null)return;sel=+b.dataset.c;SFX.flip();const bx=$('#box'),T0=spot(b);document.querySelectorAll('.pick .tc').forEach(x=>x!=b&&x.classList.add('away'));$('.pick p').remove();
   bx.className='sit';bx.innerHTML=pic('boxo');const T=spot(bx);b.style.animation='none';
@@ -99,24 +114,25 @@ function putIn(b){
 function rTake(S){
   hud();const b=S.box,mine=S.giver==me,bx=$('#box');pose(S.giver,b.face);pose(1-S.giver,'idle');bx.className=mine?'fly up':'fly down';bx.innerHTML=pic('box');SFX.get(4);
   later(()=>{const s=document.createElement('div');s.className='claim '+(b.good?'g':'b');s.textContent=b.good?'좋은 거야!':'안 좋은 거야…';bx.append(s);SFX.msg()},650);
-  if(mine)panel(`<h2>${ga(opp())} 고민하는 중<span class="dots"></span></h2><p>상자 속에는 ${CN[b.v]} (${sg(b.v)})</p>${mine3()}${talk(['진짜야!','믿어 봐!','받지 마!','글쎄~','후회할걸?'])}`);
-  else panel(`<h2>받을까요, 말까요?</h2><div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`);drawOne(S)}
+  if(mine)panel(`<h2>${ga(opp())} 고민하는 중<span class="dots"></span></h2><p>상자 속에는 ${nm3(b.c)}</p>${mine3()}${talk(['진짜야!','믿어 봐!','받지 마!','글쎄~','후회할걸?'])}`);
+  else takePanel(S);drawOne(S)}
+function takePanel(S){const see=S.box.see;panel(`<h2>받을까요, 말까요?</h2>${see?`<p class="see ${see>0?'g':'b'}">돋보기: 상자 속은 ${see>0?'좋은':'나쁜'} 거예요!</p>`:''}${S.sh[me]?'<p class="see s">방패: 나쁜 카드를 받아도 0점!</p>':''}<div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`)}
 function rOpen(S){
-  const b=S.box,d=[0,0],o=opp(),mine=S.giver==me,rc=1-S.giver;d[b.to]=b.v;hud(d);panel('');pose(S.giver,b.face);const bx=$('#box');bx.className='shake';bx.innerHTML=pic('box');
+  const b=S.box,x=val(b.c),d=[0,0],o=opp(),mine=S.giver==me,rc=1-S.giver;d[b.to]=b.pt;hud(d);tray();panel('');pose(S.giver,b.face);const bx=$('#box');bx.className='shake';bx.innerHTML=pic('box');
   big(rc==me?(b.yes?'받을래!':'안 받을래!'):`${NM[rc]}: ${b.yes?'받을래!':'안 받을래!'}`);SFX.lock();
-  later(()=>{bx.className='open';bx.innerHTML=pic('boxo')+`<div class="out">${pic(CARD(b.v))}<b class="${b.v>0?'g':'b'}">${sg(b.v)}</b></div>`;const [x,y]=mid(.5);if(b.v>0){SFX.good();burst(x,y,36);burst(x,y,8,'p'+b.v,7)}else{SFX.bad();burst(x,y,14,'m'+-b.v,8);if(b.v==-5){app.classList.add('boom');SFX.storm();later(()=>app.classList.remove('boom'),700)}}},1900);
+  later(()=>{bx.className='open';bx.innerHTML=pic('boxo')+`<div class="out">${pic(CARD(b.c.v))}<b class="${gb(b.c)}">${sg(x)}</b></div>`;const [mx,y]=mid(.5);if(x>0){SFX.good();burst(mx,y,36);burst(mx,y,8,CARD(b.c.v),7)}else{SFX.bad();burst(mx,y,14,CARD(b.c.v),8);if(x<=-5){app.classList.add('boom');SFX.storm();later(()=>app.classList.remove('boom'),700)}}},1900);
   later(()=>{const s=document.createElement('div');s.className='stamp '+(b.lie?'lie':'');s.textContent=b.lie?'거짓말!':'진짜!';$('#play').append(s);SFX.flip()},2900);
-  later(()=>{hud();const good=b.to==me?b.v>0:b.v<0;pose(me,good?'happy':'sad');pose(o,(b.to==o)==(b.v>0)?'happy':'sad');
-    const who=b.to==me?'내가':ga(o)+'',t=rc==me?(b.yes?(b.v>0?'잘 받았어요!':'속았어요!'):(b.v>0?'아까워요!':'안 받길 잘했어요!')):(b.yes?(b.v>0?'좋은 걸 줘 버렸어요!':'속였어요!'):(b.v>0?'내가 가져요!':'들켰어요!'));
-    big(t,`${who} ${CN[b.v]} ${sg(b.v)}점`,good?'res':'res sad');good?SFX.win():SFX.sad()},4300);
+  later(()=>{hud();const good=b.sh?b.to==me:b.to==me?x>0:x<0;pose(me,good?'happy':'sad');pose(o,b.sh?(b.to==o?'happy':'sad'):(b.to==o)==(x>0)?'happy':'sad');
+    const who=b.to==me?'내가':ga(o),t=b.sh?(b.to==me?'방패로 막았어요!':who+' 방패로 막았어요!'):rc==me?(b.yes?(x>0?'잘 받았어요!':'속았어요!'):(x>0?'아까워요!':'안 받길 잘했어요!')):(b.yes?(x>0?'좋은 걸 줘 버렸어요!':'속였어요!'):(x>0?'내가 가져요!':'들켰어요!'));
+    big(t,b.sh?`${CN[b.c.v]} ${sg(x)}점이 0점으로!`:`${who} ${CN[b.c.v]} ${sg(x)}점`,good?'res':'res sad');good?SFX.win():SFX.sad()},4300);
 }
 function rEnd(S){
-  $('#hud').hidden=$('#tbl').hidden=true;panel('');const o=opp(),a=S.score[me],c=S.score[o],w=a>c?me:a<c?o:-1,L=S.log,st=p=>({lie:L.filter(l=>l.g==p&&l.lie).length,win:L.filter(l=>l.g==p&&(l.to==p)==(l.v>0)).length,n:L.filter(l=>l.g==p).length});
+  $('#hud').hidden=$('#tbl').hidden=true;panel('');const o=opp(),a=S.score[me],c=S.score[o],w=a>c?me:a<c?o:-1,L=S.log,st=p=>({lie:L.filter(l=>l.g==p&&l.lie).length,win:L.filter(l=>l.g==p&&(l.to==p)==(val(l.c)>0)).length,n:L.filter(l=>l.g==p).length});
   const M=st(me),O=st(o),h=p=>`<div class="ps ${w==p||w<0?'w':''}"><div class="bd">${pic(CH[p]+'_'+(w==p||w<0?'happy':'sad'))}</div><span>${p==me?`나 (${NM[p]})`:NM[p]}</span><strong>${sg(S.score[p])||0}점</strong></div>`;
   const q=[];if(M.lie)q.push(`나는 ${M.lie}번 거짓말을 했어요. 거짓말할 때 마음이 어땠나요?`);else q.push('한 번도 거짓말하지 않았어요. 진실만 말한 까닭은 무엇인가요?');
   q.push(solo?'상대의 말이 거짓말인지 어떻게 알아챘나요?':'짝의 말을 믿거나 의심하게 된 까닭은 무엇인가요?','게임에서 하는 거짓말과 생활에서 하는 거짓말은 무엇이 다를까요?');
   const e=$('#end');e.hidden=false;e.scrollTop=0;e.innerHTML=`<div class="panel"><h1>${w<0?'비겼어요!':w==me?'내가 이겼어요!':ga(o)+' 이겼어요!'}</h1><div class="pod">${h(me)}${h(o)}</div>
-  <div class="log">${L.map((l,i)=>`<div class="${l.v>0?'g':'b'}"><small>${l.g==me?'내가':ga(l.g)+''} 줌</small>${pic(CARD(l.v))}<b>${sg(l.v)}</b><em class="${l.lie?'l':''}">${l.lie?'거짓':'진실'}</em><small>→ ${l.to==me?'나':NM[l.to]}</small></div>`).join('')}</div>
+  <div class="log">${L.map((l,i)=>`<div class="${gb(l.c)}"><small>${l.g==me?'내가':ga(l.g)+''} 줌</small>${pic(CARD(l.c.v))}<b>${l.sh?'0':sg(val(l.c))}</b><em class="${l.lie?'l':''}">${l.lie?'거짓':'진실'}</em><small>→ ${l.to==me?'나':NM[l.to]}</small></div>`).join('')}</div>
   <p>거짓말: 나 ${M.n}번 중 ${M.lie}번, ${NM[o]} ${O.n}번 중 ${O.lie}번</p><div class="qs">${q.map(x=>`<p>${x}</p>`).join('')}</div>
   <div class="row">${eng?'<button class="btn" id="again">한 판 더</button>':'<p style="flex:1 1 100%">한 판 더 하려면 방을 만든 친구가 눌러 주세요.</p>'}<button class="btn w" id="bye">처음으로</button></div></div>`;
   if($('#again'))$('#again').onclick=()=>solo?startSolo():hostStart();$('#bye').onclick=home;if(w!=o){SFX.win();burst(...mid(.3),60)}else SFX.sad()}
@@ -141,7 +157,7 @@ let myId;try{myId=sessionStorage.giftId||=Math.random().toString(36).slice(2,8)}
 /* 들어온 쪽은 3초마다 지금 상태를 다시 받아 와요: 신호를 놓쳐도 저절로 이어져요 */
 setInterval(()=>{if(!net||(me==0&&!eng))return;net.send(me==1?{t:'hi',id:myId,w:mine}:{t:'p'});
   if(V&&V.ph!='end'&&Date.now()-lastHeard>13000&&$('#lost').hidden){const L=$('#lost');L.hidden=false;L.innerHTML='<h2>친구 연결을 기다려요<span class="dots"></span></h2><p>친구가 새로고침하면 이어서 할 수 있어요.</p><div class="row"><button class="btn" id="tobot">컴퓨터 친구와 이어 하기</button></div>';
-    $('#tobot').onclick=()=>{L.hidden=true;const S=JSON.parse(JSON.stringify(V));if(S.box&&S.box.v==null){S.box=null;S.ph='give'}delete S.deck;startSolo(S,me)}}},3000);
+    $('#tobot').onclick=()=>{L.hidden=true;const S=JSON.parse(JSON.stringify(V));if(S.box&&!S.box.c){S.box=null;S.ph='give'}delete S.deck;startSolo(S,me)}}},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net&&me==1)net.send({t:'hi',id:myId,w:mine})});
 const mk=(c,f)=>new Wire(c,f,window.WIRE_URL);
 async function makeRoom(){me=0;eng=null;peerIn=false;V=null;hp('<h2>방을 만드는 중<span class="dots"></span></h2>');
@@ -160,10 +176,10 @@ function home(){
   const nm=$('#myname');nm.value=mine.n;nm.placeholder=PET[mine.c];nm.oninput=()=>{mine.n=nm.value;keep()};nm.onkeydown=e=>{if(e.key=='Enter')nm.blur()};
   $('.pets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;mine.c=b.dataset.pet;keep();SFX.tap();document.querySelectorAll('.pets button').forEach(x=>x.classList.toggle('on',x==b));nm.placeholder=PET[mine.c];const H=document.querySelectorAll('#home .hs img');H[0].src=A(mine.c+'_sly');H[2].src=A((mine.c=='bun'?'dog':'bun')+'_sweat')};
   $('#h1').onclick=()=>startSolo();$('#h2').onclick=makeRoom;$('#h3').onclick=()=>joinUI();
-  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p5')}${pic('m5')}<span>손에 카드 3장을 무작위로 받아요. 좋은 카드(+)도, 나쁜 카드(−)도 있어요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 3장 중 한 장을 눌러 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요! 새 카드 한 장이 다시 들어와요.</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div>`);
-  $('#h6').onclick=()=>dlg('<h2>선생님께</h2><ul><li>한 판에 4~5분쯤 걸려요. 짝끼리 각자 태블릿으로 해요.</li><li>시작 전에 “거짓말은 게임 규칙 안에서만”이라고 약속해 주세요.</li><li>끝나면 기록과 질문 3개가 나와요. 게임 속 거짓말과 생활 속 거짓말이 어떻게 다른지, 믿음이 왜 필요한지 이야기해 보세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름과 기록은 서버에 저장하지 않아요. 이름은 짝 화면에만 보여요. 실명 대신 별명을 쓰게 해 주세요.</li></ul>')}
+  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p10')}${pic('m10')}<span>손에 카드 3장을 무작위로 받아요. 좋은 카드는 +1~+10점, 나쁜 카드는 −1~−10점이에요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 카드를 눌러 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요!</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div><h3>아이템</h3><div class="st">${ITEMS.map(i=>`<div>${pic('i_'+i)}<span><b>${ITEM[i][0]}</b> ${ITEM[i][1]}</span></div>`).join('')}</div><p>처음에 2개를 받고, 5번째와 9번째 차례에 하나씩 더 받아요. 한 번 쓰면 사라져요.</p>`);
+  $('#h6').onclick=()=>dlg('<h2>선생님께</h2><ul><li>한 판에 5분쯤 걸려요. 짝끼리 각자 태블릿으로 해요.</li><li>시작 전에 “거짓말은 게임 규칙 안에서만”이라고 약속해 주세요.</li><li>끝나면 기록과 질문 3개가 나와요. 게임 속 거짓말과 생활 속 거짓말이 어떻게 다른지, 믿음이 왜 필요한지 이야기해 보세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름과 기록은 서버에 저장하지 않아요. 이름은 짝 화면에만 보여요. 실명 대신 별명을 쓰게 해 주세요.</li></ul>')}
 function dlg(h){const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="btn">닫기</button></div>';d.querySelector('.row .btn').onclick=()=>d.close();d.showModal()}
 let outAt=0;$('#out').onclick=()=>{if(!V||V.ph=='end'||Date.now()-outAt<3000)return home();outAt=Date.now();big('한 번 더 누르면 나가요')};
-[...DECK.map(CARD),'back','deck','boxo','box',...Object.keys(PET).flatMap(c=>['idle','happy','sad','sly','sweat'].map(p=>c+'_'+p))].forEach(im);
+[...DECK.map(CARD),...ITEMS.map(i=>'i_'+i),'back','deck','boxo','box',...Object.keys(PET).flatMap(c=>['idle','happy','sad','sly','sweat'].map(p=>c+'_'+p))].forEach(im);
 home();
-try{const s=JSON.parse(resume||'null');if(s&&Date.now()-s.at<12e5){code=s.code;if(s.g)join();else if(s.S.ph!='end'){me=0;net=mk(code,onMsg);lastHeard=Date.now();hostStart(s.S)}}}catch{}
+try{const s=JSON.parse(resume||'null');if(s&&Date.now()-s.at<12e5){code=s.code;if(s.g)join();else if(s.S.ver==2&&s.S.ph!='end'){me=0;net=mk(code,onMsg);lastHeard=Date.now();hostStart(s.S)}}}catch{}
