@@ -7,7 +7,7 @@ class Engine{
   constructor(S,emit){this.S=S;this.emit=emit;if(!S.deck)S.deck=shuffle([...DECK,...DECK,...DECK]);S.hand=S.hand.map(h=>Array.isArray(h)?h:[]);this.draw(0);this.draw(1)}
   draw(p){const S=this.S;while(S.hand[p].length<HAND&&S.deck.length)S.hand[p].push(S.deck.pop())}
   /* 상대의 손과 뽑을 카드, 열기 전 상자 속은 보내지 않아요 */
-  view(p){const v=JSON.parse(JSON.stringify(this.S));delete v.deck;v.hand[1-p]=0;if(v.ph=='take'&&v.giver!=p)delete v.box.v;return v}
+  view(p){const v=JSON.parse(JSON.stringify(this.S));v.left=v.deck.length;delete v.deck;v.hand[1-p]=0;if(v.ph=='take'&&v.giver!=p)delete v.box.v;return v}
   out(){this.S.seq++;this.emit()}
   start(){this.out()}
   resume(){if(this.S.ph=='open')this.T=setTimeout(()=>this.next(),3000);this.out()}
@@ -24,8 +24,8 @@ class Bot{
   constructor(e,p,say){this.e=e;this.p=p;this.say=say;this.key=''}
   tick(){
     const S=this.e.S,k=S.t+S.ph,R=Math.random;if(k==this.key)return;this.key=k;const go=(ms,f)=>setTimeout(()=>{if(S.t+S.ph==k&&this.e.S==S)f()},ms),pick=a=>a[R()*a.length|0];
-    if(S.ph=='give'&&S.giver==this.p)go(2600+R()*1800,()=>{const v=pick(S.hand[this.p]),lie=R()<.55,good=lie?v<0:v>0,face=R()<.45?pick(['idle','sly']):pick(['happy','sweat','idle']);this.e.act(this.p,{k:'give',v,good,face,t:S.t})});
-    if(S.ph=='give'&&S.giver!=this.p&&R()<.4)go(2500,()=>this.say(pick(['뭐 줄 거야?','빨리 줘!'])));
+    if(S.ph=='give'&&S.giver==this.p)go((S.log.length?2600:7000)+R()*1800,()=>{const v=pick(S.hand[this.p]),lie=R()<.55,good=lie?v<0:v>0,face=R()<.45?pick(['idle','sly']):pick(['happy','sweat','idle']);this.e.act(this.p,{k:'give',v,good,face,t:S.t})});
+    if(S.ph=='give'&&S.giver!=this.p&&R()<.4)go(S.log.length?2500:7000,()=>this.say(pick(['뭐 줄 거야?','빨리 줘!'])));
     if(S.ph=='take'&&S.giver==this.p&&R()<.7)go(1800,()=>this.say(S.box.good?pick(['진짜야!','믿어 봐!']):pick(['받지 마!','후회할걸?'])));
     if(S.ph=='take'&&S.giver!=this.p){
       if(R()<.6)go(1500,()=>this.say(pick(['진짜야?','수상한데…','흠…'])));
