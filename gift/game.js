@@ -1,0 +1,120 @@
+let resume=null;try{resume=sessionStorage.giftG}catch{}
+const $=q=>document.querySelector(q),A=n=>`art/${n}.webp`,pic=n=>`<img src="${A(n)}" alt="">`,app=$('#app');
+const CH=['dog','bun'],NM=['몽이','소라'],CARD=v=>(v>0?'p':'m')+Math.abs(v),CN={5:'보석',3:'케이크',2:'아이스크림',1:'사탕','-1':'냄새 양말','-2':'거미','-3':'똥','-5':'폭탄'},sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const FACE={idle:'무표정',happy:'싱글벙글',sly:'씨익',sweat:'땀 뻘뻘'};
+let me=0,V=null,eng=null,bot=null,net=null,code='',key='',lastHeard=0,solo=false,timers=[],actId=0,pend=null,sayT={},peerIn=false,sel=null,face='idle';
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t},clr=()=>timers.splice(0).forEach(clearTimeout),opp=()=>1-me;
+/* ───── 소리 ───── */
+let AC,mute=false;try{mute=localStorage.isleMute=='1'}catch{}
+function tone(f,t=0,d=.16,type='triangle',v=.16,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+const seq=(a,g=.09,d=.2,ty)=>a.forEach((f,i)=>tone(f,i*g,d,ty));
+const SFX={tap:()=>tone(520,0,.08),get:n=>tone(520*Math.pow(1.0595,n*2),0,.13,'triangle',.2),bad:()=>tone(200,0,.25,'sawtooth',.1,90),good:()=>seq([523,659,784,1047]),sad:()=>seq([392,349,294],.16,.3),flip:()=>tone(300,0,.18,'sine',.2,700),storm:()=>{for(let i=0;i<6;i++)tone(70+Math.random()*40,i*.12,.4,'sawtooth',.09,45)},win:()=>seq([523,659,784,1047,784,1047,1319],.12,.35),msg:()=>seq([700,900],.06,.09),lock:()=>seq([440,660],.07,.12)};
+addEventListener('pointerdown',()=>{try{AC??=new(window.AudioContext||webkitAudioContext)();AC.resume()}catch{}},true);
+const sndIcon=()=>$('#snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8c2 2 2 6 0 8M20 5c3 4 3 10 0 14"/>'}</svg>`;
+$('#snd').onclick=()=>{mute=!mute;try{localStorage.isleMute=mute?'1':'0'}catch{}sndIcon()};sndIcon();
+/* ───── 반짝이 ───── */
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[],raf=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,imgs={};
+const im=n=>{if(!imgs[n]){imgs[n]=new Image;imgs[n].src=A(n)}return imgs[n]};
+function burst(x,y,n,kind,sp=6){if(calm)return;const col=['#ffcf24','#ff6b57','#5fd07a','#7a8cff','#ffffff','#ff8fc0'];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.35+Math.random());P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.6,r:Math.random()*6,s:kind?26+Math.random()*22:6+Math.random()*8,l:1,k:kind,c:col[i%6]})}if(!raf)raf=requestAnimationFrame(step)}
+function step(){if(cv.width!=app.clientWidth||cv.height!=app.clientHeight){cv.width=app.clientWidth;cv.height=app.clientHeight}cx.clearRect(0,0,cv.width,cv.height);
+  P=P.filter(p=>(p.l-=.016)>0);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.985;p.r+=.08;cx.globalAlpha=Math.min(1,p.l*2);cx.save();cx.translate(p.x,p.y);cx.rotate(p.k?Math.sin(p.r)*.4:p.r);if(p.k)cx.drawImage(im(p.k),-p.s/2,-p.s/2,p.s,p.s);else{cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66)}cx.restore()}
+  raf=P.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+const mid=(fy=.5)=>[app.clientWidth/2,app.clientHeight*fy];
+/* ───── 화면 ───── */
+function pose(p,k){const e=p==me?$('#me .bd'):$('#opp .bd');if(e.dataset.k==k+p)return;e.dataset.k=k+p;e.innerHTML=pic(CH[p]+'_'+k);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+function say(p,t){const e=p==me?$('#me'):$('#opp');e.querySelector('.say')?.remove();const s=document.createElement('div');s.className='say';s.textContent=t;e.append(s);clearTimeout(sayT[p]);sayT[p]=setTimeout(()=>s.remove(),3200);SFX.msg()}
+function hud(b=[0,0]){$('#hud').hidden=false;$('#hud').innerHTML=`<div class="chip">${V.t} / ${TURNS}</div><div class="chip y">나 ${sg(V.score[me]-b[me])||0} : ${sg(V.score[opp()]-b[opp()])||0} ${NM[opp()]}</div>`;$('#me .nm').textContent=`나 (${NM[me]})`;$('#opp .nm').textContent=(solo?'':'친구 ')+NM[opp()]}
+function big(t,s,c=''){document.querySelectorAll('.big').forEach(e=>e.remove());const d=document.createElement('div');d.className='big '+c;d.style.animationDuration=c.includes('res')?'2.7s':'';d.innerHTML=t+(s?`<small>${s}</small>`:'');$('#play').append(d);later(()=>d.remove(),c.includes('res')?2700:1900)}
+const panel=h=>$('#mid').innerHTML=h?`<div class="panel">${h}</div>`:'';
+const talk=a=>`<div class="talk">${a.map(t=>`<button data-say="${t}">${t}</button>`).join('')}</div>`;
+const left=p=>{const H=V.hand[p];return `<div class="left"><span>${NM[p]}에게 남은 카드</span>${DECK.map(v=>`<i class="${H.includes(v)?'':'x'}">${sg(v)}</i>`).join('')}</div>`};
+let talkAt=0;
+function act(a){a={...a,t:V.t,id:++actId};if(eng)return eng.act(me,a);pend=a;net.send({t:'a',a})}
+setInterval(()=>{if(pend&&net&&!eng)net.send({t:'a',a:pend})},1500);
+app.addEventListener('click',e=>{const b=e.target.closest('[data-say],[data-c],[data-f],[data-good],[data-yes]');if(!b||!V)return;const D=b.dataset;
+  if(D.say){if(Date.now()-talkAt<1200)return;talkAt=Date.now();say(me,D.say);if(bot)bot.hear();else net?.send({t:'s',p:me,s:D.say});return}
+  if(D.c){sel=+D.c;SFX.flip();rGive(V);return}
+  if(D.f){face=D.f;SFX.tap();pose(me,face);rGive(V);return}
+  document.querySelectorAll('#mid button').forEach(x=>x.disabled=true);SFX.lock();
+  if(D.good!=null)act({k:'give',v:sel,good:D.good=='1',face});else act({k:'take',yes:D.yes=='1'})});
+function render(){
+  const S=V,k=S.t+S.ph,fresh=k!=key;
+  if(fresh){key=k;clr();$('#play').innerHTML='';document.querySelectorAll('.say').forEach(x=>x.remove());$('#home').hidden=$('#end').hidden=true;$('#tbl').hidden=false;sel=null}
+  else{if(!pend&&(S.ph=='take'||S.ph=='give'))document.querySelectorAll('#mid button:not([data-need])').forEach(b=>b.disabled=false);return}
+  if(S.ph=='give'){hud();face='idle';pose(me,'idle');pose(opp(),'idle');$('#box').className='';
+    const mine=S.giver==me;big(mine?'내가 줄 차례!':NM[opp()]+'가 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${NM[opp()]}가 선물을 고르는 중<span class="dots"></span></h2>${left(opp())}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)}
+  if(S.ph=='take')rTake(S);if(S.ph=='open')rOpen(S);if(S.ph=='end')rEnd(S);
+}
+function rGive(S){
+  panel(`<h2>${sel==null?'상자에 넣을 카드를 골라요':`${CN[sel]} (${sg(sel)})을 뭐라고 말하며 줄까요?`}</h2>
+  <div class="hand">${S.hand[me].map(v=>`<button data-c="${v}" class="cd ${v>0?'g':'b'} ${sel==v?'on':''}" aria-label="${CN[v]} ${sg(v)}">${pic(CARD(v))}<b>${sg(v)}</b></button>`).join('')}</div>
+  ${sel==null?`<p>친구가 받으면 친구 점수, 안 받으면 <u>내 점수</u>가 돼요.</p>`:`<div class="faces">${Object.keys(FACE).map(f=>`<button data-f="${f}" class="${face==f?'on':''}">${pic(CH[me]+'_'+f)}<span>${FACE[f]}</span></button>`).join('')}</div><div class="two"><button class="btn g" data-good="1">“좋은 거야!”</button><button class="btn r" data-good="0">“안 좋은 거야…”</button></div>`}`)}
+function rTake(S){
+  hud();const b=S.box,mine=S.giver==me,bx=$('#box');pose(S.giver,b.face);pose(1-S.giver,'idle');bx.className=mine?'fly up':'fly down';bx.innerHTML=pic('box');SFX.get(4);
+  later(()=>{const s=document.createElement('div');s.className='claim '+(b.good?'g':'b');s.textContent=b.good?'좋은 거야!':'안 좋은 거야…';bx.append(s);SFX.msg()},650);
+  if(mine)panel(`<h2>${NM[opp()]}가 고민하는 중<span class="dots"></span></h2><p>상자 속에는 ${CN[b.v]} (${sg(b.v)})</p>${talk(['진짜야!','믿어 봐!','받지 마!','글쎄~','후회할걸?'])}`);
+  else panel(`<h2>받을까요, 말까요?</h2>${left(S.giver)}<div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`)}
+function rOpen(S){
+  const b=S.box,d=[0,0],o=opp(),mine=S.giver==me,rc=1-S.giver;d[b.to]=b.v;hud(d);panel('');pose(S.giver,b.face);const bx=$('#box');bx.className='shake';bx.innerHTML=pic('box');
+  big(rc==me?(b.yes?'받을래!':'안 받을래!'):`${NM[rc]}: ${b.yes?'받을래!':'안 받을래!'}`);SFX.lock();
+  later(()=>{bx.className='open';bx.innerHTML=pic('boxo')+`<div class="out">${pic(CARD(b.v))}<b class="${b.v>0?'g':'b'}">${sg(b.v)}</b></div>`;const [x,y]=mid(.5);if(b.v>0){SFX.good();burst(x,y,36);burst(x,y,8,'p'+b.v,7)}else{SFX.bad();burst(x,y,14,'m'+-b.v,8);if(b.v==-5){app.classList.add('boom');SFX.storm();later(()=>app.classList.remove('boom'),700)}}},1900);
+  later(()=>{const s=document.createElement('div');s.className='stamp '+(b.lie?'lie':'');s.textContent=b.lie?'거짓말!':'진짜!';$('#play').append(s);SFX.flip()},2900);
+  later(()=>{hud();const good=b.to==me?b.v>0:b.v<0;pose(me,good?'happy':'sad');pose(o,(b.to==o)==(b.v>0)?'happy':'sad');
+    const who=b.to==me?'내가':NM[o]+'가',t=rc==me?(b.yes?(b.v>0?'잘 받았어요!':'속았어요!'):(b.v>0?'아까워요!':'안 받길 잘했어요!')):(b.yes?(b.v>0?'좋은 걸 줘 버렸어요!':'속였어요!'):(b.v>0?'내가 가져요!':'들켰어요!'));
+    big(t,`${who} ${CN[b.v]} ${sg(b.v)}점`,good?'res':'res sad');good?SFX.win():SFX.sad()},4300);
+}
+function rEnd(S){
+  $('#hud').hidden=$('#tbl').hidden=true;panel('');const o=opp(),a=S.score[me],c=S.score[o],w=a>c?me:a<c?o:-1,L=S.log,st=p=>({lie:L.filter(l=>l.g==p&&l.lie).length,win:L.filter(l=>l.g==p&&(l.to==p)==(l.v>0)).length,n:L.filter(l=>l.g==p).length});
+  const M=st(me),O=st(o),h=p=>`<div class="ps ${w==p||w<0?'w':''}"><div class="bd">${pic(CH[p]+'_'+(w==p||w<0?'happy':'sad'))}</div><span>${p==me?`나 (${NM[p]})`:NM[p]}</span><strong>${sg(S.score[p])||0}점</strong></div>`;
+  const q=[];if(M.lie)q.push(`나는 ${M.lie}번 거짓말을 했어요. 거짓말할 때 마음이 어땠나요?`);else q.push('한 번도 거짓말하지 않았어요. 진실만 말한 까닭은 무엇인가요?');
+  q.push(solo?'상대의 말이 거짓말인지 어떻게 알아챘나요?':'짝의 말을 믿거나 의심하게 된 까닭은 무엇인가요?','게임에서 하는 거짓말과 생활에서 하는 거짓말은 무엇이 다를까요?');
+  const e=$('#end');e.hidden=false;e.scrollTop=0;e.innerHTML=`<div class="panel"><h1>${w<0?'비겼어요!':w==me?'내가 이겼어요!':NM[o]+'가 이겼어요!'}</h1><div class="pod">${h(me)}${h(o)}</div>
+  <div class="log">${L.map((l,i)=>`<div class="${l.v>0?'g':'b'}"><small>${l.g==me?'내가':NM[l.g]+'가'} 줌</small>${pic(CARD(l.v))}<b>${sg(l.v)}</b><em class="${l.lie?'l':''}">${l.lie?'거짓':'진실'}</em><small>→ ${l.to==me?'나':NM[l.to]}</small></div>`).join('')}</div>
+  <p>거짓말: 나 ${M.n}번 중 ${M.lie}번, ${NM[o]} ${O.n}번 중 ${O.lie}번</p><div class="qs">${q.map(x=>`<p>${x}</p>`).join('')}</div>
+  <div class="row">${eng?'<button class="btn" id="again">한 판 더</button>':'<p style="flex:1 1 100%">한 판 더 하려면 방을 만든 친구가 눌러 주세요.</p>'}<button class="btn w" id="bye">처음으로</button></div></div>`;
+  if($('#again'))$('#again').onclick=()=>solo?startSolo():hostStart();$('#bye').onclick=home;if(w!=o){SFX.win();burst(...mid(.3),60)}else SFX.sad()}
+/* ───── 연결 ───── */
+const save=o=>{try{o?sessionStorage.giftG=JSON.stringify({...o,at:Date.now()}):sessionStorage.removeItem('giftG')}catch{}};
+function emit(){V=eng.view(me);if(net){net.send({t:'v',v:eng.view(1)});save({code,S:eng.S})}render();bot?.tick()}
+function startSolo(S,m){solo=true;me=m??(Math.random()*2|0);net?.close();net=null;save();if(eng)clearTimeout(eng.T);key='';eng=new Engine(S||newState(),emit);bot=new Bot(eng,1-me,t=>V&&V.ph!='end'&&say(1-me,t));S?eng.resume():eng.start()}
+function hostStart(S){solo=false;me=0;bot=null;if(eng)clearTimeout(eng.T);key='';const n=S||newState();if(!S&&eng)n.seq=eng.S.seq;eng=new Engine(n,emit);S?eng.resume():eng.start()}
+function onMsg(m){
+  lastHeard=Date.now();$('#lost').hidden=true;
+  if(me==0){
+    if(m.t=='probe')return net.send({t:'busy',x:m.x});
+    if(m.t=='hi'){if(peerIn&&peerIn!=m.id)return net.send({t:'full',id:m.id});if(!peerIn){peerIn=m.id;SFX.good();if(!eng)return hostStart()}if(eng)net.send({t:'v',v:eng.view(1)});return}
+    if(m.t=='a'&&eng){const S=eng.S;if(m.a.id<=S.ack[1])return net.send({t:'v',v:eng.view(1)});S.ack[1]=m.a.id;eng.act(1,m.a);return}
+  }else{
+    if(m.t=='full'&&m.id==myId){net.close();net=null;joinUI('이미 두 명이 들어간 방이에요.');return}
+    if(m.t=='v'){if(V&&m.v.seq<V.seq)return;actId=Math.max(actId,m.v.ack[1]);if(pend&&m.v.ack[1]>=pend.id)pend=null;V=m.v;render();return}
+  }
+  if(m.t=='s'&&V&&V.ph!='end')say(m.p,String(m.s).slice(0,20));
+}
+let myId;try{myId=sessionStorage.giftId||=Math.random().toString(36).slice(2,8)}catch{myId=Math.random().toString(36).slice(2,8)}
+/* 들어온 쪽은 3초마다 지금 상태를 다시 받아 와요: 신호를 놓쳐도 저절로 이어져요 */
+setInterval(()=>{if(!net||(me==0&&!eng))return;net.send(me==1?{t:'hi',id:myId}:{t:'p'});
+  if(V&&V.ph!='end'&&Date.now()-lastHeard>13000&&$('#lost').hidden){const L=$('#lost');L.hidden=false;L.innerHTML='<h2>친구 연결을 기다려요<span class="dots"></span></h2><p>친구가 새로고침하면 이어서 할 수 있어요.</p><div class="row"><button class="btn" id="tobot">컴퓨터 친구와 이어 하기</button></div>';
+    $('#tobot').onclick=()=>{L.hidden=true;const S=JSON.parse(JSON.stringify(V));if(S.box&&S.box.v==null){S.box=null;S.ph='give'}startSolo(S,me)}}},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net&&me==1)net.send({t:'hi',id:myId})});
+const mk=(c,f)=>new Wire(c,f,window.WIRE_URL);
+async function makeRoom(){me=0;eng=null;peerIn=false;V=null;hp('<h2>방을 만드는 중<span class="dots"></span></h2>');
+  for(let i=0;i<5;i++){code=''+(1000+Math.random()*9000|0);let busy=false;const x=Math.random(),pr=mk(code,m=>{if(m.t=='busy'&&m.x==x)busy=true});
+    const ok=await new Promise(r=>{pr.up=()=>{pr.send({t:'probe',x});setTimeout(()=>r(1),700)};setTimeout(()=>r(0),7000)});pr.close();if(!ok)return hp('<h2>연결이 안 돼요</h2><p>와이파이를 확인하고 다시 눌러 주세요.</p>',1);if(!busy)break}
+  net=mk(code,onMsg);lastHeard=Date.now();hp(`<h2>친구에게 이 번호를 알려 주세요</h2><div class="code">${code}</div><p>친구가 들어오면 바로 시작해요<span class="dots"></span></p>`,1)}
+function joinUI(msg){me=1;let c='';hp(`<h2>방 번호 네 자리</h2><div class="code" id="cd">····</div><p id="jm">${msg||'친구 화면에 나온 번호를 눌러요.'}</p><div class="pad">${[1,2,3,4,5,6,7,8,9,'←',0].map(n=>`<button class="btn w" data-n="${n}">${n}</button>`).join('')}</div>`,1);
+  $('.pad').onclick=e=>{const n=e.target.dataset.n;if(n==null||(c.length==4&&n!='←'))return;SFX.tap();c=n=='←'?c.slice(0,-1):c+n;$('#cd').textContent=c.padEnd(4,'·');if(c.length==4){code=c;join();$('#jm').innerHTML='들어가는 중<span class="dots"></span>';const k=code;setTimeout(()=>{if(!V&&net&&me==1&&code==k){net.close();net=null;joinUI('방을 찾지 못했어요. 번호를 다시 확인해 주세요.')}},9000)}}}
+function join(){me=1;eng=bot=null;solo=false;V=null;pend=null;net?.close();net=mk(code,onMsg);lastHeard=Date.now();save({code,g:1});net.send({t:'hi',id:myId})}
+/* ───── 첫 화면 ───── */
+function hp(h,back){$('#hpn').innerHTML=h+(back?'<div class="row"><button class="btn w" id="bk">뒤로</button></div>':'');if(back)$('#bk').onclick=home}
+function home(){
+  clr();net?.close();net=null;if(eng)clearTimeout(eng.T);eng=bot=null;V=null;key='';solo=false;peerIn=false;pend=null;save();$('#play').innerHTML='';panel('');for(const q of['#hud','#tbl','#end','#lost'])$(q).hidden=true;$('#home').hidden=false;
+  $('#home').innerHTML=`<h1>수상한 <span>선물</span></h1><div class="hs">${pic('dog_sly')}${pic('box')}${pic('bun_sweat')}</div><div class="panel" id="hpn"></div>`;
+  hp('<h2>좋은 선물일까, 나쁜 선물일까?</h2><p>속마음을 숨기고 건네요. 점수가 높은 사람이 이겨요!</p><div class="row"><button class="btn g" id="h1">혼자 하기</button><button class="btn" id="h2">방 만들기</button><button class="btn" id="h3">방 들어가기</button></div><div class="row"><button class="btn w" id="h5">하는 방법</button><button class="btn w" id="h6">선생님께</button></div>');
+  $('#h1').onclick=()=>startSolo();$('#h2').onclick=makeRoom;$('#h3').onclick=()=>joinUI();
+  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p5')}${pic('m5')}<span>둘 다 카드 8장을 받아요. 좋은 카드(+)와 나쁜 카드(−)가 네 장씩이에요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 한 장을 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요!</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div>`);
+  $('#h6').onclick=()=>dlg('<h2>선생님께</h2><ul><li>한 판에 4~5분쯤 걸려요. 짝끼리 각자 태블릿으로 해요.</li><li>시작 전에 “거짓말은 게임 규칙 안에서만”이라고 약속해 주세요.</li><li>끝나면 기록과 질문 3개가 나와요. 게임 속 거짓말과 생활 속 거짓말이 어떻게 다른지, 믿음이 왜 필요한지 이야기해 보세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름이나 기록은 서버에 저장하지 않아요.</li></ul>')}
+function dlg(h){const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="btn">닫기</button></div>';d.querySelector('.row .btn').onclick=()=>d.close();d.showModal()}
+let outAt=0;$('#out').onclick=()=>{if(!V||V.ph=='end'||Date.now()-outAt<3000)return home();outAt=Date.now();big('한 번 더 누르면 나가요')};
+[...DECK.map(CARD),'boxo','box',...CH.flatMap(c=>['idle','happy','sad','sly','sweat'].map(p=>c+'_'+p))].forEach(im);
+home();
+try{const s=JSON.parse(resume||'null');if(s&&Date.now()-s.at<12e5){code=s.code;if(s.g)join();else if(s.S.ph!='end'){me=0;net=mk(code,onMsg);lastHeard=Date.now();hostStart(s.S)}}}catch{}
