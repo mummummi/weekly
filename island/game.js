@@ -66,7 +66,7 @@ function rGather(S,fresh){
     let n=0,end=false;const kinds=['apple','log','fish'],T=8500,t0=performance.now();
     const add=(kd)=>{n=Math.min(8,n+1);const s=bag.children[n-1];s.className='f';s.style.backgroundImage=`url(${A('it_'+kd)})`;SFX.get(n);if(n>=8)fin()};
     const drop=()=>{if(!n)return;const s=bag.children[n-1];s.className='';s.style.backgroundImage='';n--};
-    const fin=()=>{if(end)return;end=true;f.remove();bag.remove();big(n>=8?'가득 모았어요!':n+'개 모았어요!');later(()=>act({k:'got',v:n}),700)};
+    const fin=()=>{if(end||!f.isConnected)return;end=true;f.remove();bag.remove();big(n>=8?'가득 모았어요!':n+'개 모았어요!');later(()=>act({k:'got',v:n}),700)};
     let last=[0,0];
     const spawn=()=>{if(end)return;const r=Math.random(),kd=r<.17?'crab':r<.24?'star':kinds[Math.random()*3|0],d=document.createElement('button');d.className='it';d.setAttribute('aria-label',{apple:'열매',log:'나무',fish:'물고기',crab:'꽃게',star:'별'}[kd]);
       const W=f.clientWidth,H=f.clientHeight;let x,y,g=0;do{x=70+Math.random()*(W-140);y=70+Math.random()*(H-220)}while(Math.hypot(x-last[0],y-last[1])<Math.min(W,H)*.25&&g++<9);last=[x,y];d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=pic('it_'+kd);
@@ -83,7 +83,7 @@ function rChoose(S,fresh){
   if(fresh){sky('eve');app.classList.toggle('fog',ev=='fog');isle(S.size,S.crack,false);hud()}
   who(me,'idle');who(other(),'idle');
   if(mine){const s='w'+pr+po;if($('#mid').dataset.s!=s||fresh){$('#mid').dataset.s=s;panel(`<h2>친구가 고르는 중<span class="dots"></span></h2><p>둘 다 골라야 한꺼번에 공개돼요.</p>`)}return}
-  const s=S.day+'c'+pr+po;if(!fresh&&$('#mid').dataset.s==s)return;$('#mid').dataset.s=s;
+  const s=S.day+'c'+pr+po;if(!fresh&&$('#mid').dataset.s==s){if(!pendAct)document.querySelectorAll('#mid [data-a^=pick]').forEach(b=>b.disabled=false);return}$('#mid').dataset.s=s;
   const mul=ev=='chest'?3:ev=='double'?2:1,pot=(S.got[0]+S.got[1]),half=Math.ceil(pot*mul/2);let e=ev?EVT[ev].slice():null;
   const nm=NM[other()];
   panel(`${e?`<div class="ev ${ev=='fog'?'bad':''}">${pic(EVI[ev])}<div><b style="font-weight:400;font-size:1.12em">${e[0]}</b><br>${e[1]}</div></div>`:''}
@@ -145,7 +145,7 @@ function onMsg(m){
   if(m.t=='s'&&V&&!$('#dock').hidden)say(m.p,String(m.s).slice(0,20));
 }
 let myId;try{myId=sessionStorage.isleId||=Math.random().toString(36).slice(2,8)}catch{myId=Math.random().toString(36).slice(2,8)}
-setInterval(()=>{if(!net||(me==0&&!eng))return;net.send(me==1&&!V?{t:'hi',id:myId}:{t:'p'});
+setInterval(()=>{if(!net||(me==0&&!eng))return;net.send(me==1?{t:'hi',id:myId}:{t:'p'}); /* 들어온 쪽은 늘 '지금 상태'를 다시 받아 와요: 신호를 놓쳐도 저절로 이어짐 */
   if(V&&V.ph!='end'&&Date.now()-lastHeard>13000&&$('#lost').hidden){const L=$('#lost');L.hidden=false;L.innerHTML=`<h2>친구 연결을 기다려요<span class="dots"></span></h2><p>친구가 새로고침하면 이어서 할 수 있어요.</p><div class="row"><button class="btn" id="tobot">컴퓨터 친구와 이어 하기</button></div>`;
     $('#tobot').onclick=()=>{L.hidden=true;net.close();net=null;save();const S=JSON.parse(JSON.stringify(V));delete S.lock;S.pick??=[null,null];if(S.ph=='choose')S.pick=[null,null];solo=true;if(eng)clearTimeout(eng.T);eng=new Engine(S,emit);bot=new Bot(eng,1-me,t=>say(1-me,t));key='';eng.resume()}}},3000);
 /* 태블릿이 잠들었다 깨면 바로 다시 맞춰요 */
