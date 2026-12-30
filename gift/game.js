@@ -46,12 +46,12 @@ function flyCard(from,to,v,ms=520){
   e.animate([{transform:t(dx,dy,s,-12)},{transform:t(dx*.45,dy*.45-60,(s+1)/2*1.12,190),offset:.5},{transform:t(0,0,1,360)}],{duration:ms,easing:EASE,fill:'both'});SFX.flip();return e}
 const count=n=>$('#deck span').textContent=n+'장';
 function deal(S,done){
-  const D=spot($('#deck img')),W=app.clientWidth,H=app.clientHeight,w=Math.min(136,W*.26),O=spot($('#opp .bd')),mineC=[],all=[];panel('');count(S.left+6);big('카드를 나눠요!','손에 3장씩');
+  const D=spot($('#deck img')),W=app.clientWidth,H=app.clientHeight,w=bigW(),O=spot($('#opp .bd')),mineC=[],all=[];panel('');count(S.left+6);big('카드를 나눠요!','손에 3장씩');
   for(let i=0;i<6;i++)later(()=>{count(S.left+5-i);const k=i>>1;
     if(i%2==0){const e=flyCard(D,{x:W/2+(k-1)*(w+14),y:H*.77,w},S.hand[me][k]);mineC.push(e);all.push(e)}
     else{const e=flyCard(D,{x:O.x+(k-1)*w*.36,y:O.y+O.w*.42,w:w*.42},null);e.classList.add('op');e.style.rotate=(k-1)*12+'deg';all.push(e)}},900+i*330);
   for(let k=0;k<3;k++)later(()=>{mineC[k].classList.add('on');const v=S.hand[me][k];v>0?SFX.get(3+k*2):tone(210,0,.2,'sawtooth',.09,120)},3350+k*420);
-  later(()=>all.forEach(e=>e.animate([{opacity:1},{opacity:0,scale:.7}],{duration:280,fill:'forwards'})),5700);
+  later(()=>all.filter(e=>S.giver!=me||e.classList.contains('op')).forEach(e=>e.animate([{opacity:1},{opacity:0,scale:.7}],{duration:280,fill:'forwards'})),5700);
   later(()=>{all.forEach(e=>e.remove());done()},6000);
 }
 /* 한 장을 건넨 사람이 더미에서 한 장 뽑아요 */
@@ -68,9 +68,10 @@ const mine3=()=>`<div class="hand small"><em>내 카드</em>${V.hand[me].map((v,
 let talkAt=0;
 function act(a){a={...a,t:V.t,id:++actId};if(eng)return eng.act(me,a);pend=a;net.send({t:'a',a})}
 setInterval(()=>{if(pend&&net&&!eng)net.send({t:'a',a:pend})},1500);
-app.addEventListener('click',e=>{const b=e.target.closest('[data-say],[data-c],[data-f],[data-good],[data-yes]');if(!b||!V)return;const D=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-say],[data-c],[data-back],[data-f],[data-good],[data-yes]');if(!b||!V)return;const D=b.dataset;
   if(D.say){if(Date.now()-talkAt<1200)return;talkAt=Date.now();say(me,D.say);if(bot)bot.hear();else net?.send({t:'s',p:me,s:D.say});return}
-  if(D.c){sel=+D.c;SFX.flip();rGive(V);return}
+  if(D.c){if(b.closest('.pick'))putIn(b);return}
+  if(D.back){sel=null;SFX.tap();rGive(V);return}
   if(D.f){face=D.f;SFX.tap();pose(me,face);rGive(V);return}
   document.querySelectorAll('#mid button').forEach(x=>x.disabled=true);SFX.lock();
   if(D.good!=null)act({k:'give',v:V.hand[me][sel],good:D.good=='1',face});else act({k:'take',yes:D.yes=='1'})});
@@ -79,14 +80,22 @@ function render(){
   if(fresh){key=k;clr();$('#play').innerHTML='';document.querySelectorAll('.say').forEach(x=>x.remove());$('#home').hidden=$('#end').hidden=true;$('#tbl').hidden=false;sel=null}
   else{if(!pend&&(S.ph=='take'||S.ph=='give'))document.querySelectorAll('#mid button:not([data-need])').forEach(b=>b.disabled=false);return}
   if(S.ph=='give'){hud();face='idle';pose(me,'idle');pose(opp(),'idle');$('#box').className='';count(S.left);
-    const go=()=>{const mine=S.giver==me;big(mine?'내가 줄 차례!':ga(opp())+' 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${ga(opp())} 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)};S.log.length||calm?go():deal(S,go)}
+    const go=()=>{const mine=S.giver==me;if(!mine||S.log.length)big(mine?'내가 줄 차례!':ga(opp())+' 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${ga(opp())} 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)};S.log.length||calm?go():deal(S,go)}
   if(S.ph=='take')rTake(S);if(S.ph=='open')rOpen(S);if(S.ph=='end')rEnd(S);
 }
+/* 내 차례: 테이블 위 큰 카드를 눌러 상자에 넣고 → 표정과 말을 골라요 */
+const bigW=()=>Math.min(136,app.clientWidth*.26);
 function rGive(S){
-  const sv=sel==null?null:S.hand[me][sel];
-  panel(`<h2>${sel==null?'손에 든 카드 중에서 한 장을 골라요':`${CN[sv]} (${sg(sv)}), 뭐라고 말하며 줄까요?`}</h2>
-  <div class="hand">${S.hand[me].map((v,i)=>cd(v,i,sel==i)).join('')}</div>
-  ${sel==null?`<p>친구가 받으면 친구 점수, 안 받으면 <u>내 점수</u>가 돼요.</p>`:`<div class="faces">${Object.keys(FACE).map(f=>`<button data-f="${f}" class="${face==f?'on':''}">${pic(CH[me]+'_'+f)}<span>${FACE[f]}</span></button>`).join('')}</div><div class="two"><button class="btn g" data-good="1">“좋은 거야!”</button><button class="btn r" data-good="0">“안 좋은 거야…”</button></div>`}`)}
+  $('#play .pick')?.remove();const bx=$('#box');
+  if(sel==null){bx.className='';bx.innerHTML='';panel('');const w=bigW(),d=document.createElement('div');d.className='pick';
+    d.innerHTML=`<p>낼 카드를 눌러요!</p>`+S.hand[me].map((v,i)=>`<button data-c="${i}" class="tc ${v>0?'g':'b'}" style="width:${w}px;left:calc(50% + ${(i-1)*(w+14)}px);animation-delay:${i*.25}s" aria-label="${CN[v]} ${sg(v)} 내기">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b></button>`).join('');$('#play').append(d);return}
+  const v=S.hand[me][sel];bx.className='sit';if(!bx.firstChild)bx.innerHTML=pic('box');
+  panel(`<h2>${CN[v]} (${sg(v)}), 뭐라고 말하며 줄까요?</h2><div class="faces">${Object.keys(FACE).map(f=>`<button data-f="${f}" class="${face==f?'on':''}">${pic(CH[me]+'_'+f)}<span>${FACE[f]}</span></button>`).join('')}</div><div class="two"><button class="btn g" data-good="1">“좋은 거야!”</button><button class="btn r" data-good="0">“안 좋은 거야…”</button></div><div class="talk"><button data-back="1">다른 카드로 바꾸기</button></div>`)}
+function putIn(b){
+  if(sel!=null)return;sel=+b.dataset.c;SFX.flip();const bx=$('#box'),T0=spot(b);document.querySelectorAll('.pick .tc').forEach(x=>x!=b&&x.classList.add('away'));$('.pick p').remove();
+  bx.className='sit';bx.innerHTML=pic('boxo');const T=spot(bx);b.style.animation='none';
+  if(!calm)b.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(-50%,-50%) translate(${T.x-T0.x}px,${T.y-T0.y-T.w*.95}px) scale(.62) rotate(-6deg)`,offset:.55,easing:'ease-in'},{transform:`translate(-50%,-50%) translate(${T.x-T0.x}px,${T.y-T0.y+T.w*.05}px) scale(.16)`,opacity:.3}],{duration:760,fill:'forwards'});
+  later(()=>{b.remove();bx.innerHTML=pic('box');bx.firstChild.classList.add('thud');SFX.lock();rGive(V)},calm?0:780)}
 function rTake(S){
   hud();const b=S.box,mine=S.giver==me,bx=$('#box');pose(S.giver,b.face);pose(1-S.giver,'idle');bx.className=mine?'fly up':'fly down';bx.innerHTML=pic('box');SFX.get(4);
   later(()=>{const s=document.createElement('div');s.className='claim '+(b.good?'g':'b');s.textContent=b.good?'좋은 거야!':'안 좋은 거야…';bx.append(s);SFX.msg()},650);
@@ -151,7 +160,7 @@ function home(){
   const nm=$('#myname');nm.value=mine.n;nm.placeholder=PET[mine.c];nm.oninput=()=>{mine.n=nm.value;keep()};nm.onkeydown=e=>{if(e.key=='Enter')nm.blur()};
   $('.pets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;mine.c=b.dataset.pet;keep();SFX.tap();document.querySelectorAll('.pets button').forEach(x=>x.classList.toggle('on',x==b));nm.placeholder=PET[mine.c];const H=document.querySelectorAll('#home .hs img');H[0].src=A(mine.c+'_sly');H[2].src=A((mine.c=='bun'?'dog':'bun')+'_sweat')};
   $('#h1').onclick=()=>startSolo();$('#h2').onclick=makeRoom;$('#h3').onclick=()=>joinUI();
-  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p5')}${pic('m5')}<span>손에 카드 3장을 무작위로 받아요. 좋은 카드(+)도, 나쁜 카드(−)도 있어요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 3장 중 한 장을 골라 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요! 새 카드 한 장이 다시 들어와요.</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div>`);
+  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p5')}${pic('m5')}<span>손에 카드 3장을 무작위로 받아요. 좋은 카드(+)도, 나쁜 카드(−)도 있어요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 3장 중 한 장을 눌러 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요! 새 카드 한 장이 다시 들어와요.</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div>`);
   $('#h6').onclick=()=>dlg('<h2>선생님께</h2><ul><li>한 판에 4~5분쯤 걸려요. 짝끼리 각자 태블릿으로 해요.</li><li>시작 전에 “거짓말은 게임 규칙 안에서만”이라고 약속해 주세요.</li><li>끝나면 기록과 질문 3개가 나와요. 게임 속 거짓말과 생활 속 거짓말이 어떻게 다른지, 믿음이 왜 필요한지 이야기해 보세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름과 기록은 서버에 저장하지 않아요. 이름은 짝 화면에만 보여요. 실명 대신 별명을 쓰게 해 주세요.</li></ul>')}
 function dlg(h){const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="btn">닫기</button></div>';d.querySelector('.row .btn').onclick=()=>d.close();d.showModal()}
 let outAt=0;$('#out').onclick=()=>{if(!V||V.ph=='end'||Date.now()-outAt<3000)return home();outAt=Date.now();big('한 번 더 누르면 나가요')};
