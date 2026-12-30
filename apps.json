@@ -631,5 +631,16 @@
     ],
     "url": "https://mummummi.github.io/weekly/island/",
     "teacherUrl": ""
+  },
+  {
+    "id": "gift",
+    "emoji": "🎁",
+    "name": "수상한 선물",
+    "desc": "추천 3~6학년 · 좋은 선물일까 나쁜 선물일까? 속마음을 숨기고 건네는 라이어 카드 게임 (각자 기기·혼자 하기 가능)",
+    "cats": [
+      "game"
+    ],
+    "url": "https://mummummi.github.io/weekly/gift/",
+    "teacherUrl": ""
   }
 ]
