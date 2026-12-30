@@ -1,10 +1,9 @@
 /* 너랑 나랑 섬 — 규칙. 방을 만든 기기에서만 돌아가요. 0 = 방 만든 사람(몽이), 1 = 들어온 사람(소라) */
-const NIGHTS=10, NEED={4:26,8:34}, HATS=[20,50,90];
-const EVS={chest:'보물 상자',storm:'태풍',fog:'안개',guest:'손님 배',star:'별똥별',last:'마지막 밤'};
+const NIGHTS=10, HATS=[20,50,90];
 const stageOf=s=>s<15?0:s<30?1:s<45?2:s<60?3:s<78?4:5;
 function newState(){
-  const mid=['chest','fog','guest','star','chest'].sort(()=>Math.random()-.5),ev={4:'storm',8:'storm',10:'last'};
-  [3,5,6,7,9].forEach((d,i)=>ev[d]=mid[i]);
+  const mid=['chest','fog','double','double'].sort(()=>Math.random()-.5),ev={10:'last'};
+  [3,5,7,8].forEach((d,i)=>ev[d]=mid[i]);
   return{day:1,ph:'gather',size:22,crack:0,store:0,pocket:[0,0],total:[0,0],hats:[-1,-1],got:[null,null],pick:[null,null],prom:[0,0],give:[null,null],evs:ev,streak:0,log:[],res:null,rep:null,st:null,ack:[0,0],seq:0};
 }
 class Engine{
@@ -24,41 +23,18 @@ class Engine{
       if(a.k=='prom'&&S.pick[p]==null&&S.evs[S.day]!='fog'){S.prom[p]=1;return this.out()}
       if(a.k=='pick'&&S.pick[p]==null&&(a.v=='s'||a.v=='k')){S.pick[p]=a.v;if(S.pick[o]!=null)return this.reveal();return this.out()}
     }
-    if(a.k=='sorry'&&S.ph=='sorry'&&S.rep.by==p){if(!a.v){S.rep.r='skip';return this.put('repres',3200,'afterRepair')}const c=Math.min(5,S.pocket[p]);S.pocket[p]-=c;S.rep.cost=c;return this.put('forg')}
-    if(a.k=='forg'&&S.ph=='forg'&&S.rep.by==o){
-      if(a.v){S.rep.r='ok';S.crack=Math.max(0,S.crack-S.rep.n);S.size=Math.min(100,S.size+4);S.log.at(-1).fix=1}
-      else{S.rep.r='wait';S.pend=S.rep.n;S.log.at(-1).fix=2}
-      return this.put('repres',3600,'afterRepair')}
-    if(a.k=='give'&&S.ph=='give'&&S.give[p]==null){S.give[p]=a.v?1:0;if(S.give[o]!=null)return this.stormEnd();return this.out()}
     this.out();
   }
+  /* 둘 다 나누면 반씩, 한 명만 챙기면 그 사람이 전부, 둘 다 챙기면 아무도 못 가져요 */
   reveal(){
-    const S=this.S,[a,b]=S.pick,ev=S.evs[S.day],pr=S.prom[0]&&S.prom[1],r={d0:S.size,add:[0,0],heal:0},pot=(S.got[0]+S.got[1]),mul=ev=='chest'?3:1;
+    const S=this.S,[a,b]=S.pick,ev=S.evs[S.day],pr=S.prom[0]&&S.prom[1],mul=ev=='chest'?3:ev=='double'?2:1,pot=(S.got[0]+S.got[1])*mul,r={add:[0,0],pot};
     const pocket=(p,n)=>{S.pocket[p]+=n;S.total[p]+=n;r.add[p]=n;const h=HATS.filter(x=>S.total[p]>=x).length-1;if(h>S.hats[p]){S.hats[p]=h;(r.hat??=[])[p]=h}};
-    if(a=='s'&&b=='s'){
-      r.t='both';S.streak++;S.store+=pot;pocket(0,Math.ceil(pot*mul/2));pocket(1,Math.ceil(pot*mul/2));
-      let g=8+Math.min(2,S.streak-1)+(pr?2:0)+(ev=='chest'?6:0)+(ev=='guest'?7:0)-S.crack*2;S.size+=Math.max(3,g);
-      if(S.pend){r.heal=S.pend;S.crack=Math.max(0,S.crack-S.pend);S.pend=0;r.late=1}
-      else if(S.crack&&(ev=='star'||S.streak%3==0)){r.heal=1;S.crack--}
-    }else if(a=='k'&&b=='k'){r.t='none';S.streak=0;S.size-=12;S.crack+=1+(pr?1:0);}
-    else{const k=a=='k'?0:1;r.t='one';r.by=k;S.streak=0;S.size-=5;const n=pr?2:1;S.crack+=n;r.n=n;pocket(k,pot*mul)}
-    r.broke=!!pr&&r.t!='both';r.kept=!!pr&&r.t=='both';
-    S.crack=Math.min(3,S.crack);S.size=Math.max(4,Math.min(100,S.size));S.res=r;
-    S.log.push({p:[a,b],pr:!!pr,ev:ev||'',size:S.size});
-    this.put('reveal',6800,'afterReveal');
-  }
-  afterReveal(){const S=this.S;if(S.res.t=='one'){S.rep={by:S.res.by,n:S.res.n,r:''};this.put('sorry')}else this.afterRepair()}
-  afterRepair(){
-    const S=this.S,n=NEED[S.day];if(!n)return this.nextDay();
-    if(S.store>=n){S.st={ok:1,need:n,gave:[0,0]};S.store-=n;S.size=Math.min(100,S.size+4);return this.put('stormres',5200,'nextDay')}
-    S.give=S.pocket.map(x=>x>0?null:0);S.st={need:n,lack:n-S.store};
-    if(S.give[0]!=null&&S.give[1]!=null)return this.stormEnd();this.put('give');
-  }
-  stormEnd(){
-    const S=this.S,n=S.st.need;let lack=n-S.store;const gave=[0,0],w=[0,1].filter(p=>S.give[p]);
-    for(let i=0;lack>0&&i<200;i++){const p=w[i%w.length];if(p==null||w.every(q=>S.pocket[q]<=0))break;if(S.pocket[p]>0){S.pocket[p]--;gave[p]++;lack--}}
-    const ok=lack<=0;S.st={ok:ok?1:0,need:n,gave};S.store=0;S.size=Math.max(4,Math.min(100,S.size+(ok?6:-12)));if(ok&&(gave[0]||gave[1]))S.log.at(-1).help=gave.map(x=>x>0);
-    this.put('stormres',5200,'nextDay');
+    if(a=='s'&&b=='s'){r.t='both';pocket(0,Math.ceil(pot/2));pocket(1,Math.ceil(pot/2));S.size=Math.min(100,S.size+8)}
+    else if(a=='k'&&b=='k'){r.t='none';S.lost=(S.lost||0)+pot}
+    else{const k=a=='k'?0:1;r.t='one';r.by=k;pocket(k,pot)}
+    r.broke=!!pr&&r.t!='both';r.kept=!!pr&&r.t=='both';S.res=r;
+    S.log.push({p:[a,b],pr:!!pr,ev:ev||'',add:r.add});
+    this.put('reveal',6600,'nextDay');
   }
   nextDay(){const S=this.S;if(S.day>=NIGHTS)return this.put('end');S.day++;S.got=[null,null];S.pick=[null,null];S.prom=[0,0];S.give=[null,null];S.res=S.rep=S.st=null;this.put('gather',19000,'closeGather')}
 }
@@ -74,7 +50,7 @@ class Bot{
     const S=this.e.S,L=S.log,last=L.at(-1),pr=S.prom[0]&&S.prom[1];let c;
     if(this.type=='shy'){const n=L.filter(l=>this.you(l)=='s').length;c=.3+n*.2-(last&&this.you(last)=='k'?.35:0)}
     else if(!last)c=.92;
-    else if(this.type=='echo')c=this.you(last)=='s'||last.fix==1?.93:.12;
+    else if(this.type=='echo')c=this.you(last)=='s'?.93:.12;
     else c=L.length>1&&this.you(last)=='k'&&this.you(L.at(-2))=='k'?.25:.95;
     if(pr)c+=.25;if(S.evs[S.day]=='chest')c-=.1;if(S.evs[S.day]=='last')c-=.08;
     return Math.random()<c?'s':'k';
@@ -85,11 +61,8 @@ class Bot{
     if(S.ph=='choose'){
       const w=this.want();if(S.evs[S.day]!='fog'&&w=='s')go(1500+R(1500),()=>this.say(S.log.length&&this.you(S.log.at(-1))=='k'?'믿어도 될까?':'오늘 같이 나누자!'));
       const wait=()=>go(900,()=>{if(S.pick[1-this.p]!=null||this.w>14)this.e.act(this.p,{k:'pick',v:(S.prom[0]&&S.prom[1])||w=='s'?this.want()=='s'||w=='s'?'s':'k':'k'});else{this.w++;wait()}});this.w=0;go(2500,wait)}
-    if(S.ph=='sorry'&&S.rep.by==this.p)go(2600,()=>{const v=this.type!='echo'||Math.random()<.6;this.say(v?'미안해, 욕심이 났어.':'음… 나도 필요했어.');this.e.act(this.p,{k:'sorry',v})});
-    if(S.ph=='forg'&&S.rep.by!=this.p)go(2200,()=>{const v=S.log.filter(l=>this.you(l)=='k').length<4;this.say(v?'괜찮아, 다시 해 보자!':'아직은 조금 속상해.');this.e.act(this.p,{k:'forg',v})});
-    if(S.ph=='give'&&S.give[this.p]==null)go(2000+R(1200),()=>this.e.act(this.p,{k:'give',v:1}));
   }
   hear(t){const S=this.e.S;if(t=='prom'){setTimeout(()=>{if(S.ph=='choose'&&S.prom[1-this.p]&&!S.prom[this.p]&&S.pick[this.p]==null){this.e.act(this.p,{k:'prom'});this.say('좋아, 약속!')}},900)}
     else if(Math.random()<.7)setTimeout(()=>this.say({'고마워!':'나도 고마워!','미안해.':'말해 줘서 고마워.','믿을게!':'응, 나도 믿을게!'}[t]||'좋아!'),900)}
 }
-if(typeof module!='undefined')module.exports={Engine,Bot,newState,BOTS,stageOf,NEED};
+if(typeof module!='undefined')module.exports={Engine,Bot,newState,BOTS,stageOf};
