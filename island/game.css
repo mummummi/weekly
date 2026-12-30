@@ -102,3 +102,4 @@ dialog h2{font-size:26px;margin-bottom:8px;text-align:center}dialog h3{font-size
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .who .say{left:auto;right:auto}#me .say{left:0;transform:none;animation-name:sayin2}#fr .say{right:0;transform:none;animation-name:sayin2}@keyframes sayin2{0%{transform:scale(.4);opacity:0}}
+#home:has(.pad) .hs{display:none}
