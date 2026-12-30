@@ -1,5 +1,5 @@
 /* 너랑 나랑 섬 — 규칙. 방을 만든 기기에서만 돌아가요. 0 = 방 만든 사람(몽이), 1 = 들어온 사람(소라) */
-const NIGHTS=10, NEED={4:26,8:34}, HATS=[12,30,55];
+const NIGHTS=10, NEED={4:26,8:34}, HATS=[20,50,90];
 const EVS={chest:'보물 상자',storm:'태풍',fog:'안개',guest:'손님 배',star:'별똥별',last:'마지막 밤'};
 const stageOf=s=>s<15?0:s<30?1:s<45?2:s<60?3:s<78?4:5;
 function newState(){
@@ -33,15 +33,15 @@ class Engine{
     this.out();
   }
   reveal(){
-    const S=this.S,[a,b]=S.pick,ev=S.evs[S.day],pr=S.prom[0]&&S.prom[1],r={d0:S.size,add:[0,0],heal:0},mul=ev=='chest'?3:1;
+    const S=this.S,[a,b]=S.pick,ev=S.evs[S.day],pr=S.prom[0]&&S.prom[1],r={d0:S.size,add:[0,0],heal:0},pot=(S.got[0]+S.got[1]),mul=ev=='chest'?3:1;
     const pocket=(p,n)=>{S.pocket[p]+=n;S.total[p]+=n;r.add[p]=n;const h=HATS.filter(x=>S.total[p]>=x).length-1;if(h>S.hats[p]){S.hats[p]=h;(r.hat??=[])[p]=h}};
     if(a=='s'&&b=='s'){
-      r.t='both';S.streak++;S.store+=S.got[0]+S.got[1];
+      r.t='both';S.streak++;S.store+=pot;pocket(0,Math.ceil(pot*mul/2));pocket(1,Math.ceil(pot*mul/2));
       let g=8+Math.min(2,S.streak-1)+(pr?2:0)+(ev=='chest'?6:0)+(ev=='guest'?7:0)-S.crack*2;S.size+=Math.max(3,g);
       if(S.pend){r.heal=S.pend;S.crack=Math.max(0,S.crack-S.pend);S.pend=0;r.late=1}
       else if(S.crack&&(ev=='star'||S.streak%3==0)){r.heal=1;S.crack--}
-    }else if(a=='k'&&b=='k'){r.t='none';S.streak=0;S.size-=12;S.crack+=1+(pr?1:0);pocket(0,S.got[0]*mul);pocket(1,S.got[1]*mul)}
-    else{const k=a=='k'?0:1;r.t='one';r.by=k;S.streak=0;S.size-=5;const n=pr?2:1;S.crack+=n;r.n=n;S.store+=S.got[1-k];pocket(k,S.got[k]*2*mul)}
+    }else if(a=='k'&&b=='k'){r.t='none';S.streak=0;S.size-=12;S.crack+=1+(pr?1:0);}
+    else{const k=a=='k'?0:1;r.t='one';r.by=k;S.streak=0;S.size-=5;const n=pr?2:1;S.crack+=n;r.n=n;pocket(k,pot*mul)}
     r.broke=!!pr&&r.t!='both';r.kept=!!pr&&r.t=='both';
     S.crack=Math.min(3,S.crack);S.size=Math.max(4,Math.min(100,S.size));S.res=r;
     S.log.push({p:[a,b],pr:!!pr,ev:ev||'',size:S.size});
