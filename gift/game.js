@@ -27,7 +27,8 @@ function hud(b=[0,0]){$('#hud').hidden=false;$('#hud').innerHTML=`<div class="ch
 function big(t,s,c=''){document.querySelectorAll('.big').forEach(e=>e.remove());const d=document.createElement('div');d.className='big '+c;d.style.animationDuration=c.includes('res')?'2.7s':'';d.innerHTML=t+(s?`<small>${s}</small>`:'');$('#play').append(d);later(()=>d.remove(),c.includes('res')?2700:1900)}
 const panel=h=>$('#mid').innerHTML=h?`<div class="panel">${h}</div>`:'';
 const talk=a=>`<div class="talk">${a.map(t=>`<button data-say="${t}">${t}</button>`).join('')}</div>`;
-const left=p=>{const H=V.hand[p];return `<div class="left"><span>${NM[p]}에게 남은 카드</span>${DECK.map(v=>`<i class="${H.includes(v)?'':'x'}">${sg(v)}</i>`).join('')}</div>`};
+const cd=(v,i,on)=>`${on==null?'<div':`<button data-c="${i}"`} class="cd ${v>0?'g':'b'} ${on?'on':''}" aria-label="${CN[v]} ${sg(v)}">${pic(CARD(v))}<span>${CN[v]}</span><b>${sg(v)}</b>${on==null?'</div>':'</button>'}`;
+const mine3=()=>`<div class="hand small"><em>내 카드</em>${V.hand[me].map((v,i)=>cd(v,i)).join('')}</div>`;
 let talkAt=0;
 function act(a){a={...a,t:V.t,id:++actId};if(eng)return eng.act(me,a);pend=a;net.send({t:'a',a})}
 setInterval(()=>{if(pend&&net&&!eng)net.send({t:'a',a:pend})},1500);
@@ -36,24 +37,25 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-say],[data-c],[
   if(D.c){sel=+D.c;SFX.flip();rGive(V);return}
   if(D.f){face=D.f;SFX.tap();pose(me,face);rGive(V);return}
   document.querySelectorAll('#mid button').forEach(x=>x.disabled=true);SFX.lock();
-  if(D.good!=null)act({k:'give',v:sel,good:D.good=='1',face});else act({k:'take',yes:D.yes=='1'})});
+  if(D.good!=null)act({k:'give',v:V.hand[me][sel],good:D.good=='1',face});else act({k:'take',yes:D.yes=='1'})});
 function render(){
   const S=V,k=S.t+S.ph,fresh=k!=key;
   if(fresh){key=k;clr();$('#play').innerHTML='';document.querySelectorAll('.say').forEach(x=>x.remove());$('#home').hidden=$('#end').hidden=true;$('#tbl').hidden=false;sel=null}
   else{if(!pend&&(S.ph=='take'||S.ph=='give'))document.querySelectorAll('#mid button:not([data-need])').forEach(b=>b.disabled=false);return}
   if(S.ph=='give'){hud();face='idle';pose(me,'idle');pose(opp(),'idle');$('#box').className='';
-    const mine=S.giver==me;big(mine?'내가 줄 차례!':NM[opp()]+'가 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${NM[opp()]}가 선물을 고르는 중<span class="dots"></span></h2>${left(opp())}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)}
+    const mine=S.giver==me;big(mine?'내가 줄 차례!':NM[opp()]+'가 줄 차례!',S.t==1?'총 '+TURNS+'번 주고받아요':'');mine?rGive(S):panel(`<h2>${NM[opp()]}가 선물을 고르는 중<span class="dots"></span></h2>${mine3()}${talk(['뭐 줄 거야?','빨리 줘!','떨린다…'])}`)}
   if(S.ph=='take')rTake(S);if(S.ph=='open')rOpen(S);if(S.ph=='end')rEnd(S);
 }
 function rGive(S){
-  panel(`<h2>${sel==null?'상자에 넣을 카드를 골라요':`${CN[sel]} (${sg(sel)})을 뭐라고 말하며 줄까요?`}</h2>
-  <div class="hand">${S.hand[me].map(v=>`<button data-c="${v}" class="cd ${v>0?'g':'b'} ${sel==v?'on':''}" aria-label="${CN[v]} ${sg(v)}">${pic(CARD(v))}<b>${sg(v)}</b></button>`).join('')}</div>
+  const sv=sel==null?null:S.hand[me][sel];
+  panel(`<h2>${sel==null?'손에 든 카드 중에서 한 장을 골라요':`${CN[sv]} (${sg(sv)}), 뭐라고 말하며 줄까요?`}</h2>
+  <div class="hand">${S.hand[me].map((v,i)=>cd(v,i,sel==i)).join('')}</div>
   ${sel==null?`<p>친구가 받으면 친구 점수, 안 받으면 <u>내 점수</u>가 돼요.</p>`:`<div class="faces">${Object.keys(FACE).map(f=>`<button data-f="${f}" class="${face==f?'on':''}">${pic(CH[me]+'_'+f)}<span>${FACE[f]}</span></button>`).join('')}</div><div class="two"><button class="btn g" data-good="1">“좋은 거야!”</button><button class="btn r" data-good="0">“안 좋은 거야…”</button></div>`}`)}
 function rTake(S){
   hud();const b=S.box,mine=S.giver==me,bx=$('#box');pose(S.giver,b.face);pose(1-S.giver,'idle');bx.className=mine?'fly up':'fly down';bx.innerHTML=pic('box');SFX.get(4);
   later(()=>{const s=document.createElement('div');s.className='claim '+(b.good?'g':'b');s.textContent=b.good?'좋은 거야!':'안 좋은 거야…';bx.append(s);SFX.msg()},650);
   if(mine)panel(`<h2>${NM[opp()]}가 고민하는 중<span class="dots"></span></h2><p>상자 속에는 ${CN[b.v]} (${sg(b.v)})</p>${talk(['진짜야!','믿어 봐!','받지 마!','글쎄~','후회할걸?'])}`);
-  else panel(`<h2>받을까요, 말까요?</h2>${left(S.giver)}<div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`)}
+  else panel(`<h2>받을까요, 말까요?</h2><div class="two"><button class="btn g" data-yes="1">받을래!</button><button class="btn w" data-yes="0">안 받을래!</button></div>${talk(['진짜야?','수상한데…','눈을 보고 말해!'])}`)}
 function rOpen(S){
   const b=S.box,d=[0,0],o=opp(),mine=S.giver==me,rc=1-S.giver;d[b.to]=b.v;hud(d);panel('');pose(S.giver,b.face);const bx=$('#box');bx.className='shake';bx.innerHTML=pic('box');
   big(rc==me?(b.yes?'받을래!':'안 받을래!'):`${NM[rc]}: ${b.yes?'받을래!':'안 받을래!'}`);SFX.lock();
@@ -94,7 +96,7 @@ let myId;try{myId=sessionStorage.giftId||=Math.random().toString(36).slice(2,8)}
 /* 들어온 쪽은 3초마다 지금 상태를 다시 받아 와요: 신호를 놓쳐도 저절로 이어져요 */
 setInterval(()=>{if(!net||(me==0&&!eng))return;net.send(me==1?{t:'hi',id:myId}:{t:'p'});
   if(V&&V.ph!='end'&&Date.now()-lastHeard>13000&&$('#lost').hidden){const L=$('#lost');L.hidden=false;L.innerHTML='<h2>친구 연결을 기다려요<span class="dots"></span></h2><p>친구가 새로고침하면 이어서 할 수 있어요.</p><div class="row"><button class="btn" id="tobot">컴퓨터 친구와 이어 하기</button></div>';
-    $('#tobot').onclick=()=>{L.hidden=true;const S=JSON.parse(JSON.stringify(V));if(S.box&&S.box.v==null){S.box=null;S.ph='give'}startSolo(S,me)}}},3000);
+    $('#tobot').onclick=()=>{L.hidden=true;const S=JSON.parse(JSON.stringify(V));if(S.box&&S.box.v==null){S.box=null;S.ph='give'}delete S.deck;startSolo(S,me)}}},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net&&me==1)net.send({t:'hi',id:myId})});
 const mk=(c,f)=>new Wire(c,f,window.WIRE_URL);
 async function makeRoom(){me=0;eng=null;peerIn=false;V=null;hp('<h2>방을 만드는 중<span class="dots"></span></h2>');
@@ -111,7 +113,7 @@ function home(){
   $('#home').innerHTML=`<h1>수상한 <span>선물</span></h1><div class="hs">${pic('dog_sly')}${pic('box')}${pic('bun_sweat')}</div><div class="panel" id="hpn"></div>`;
   hp('<h2>좋은 선물일까, 나쁜 선물일까?</h2><p>속마음을 숨기고 건네요. 점수가 높은 사람이 이겨요!</p><div class="row"><button class="btn g" id="h1">혼자 하기</button><button class="btn" id="h2">방 만들기</button><button class="btn" id="h3">방 들어가기</button></div><div class="row"><button class="btn w" id="h5">하는 방법</button><button class="btn w" id="h6">선생님께</button></div>');
   $('#h1').onclick=()=>startSolo();$('#h2').onclick=makeRoom;$('#h3').onclick=()=>joinUI();
-  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p5')}${pic('m5')}<span>둘 다 카드 8장을 받아요. 좋은 카드(+)와 나쁜 카드(−)가 네 장씩이에요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 한 장을 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요!</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div>`);
+  $('#h5').onclick=()=>dlg(`<h2>하는 방법</h2><div class="st"><div>${pic('p5')}${pic('m5')}<span>손에 카드 3장을 무작위로 받아요. 좋은 카드(+)도, 나쁜 카드(−)도 있어요.</span></div><div>${pic('box')}<span><b>주는 사람</b>은 3장 중 한 장을 골라 상자에 넣고 “좋은 거야!” 또는 “안 좋은 거야…” 하고 말해요. 거짓말해도 돼요! 새 카드 한 장이 다시 들어와요.</span></div><div>${pic('bun_idle')}<span><b>받는 사람</b>은 받을지 말지 골라요. 받으면 받은 사람 점수, 안 받으면 준 사람 점수가 돼요.</span></div><div>${pic('dog_happy')}<span>번갈아 12번 주고받아요. <b>점수가 높은 사람이 이겨요!</b></span></div></div>`);
   $('#h6').onclick=()=>dlg('<h2>선생님께</h2><ul><li>한 판에 4~5분쯤 걸려요. 짝끼리 각자 태블릿으로 해요.</li><li>시작 전에 “거짓말은 게임 규칙 안에서만”이라고 약속해 주세요.</li><li>끝나면 기록과 질문 3개가 나와요. 게임 속 거짓말과 생활 속 거짓말이 어떻게 다른지, 믿음이 왜 필요한지 이야기해 보세요.</li><li>대화는 정해진 말만 보낼 수 있고, 이름이나 기록은 서버에 저장하지 않아요.</li></ul>')}
 function dlg(h){const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="btn">닫기</button></div>';d.querySelector('.row .btn').onclick=()=>d.close();d.showModal()}
 let outAt=0;$('#out').onclick=()=>{if(!V||V.ph=='end'||Date.now()-outAt<3000)return home();outAt=Date.now();big('한 번 더 누르면 나가요')};
