@@ -13,6 +13,7 @@ h1,h2,h3{font-family:var(--dis);font-weight:400;margin:0;line-height:1.1}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .12em;font-size:.82em}.fr i{font-style:normal;padding:0 .2em}.fr i:first-child{border-bottom:.09em solid currentColor}.mw{font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}.shout{animation-duration:var(--d,1.7s)!important;animation-name:shr!important}@keyframes shr{0%,90%{opacity:1}100%{opacity:0}}}
 
+.rb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}.rb .btn{color:var(--ink)}
 .av{position:relative;display:inline-block;flex:none;aspect-ratio:160/183}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}
 .fig{display:block;margin:2px auto 8px;height:clamp(110px,27vh,250px);max-width:100%}.em{display:block;font-size:1.25em;line-height:1.3;letter-spacing:.06em;margin-bottom:6px}.fg .sq{font-size:.8em}
 @media(max-aspect-ratio:1/1){.fig{height:clamp(90px,17vh,170px)}}

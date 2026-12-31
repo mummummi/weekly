@@ -2,10 +2,10 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>물감 대격돌 학생 화면 · 멈뭄미쌤</title>
 <link rel="icon" href="../img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap"><link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap"><link rel="stylesheet" href="style.css?v=2">
 <style>
 body{--t:var(--a);--td:var(--ad);background:var(--t);container-type:inline-size}body.t2{--t:var(--b);--td:var(--bd)}
-#join{position:fixed;inset:0;overflow:auto;background:linear-gradient(#5fd0f2,#c9f3ff);display:grid;place-items:center;padding:16px}#join .panel{width:min(520px,100%);padding:22px;text-align:center}#join h1{font-size:2.6rem;margin-bottom:12px}#join .in{text-align:center;font-size:1.6rem;margin:6px 0}#join p{margin:8px 0;min-height:1.4em}
+#join{position:fixed;inset:0;overflow:auto;background:linear-gradient(#5fd0f2,#c9f3ff);display:grid;place-items:center;padding:16px}#join .panel{margin-top:52px;width:min(520px,100%);padding:22px;text-align:center}#join h1{font-size:2.6rem;margin-bottom:12px}#join .in{text-align:center;font-size:1.6rem;margin:6px 0}#bk{position:absolute;left:12px;top:12px;z-index:2}#join p{margin:8px 0;min-height:1.4em}
 .tms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.tms button{border:5px solid #0000;border-radius:22px;color:#fff;background:var(--a);padding:10px;font:400 1.4rem var(--dis)}.tms button+button{background:var(--b)}.tms.one{grid-template-columns:minmax(0,220px);justify-content:center}.tms img{display:block;height:64px;margin:0 auto 6px}.tms .on{border-color:var(--ink);box-shadow:0 0 0 5px var(--sun)}
 #app{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,2.1fr);gap:10px;padding:10px;background:linear-gradient(var(--t),var(--td))}
 #bar{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#fff;font-size:1.15rem;white-space:nowrap}#bi .av{height:46px}#bar b{font:400 1.35rem var(--dis);overflow:hidden;text-overflow:ellipsis}#bar .sp{flex:1}#cb{background:var(--sun);color:var(--ink);border-radius:99px;padding:2px 14px}#tm{background:var(--ink);border-radius:99px;padding:2px 16px;font:400 1.5rem var(--dis);font-variant-numeric:tabular-nums}#sc{background:#fff;color:var(--ink);border-radius:99px;padding:2px 14px;font-variant-numeric:tabular-nums}#sc i{font-style:normal;color:var(--a)}#sc i+i{color:var(--b)}
@@ -24,11 +24,11 @@ body{--t:var(--a);--td:var(--ad);background:var(--t);container-type:inline-size}
 #net{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:30;background:var(--pop);color:#fff;border-radius:99px;padding:4px 18px}
 @media(max-aspect-ratio:1/1){#app{grid-template:auto auto minmax(0,1fr)/1fr;gap:8px;padding:8px}#bi .av{height:36px}#mp{height:min(25vh,200px);aspect-ratio:auto}#tip{min-height:34px}.mh{display:none}#bar{font-size:1rem;gap:7px}#bar b{font-size:1.1rem}#tm{font-size:1.2rem}#qq{font-size:clamp(1.35rem,6cqw,2.2rem)}#ch button{font-size:clamp(1.1rem,5cqw,1.9rem);min-height:52px}#tip span{font-size:1rem;padding:3px 14px}}
 </style></head><body>
-<section id="join"><div class="panel"><h1 class="logo">물감 대격돌</h1><div id="s1"><p>큰 화면에 보이는 방 코드 6자리</p><input class="in" id="cd" inputmode="numeric" maxlength="6" placeholder="123456" aria-label="방 코드" autocomplete="off"><button class="btn go" id="b1" style="width:100%">들어가기</button></div>
+<section id="join"><button class="btn sm" id="bk">← 처음 화면</button><div class="panel"><h1 class="logo">물감 대격돌</h1><div id="s1"><p>큰 화면에 보이는 방 코드 6자리</p><input class="in" id="cd" inputmode="numeric" maxlength="6" placeholder="123456" aria-label="방 코드" autocomplete="off"><button class="btn go" id="b1" style="width:100%">들어가기</button></div>
 <div id="s2" hidden><p>이름이나 별명</p><input class="in" id="nm" maxlength="8" placeholder="별명" aria-label="이름이나 별명" autocomplete="off"><div class="tms" id="tms"></div><p>내 캐릭터</p><div id="chr"></div><button class="btn go" id="b2" style="width:100%">참전하기</button></div><p id="er"></p></div></section>
 <section id="app" hidden><div id="bar"><span id="bi"></span><b id="bn"></b><span id="cb" hidden></span><span class="sp"></span><span id="sc"></span><span id="tm">0:00</span></div>
 <div id="lf"><div id="mp"><canvas id="mc"></canvas></div><p class="mh">지도를 누르면 그쪽으로 뻗어 가요</p><div id="act"><button id="ul" disabled><i></i><span></span></button><button id="sg">팀 신호</button></div><div id="tip"></div></div>
 <div id="qz"><div id="qq"></div><div id="ch"></div><div id="pick" hidden></div></div></section>
 <div id="ov" hidden></div><div id="icy" hidden><div>꽁꽁!<br><small style="font:400 1.5rem var(--rnd)">상대가 우리 팀을 얼렸어요</small></div></div><div id="net" hidden>다시 연결하는 중…</div>
-<script src="js/net-config.js?v=1"></script><script src="js/net.js?v=1"></script><script src="js/snd.js?v=1"></script><script src="js/bank.js?v=1"></script><script src="js/math.js?v=1"></script><script src="js/play.js?v=1"></script>
+<script src="js/net-config.js?v=2"></script><script src="js/net.js?v=2"></script><script src="js/snd.js?v=2"></script><script src="js/bank.js?v=2"></script><script src="js/math.js?v=2"></script><script src="js/play.js?v=2"></script>
 </body></html>

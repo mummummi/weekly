@@ -26,7 +26,7 @@ function draw(){tidy();$$('#mode button').forEach(b=>{b.hidden=demo&&b.dataset.v
   $$('#opts button').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',O[k]);b.setAttribute('aria-pressed',O[k]);b.onclick=()=>{keep();O[k]=!O[k];draw()}})}
 const keep=()=>{O.names=[$('#nA').value.trim()||'우리 반',$('#nB').value.trim()||'상대 반']};
 /* ---------- 3D 판 ---------- */
-let bT=0;async function board(){if(B)return;note('물감 나라를 불러오는 중이에요…');try{const m=await import('./board3d.js?v=1');B=await m.createBoard($('#cv'));const q=+(LS.g('pw-q')||1);B.quality(q);fit();new ResizeObserver(fit).observe($('#stage'))}catch(e){console.error(e);return note('3D 화면을 열지 못했어요. 크롬이나 엣지 최신 버전에서 다시 열어 주세요.')}note('');
+let bT=0;async function board(){if(B)return;note('물감 나라를 불러오는 중이에요…');try{const m=await import('./board3d.js?v=2');B=await m.createBoard($('#cv'));const q=+(LS.g('pw-q')||1);B.quality(q);fit();new ResizeObserver(fit).observe($('#stage'))}catch(e){console.error(e);return note('3D 화면을 열지 못했어요. 크롬이나 엣지 최신 버전에서 다시 열어 주세요.')}note('');
   let t0=performance.now(),slow=0,fr=0;const f=t=>{const d=(t-t0)/1000;t0=t;if(d<.2){slow=slow*.97+d*.03;if(++fr>160&&slow>.034){const q=+(LS.g('pw-q')||1);if(q>0){LS.s('pw-q',0);B.quality(0);fit()}fr=-1e9}}B.frame(d);bT=requestAnimationFrame(f)};window.PWstop=()=>cancelAnimationFrame(bT);window.PWframe=d=>B.frame(d);bT=requestAnimationFrame(f)}
 const fit=()=>{const r=$('#stage');if(B&&r.clientWidth)B.size(r.clientWidth,r.clientHeight,Math.min(.34,(r.clientWidth*.108)/r.clientHeight),.035)};
 const av=(t,h,f)=>`<span class="av"><img src="art/b${' AB'[t]}.webp" alt=""><img src="art/f${f}.webp" alt=""><img src="art/h${h}.webp" alt=""></span>`;
@@ -112,6 +112,7 @@ function onmsg(m){if(!m||!G)return;const id=okId(m.id);if(m.t==='q')sendInfo();
   else if(m.t==='T'||m.t==='TC'||m.t==='TH')rival1(m);
   else if(m.t==='j'&&id){const p=G.join(id,m.nm,m.tm,m.av);if(p){welcome(p);if(G.ph==='lobby')lobby()}else net.send({t:'x',id,full:1})}
   else if(m.t==='m'&&id){if(!G.pl[id])return net.send({t:'x',id});for(const e of(Array.isArray(m.e)?m.e:[]).slice(0,10)){if(!e)continue;if(e.a)G.answer(id,e.a===1,e.q?{q:e.q,a:e.r,s:e.s}:null,!!e.b,e.z|0);if(e.u)G.ult(id,e.u,e.i);if(e.g)G.sign(id,e.g,e.i);if(e.p)G.brush(id,e.p)}}
+  else if(m.t==='o'&&id&&G.pl[id]){if(G.ph==='lobby'){G.kick(id);people();side();lobby()}else G.pl[id].on=false}
   else if(m.t==='h'&&id&&G.pl[id]){G.pl[id].seen=Date.now();if(!G.pl[id].on){G.pl[id].on=true;if(G.ph==='lobby')lobby()}}}
 /* 상대 반 선생님이 보낸 것 처리 */
 function rival1(m){const k=typeof m.k==='string'?m.k.slice(0,24):'';if(me!==1||k.length<8)return;
@@ -179,6 +180,8 @@ const need=()=>note0('검토용 화면에서는 다른 기기와 연결할 수 �
 const codeBox=v=>`<input class="in" id="tvC" inputmode="numeric" maxlength="6" placeholder="방 번호 6자리" aria-label="방 번호" value="${esc(v||'')}" style="text-align:center;font-size:1.6rem;margin-top:10px">`,getC=()=>$('#tvC').value.replace(/\D/g,'');
 function ask2(c){if(!PWNet.ready)return need();note0(`<b style="font-weight:400;font-size:1.6rem">방 번호로 대결하기</b><br>상대 반 선생님이 알려 준 번호를 넣어 주세요.${codeBox(c)}<input class="in" id="rvN" maxlength="8" placeholder="우리 반 이름 (예: 3반)" aria-label="우리 반 이름" style="text-align:center;margin-top:10px">`,'대결 신청',()=>{const c=getC(),n=$('#rvN').value.trim();if(c.length!==6)return'숫자 6자리를 넣어 주세요.';if(!n)return'우리 반 이름을 써 주세요.';join2(c,n)});if(c)$('#rvN').focus()}
 $('#bMake').onclick=()=>PWNet.ready?setup(false):need();$('#bRiv').onclick=()=>ask2('');$('#bJoin').onclick=()=>PWNet.ready?location.href='play.html':need();$('#bTV').onclick=()=>{if(!PWNet.ready)return need();note0('<b style="font-weight:400;font-size:1.6rem">TV 화면 연결</b><br>선생님 화면에 보이는 방 번호 6자리'+codeBox(''),'연결하기',()=>{const c=getC();if(c.length!==6)return'숫자 6자리를 넣어 주세요.';location.href='index.html?v='+c})};$('#bDemo').onclick=()=>setup(true);$('#bPrev').onclick=()=>show('home');$('#bGo').onclick=()=>{keep();open()};
+/* 나가기: 누가 나가느냐에 따라 달라지는 일을 먼저 알려요 */
+$('#cX').onclick=()=>{SND.tap();if(viewer&&me!==2)return home();if(ph==='lobby'&&demo)return home();note(`${demo?'체험을 끝내고':me===2?'대결에서 빠지고':'방을 닫고'} 처음 화면으로 갈까요?${demo?'':me===2?'<br>우리 반 학생들은 방에 남아 있어요.':'<br>들어와 있는 학생도 모두 나가게 돼요.'}<br><button class="btn go" id="nY" style="margin-top:12px">나가기</button> <button class="btn" id="nX">계속하기</button>`);$('#nX').onclick=()=>note('');$('#nY').onclick=home};
 $('#cD').onclick=()=>layout(lay==='tc'?'tv':'tc');$('#cS').onclick=e=>{const m=!SND.mute();SND.mute(m);e.target.textContent=m?'소리 켜기':'소리 끄기'};$('#cF').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch?.(()=>{})};
 $$('#tabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;$('#game').classList.toggle('st',t==='st');layout(t==='st'?null:t)});
 try{const s=JSON.parse(LS.g('pw-host')||'null'),d=s&&JSON.parse(s.s);if(PWNet.ready&&d&&Date.now()-d.at<36e5&&d.ph!=='end'){$('#bBack').hidden=false;$('#bBack').onclick=()=>{demo=false;open(s)}}}catch(e){}

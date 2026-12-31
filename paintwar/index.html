@@ -4,14 +4,14 @@
 <meta property="og:type" content="website"><meta property="og:title" content="물감 대격돌 · 실시간 땅따먹기 반대항전"><meta property="og:description" content="1~6학년 단원을 골라 두 교실이 실시간으로 대결해요. 방 번호만 알려 주면 끝!"><meta property="og:image" content="https://mummummi.github.io/weekly/paintwar/art/og.jpg"><meta property="og:url" content="https://mummummi.github.io/weekly/paintwar/">
 <meta name="description" content="1~6학년 문제를 맞혀 땅을 칠하는 실시간 반대항전 게임. 방 번호만 알려 주면 다른 교실과 대결할 수 있어요.">
 <link rel="icon" href="../img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap"><link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap"><link rel="stylesheet" href="style.css?v=2">
 <style>
 #home{position:fixed;inset:0;background:linear-gradient(#5fd0f2,#c9f3ff 55%);overflow:hidden}
 #home .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 #home .t{position:absolute;left:0;right:0;top:4%;text-align:center}#home h1{font-size:clamp(3.2rem,11vw,8.2rem)}#home .t p{display:inline-block;margin:10px 12px 0;background:var(--ink);color:#fff;border-radius:99px;padding:5px 22px;font-size:clamp(1rem,2vw,1.4rem)}
 #home .b{position:absolute;left:0;right:0;bottom:4%;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:0 14px}
 #setup{position:fixed;inset:0;overflow:auto;background:#ffe9b8;user-select:none}#setup .w{max-width:1060px;margin:0 auto;padding:22px 18px 110px}#setup h2{font-size:2.3rem;margin-bottom:14px}#setup h3{font-size:1.35rem;margin:22px 0 10px}
-#home .br{flex-basis:100%;height:0}.or{background:var(--b)}.sem{display:grid;grid-template-columns:62px 1fr;align-items:start;margin-top:10px}.sem>b{font-weight:400;padding-top:10px}.pk{font-weight:400;color:var(--pop)}.rdy{background:#fff;color:#0b8a48;border-radius:99px;padding:1px 12px;font:400 1rem var(--rnd)}#lD{margin-top:6px;font-size:1.2rem;background:var(--sun);border-radius:14px;padding:6px 14px;display:inline-block}.rost button:disabled{color:var(--ink);cursor:default}#lS.sun{background:var(--sun);color:var(--ink)}#tqb .fig,#tqb .em{height:auto;max-height:18cqw;width:auto;max-width:60%;margin:0 auto}
+#bList{position:absolute;left:12px;top:12px;z-index:2;color:var(--ink);text-decoration:none;display:grid;place-items:center}@media(max-width:700px){#home .t{top:76px}}#home .br{flex-basis:100%;height:0}.or{background:var(--b)}.sem{display:grid;grid-template-columns:62px 1fr;align-items:start;margin-top:10px}.sem>b{font-weight:400;padding-top:10px}.pk{font-weight:400;color:var(--pop)}.rdy{background:#fff;color:#0b8a48;border-radius:99px;padding:1px 12px;font:400 1rem var(--rnd)}#lD{margin-top:6px;font-size:1.2rem;background:var(--sun);border-radius:14px;padding:6px 14px;display:inline-block}.rost button:disabled{color:var(--ink);cursor:default}#lS.sun{background:var(--sun);color:var(--ink)}#tqb .fig,#tqb .em{height:auto;max-height:18cqw;width:auto;max-width:60%;margin:0 auto}
 .md{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.md button{border:4px solid var(--ink);border-radius:22px;background:#fff;padding:14px;text-align:left}.md b{display:block;font:400 1.5rem var(--dis)}.on{background:var(--sun)!important}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tm label{display:flex;align-items:center;gap:10px;border-radius:22px;padding:10px 14px;color:#fff;background:var(--a)}.tm label+label{background:var(--b)}.tm img{height:64px}.tm .in{color:var(--ink)}
 .ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{min-height:46px;border:3px solid var(--ink);border-radius:99px;background:#fff;padding:4px 16px}
@@ -49,7 +49,7 @@
 @media(max-width:860px){#me{position:absolute;inset:0 0 58px;width:100%;height:calc(100% - 58px);border:0}#main{margin-bottom:58px}#game.st #main,#game.st #main *{visibility:hidden}#game:not(.st) #me{visibility:hidden}#game.dm #tabs{display:grid;grid-template-columns:1fr 1fr 1fr;position:absolute;left:0;right:0;top:auto;transform:none;bottom:0;height:58px;background:var(--ink);z-index:80;gap:6px;padding:6px}#tabs button{border:0;border-radius:14px;background:#5a4d92;color:#fff}#tabs .on{background:var(--sun)!important;color:var(--ink)}#game:not(.dm) #main{margin-bottom:0}#lobby .panel{grid-template-columns:1fr;justify-items:center;text-align:center}.rost{width:100%}.md,.tm{grid-template-columns:1fr}#qr{width:200px}}
 </style>
 <script defer src="../stats.js"></script></head><body>
-<main id="home"><img class="art" src="art/hero.webp" alt="파랑 물감 방울과 주황 물감 방울이 색칠한 땅 위에서 맞서는 모습"><div class="t"><h1 class="logo">물감 대격돌</h1><p>문제를 맞혀 칠하고, 둘러싸서 뒤집는 땅따먹기 반대항전</p></div>
+<main id="home"><a class="btn sm" id="bList" href="../play/">← 게임 목록</a><img class="art" src="art/hero.webp" alt="파랑 물감 방울과 주황 물감 방울이 색칠한 땅 위에서 맞서는 모습"><div class="t"><h1 class="logo">물감 대격돌</h1><p>문제를 맞혀 칠하고, 둘러싸서 뒤집는 땅따먹기 반대항전</p></div>
 <div class="b"><button class="btn go" id="bMake">선생님 방 만들기</button><button class="btn go or" id="bRiv">방 번호로 대결하기</button><button class="btn sun" id="bJoin" style="font-size:1.35rem">학생 들어가기</button><span class="br"></span><button class="btn" id="bTV">TV 화면 연결</button><button class="btn" id="bDemo">혼자 체험하기</button><button class="btn" id="bBack" hidden>이전 방 이어서 열기</button></div></main>
 
 <section id="setup" hidden><div class="w"><h2 id="stT">어떤 대결을 할까요?</h2>
@@ -65,10 +65,10 @@
 <section id="game" hidden><div id="main"><div id="stage"><canvas id="cv"></canvas>
 <div class="hud" id="hud" hidden><div class="side" id="sA"><img src="art/dropA.webp" alt=""><div><div class="n"></div><small></small></div><div class="p">0</div></div><div class="tl" id="tl">10:00</div><div class="side r" id="sB"><img src="art/dropB.webp" alt=""><div><div class="n"></div><small></small></div><div class="p">0</div></div><div class="tug" id="tug"><i></i></div></div>
 <div class="evb" id="evb" hidden></div><div id="ice"></div><div id="news"></div>
-<div id="rep" class="panel" hidden><div id="rp"></div><canvas id="rc"></canvas></div><div id="lobby" hidden></div><div id="res" hidden></div><div id="tmo" hidden></div><div id="tqb" hidden></div><div id="ctl"><button class="btn sm" id="cD">선생님 화면 보기</button><button class="btn sm" id="cS">소리 끄기</button><button class="btn sm" id="cF">전체 화면</button></div></div><div id="dash" hidden></div><div id="note" class="panel" hidden></div></div>
+<div id="rep" class="panel" hidden><div id="rp"></div><canvas id="rc"></canvas></div><div id="lobby" hidden></div><div id="res" hidden></div><div id="tmo" hidden></div><div id="tqb" hidden></div><div id="ctl"><button class="btn sm" id="cD">선생님 화면 보기</button><button class="btn sm" id="cS">소리 끄기</button><button class="btn sm" id="cF">전체 화면</button><button class="btn sm" id="cX">나가기</button></div></div><div id="dash" hidden></div><div id="note" class="panel" hidden></div></div>
 <div id="tabs"><button data-t="tc">선생님 화면</button><button data-t="tv">TV 화면</button><button data-t="st">학생 화면</button></div></section>
 
 <script type="importmap">{"imports":{"three":"./js/three/three.module.min.js"}}</script>
-<script src="js/net-config.js?v=1"></script><script src="js/engine.js?v=1"></script><script src="js/net.js?v=1"></script><script src="js/snd.js?v=1"></script><script src="js/bank.js?v=1"></script><script src="js/math.js?v=1"></script><script src="js/qr.js?v=1"></script>
-<script src="js/host.js?v=1"></script>
+<script src="js/net-config.js?v=2"></script><script src="js/engine.js?v=2"></script><script src="js/net.js?v=2"></script><script src="js/snd.js?v=2"></script><script src="js/bank.js?v=2"></script><script src="js/math.js?v=2"></script><script src="js/qr.js?v=2"></script>
+<script src="js/host.js?v=2"></script>
 </body></html>
