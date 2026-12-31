@@ -642,5 +642,16 @@
     ],
     "url": "https://mummummi.github.io/weekly/gift/",
     "teacherUrl": ""
+  },
+  {
+    "id": "paintwar",
+    "emoji": "🎨",
+    "name": "물감 대격돌",
+    "desc": "추천 1~6학년 · 문제를 맞혀 땅을 칠하는 실시간 반대항전! 방 번호만 알려 주면 다른 교실과 대결 · 수학은 학기·단원별로 고르기",
+    "cats": [
+      "game"
+    ],
+    "url": "https://mummummi.github.io/weekly/paintwar/",
+    "teacherUrl": ""
   }
 ]
